@@ -30,9 +30,9 @@ is the arrangement the two document registers already use.
 
 ## In progress
 
-Nothing. The live run on the flagships closed on 2026-11-06: openai and gemini
-recorded again, every judgement made again on `gemini-4-argon`, and every
-failure examined (`CLAUDE_LOG.md`, same date). What it leaves is under Waiting.
+| Item | Done when |
+|---|---|
+| `tools/local_replay.py`, a full replay from the command line on a local machine, for the demo. Owner's request, 2026-11-29. Prototype `.claude/wip/local_replay_prototype.py.txt`, untracked, run on all four engines 2026-11-29: every band green. The `.txt` suffix keeps the repository's code checks off it, and it carries machine paths, which the tool must not | Design, as a new subsection of `consumer_ci.md` section 3.12, requirement and RTM row, cases `115914` (the tool's band command and band list match `.github/actions/band/action.yml` and `gate-target.yml`) and `115915` (the run exits with the worst band's floor code), injections, then the tool; a how-to in `docs/model_running_jobs.md` section 8; README and CHANGELOG. **Open question for the owner first:** `--tests-file` cannot be passed per band. With the nine 1545xx and 134503 ids (`.claude/wip/nine_cases.txt`), P0 is refused ("resolved no collected test", exit 3) and P2-P4 is refused with `QC_HARNESS_DEPENDENCY_UNMET`. So the tool runs the whole suite only, or runs a list once with `--with-prerequisites` and no floor. Then delete `.claude/wip/` |
 
 
 ## Waiting

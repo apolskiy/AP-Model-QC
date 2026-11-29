@@ -260,3 +260,10 @@ junit_*.xml
 # The harness carries the same rule; both repositories need it, because either
 # one alone leaves the other able to commit the file.
 .claude/logs/
+
+# Work in progress that must survive a session reset, which the session
+# scratchpad does not. Named from CLAUDE_TASK.md while its item is open and
+# deleted when the item closes. Never tracked: a prototype carries machine paths.
+# A script kept here takes a .txt suffix, because the code checks read every
+# .py file on disk, ignored or not.
+.claude/wip/
