@@ -40,6 +40,23 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A mistyped test identifier is left out of a band's floor, 2026-11-29
+
+**Why.** A `--tests-file` entry naming no collected test is reported as a
+skipped row carrying `QC_HARNESS_SELECTION_UNRESOLVED` while the valid entries
+run. The band floor counted that row as a selected case, so eight passes and
+one typo read "the band was not measured" and refused, exit 4. Typos happen,
+and one should cost nothing.
+
+**What changed.**
+- `tools/band_floor.py` leaves every unresolved row out of the cases a band
+  selected, in both floors, and names each on a line of its own:
+  `unresolved entry <name>, not counted`. A band holding only unresolved rows
+  collected no case and refuses.
+- Case `115913`, requirement `MQC_REQ_CAS_CI_0119`, `consumer_ci.md` section
+  3.12.2. The requirements traced move from 281 to 282 and the preconditions
+  from 330 to 331.
+
 ### A band the environment stopped reads as not measured, never below its floor, 2026-11-26
 
 **Why.** Grok run 45741266912's judge reached gemini's monthly spending cap,

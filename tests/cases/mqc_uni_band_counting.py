@@ -3,14 +3,15 @@
 """Unit preconditions for what a band counts: every skip, and no quarantined case.
 
 Created: 2026-11-15
-Last updated: 2026-11-26
+Last updated: 2026-11-29
 
-This file contains ``TestMQCBandCounting``, three cases. ``tools/band_floor.py``
+This file contains ``TestMQCBandCounting``, four cases. ``tools/band_floor.py``
 counts a P2-P4 skip as not passed against the band's selected cases, as the
 blocking bands already do; a quarantined case is deselected at collection, at
 every priority, so it is neither run nor counted and no band report carries
 it; and a band the environment's skips took below its floor is reported as not
-measured, while one its measured cases took below it is below its floor.
+measured, while one its measured cases took below it is below its floor; and
+a mistyped ``--tests-file`` entry is left out of the band's total and named.
 
 **These run in the ``unit`` precondition gate.** A failure is an instrument
 defect, **not a model finding**, and the module carries no priority marker,
@@ -27,6 +28,7 @@ Specified by ``docs/design/consumer_ci.md`` section 3.12.2 and harness
 #   115863  a_lower_band_excluding_its_skips_is_reported
 #   115864  a_quarantined_case_collected_is_reported
 #   115912  a_band_the_environment_stopped_is_not_below_its_floor
+#   115913  an_unresolved_entry_is_not_counted_against_the_floor
 # ------------------------------------------------------------ end of cases
 
 import ast
@@ -59,6 +61,14 @@ _SPENT_SKIP = (
     "exceeded its monthly spending cap."
 )
 _UNMET_SKIP = "QC_HARNESS_DEPENDENCY_UNMET: a foundation did not hold"
+
+# A MISTYPED --tests-file ENTRY, in the words the harness skips it with
+# (`cmn/selection.py`), and the line the floor names it on. `write_coded_report`
+# names the first skipped row `MQC_CAS_EVAL_134200_skips`. Section 3.12.2.
+_UNRESOLVED_SKIP = (
+    "QC_HARNESS_SELECTION_UNRESOLVED: test not found, '1154512' matched no collected test"
+)
+_UNRESOLVED_LINE = "unresolved entry MQC_CAS_EVAL_134200_skips, not counted"
 
 # THE HOOK CONFTEST CALLS TO DROP A QUARANTINED CASE. Section 4.6.14.
 _DESELECTOR = "deselect_quarantined_cases"
@@ -182,3 +192,38 @@ class TestMQCBandCounting:
 
         step(7, "find a blocking band with a failure still below the blocking floor")
         assert blocking_failed[0] == _BELOW_FLOOR, blocking_failed
+
+    @story("A skip is not a pass")
+    def MQC_CAS_UNI_115913_an_unresolved_entry_is_not_counted_against_the_floor(
+        self, tmp_path: Path,
+    ) -> None:
+        """A mistyped entry leaves the band's total, and the floor line names it.
+
+        Design: ``consumer_ci.md`` section 3.12.2.
+
+        Args:
+            tmp_path (Path): pytest's temporary directory.
+
+        Returns:
+            None
+        """
+        typo = [_UNRESOLVED_SKIP]
+        lower = assess(write_coded_report(tmp_path / "lower", 8, 0, typo), _FLOOR)
+        blocking = assess_blocking(write_coded_report(tmp_path / "blocking", 8, 0, typo))
+        failed = assess_blocking(write_coded_report(tmp_path / "failed", 7, 1, typo))
+        alone = assess(write_coded_report(tmp_path / "alone", 0, 0, typo), _FLOOR)
+
+        step(1, "find a lower band of eight passes and one unresolved entry clearing at 8 of 8")
+        assert lower[0] == _GREEN and "8 of 8" in lower[1], lower
+
+        step(2, "find a blocking band of eight passes and one unresolved entry green")
+        assert blocking[0] == _GREEN and "8 total" in blocking[1], blocking
+
+        step(3, "find the floor line naming the unresolved entry as not counted")
+        assert _UNRESOLVED_LINE in lower[1] and _UNRESOLVED_LINE in blocking[1], (lower, blocking)
+
+        step(4, "find a failure beside an unresolved entry still below the blocking floor")
+        assert failed[0] == _BELOW_FLOOR, failed
+
+        step(5, "find a band holding only an unresolved entry refused")
+        assert alone[0] == _REFUSED, alone

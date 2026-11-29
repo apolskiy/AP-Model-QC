@@ -10247,3 +10247,40 @@ engine. Gemini `134503` still has no result.
 Verified after the last change: lint exit 0. Unit exit 0: 332 total, 332
 executed, 332 passed, 0 failed, 0 skipped. No P0, P1, P2-P4 or audit rows:
 no graded run was made.
+
+## 2026-11-29: A mistyped test identifier is left out of a band's floor
+
+**What was wrong.** A `--tests-file` entry naming no collected test is a
+skipped row carrying `QC_HARNESS_SELECTION_UNRESOLVED`, and the valid entries
+run (harness `cmn_verdict_and_cli.md` section 7.8.3, the owner's ruling of
+2026-10-03). `tools/band_floor.py` counted that row as a case the band
+selected, so eight passes and one typo read "the band was not measured: the
+environment skipped 1 of 9" and exited 4. **Why:** the floor took every report
+row as a case, and the unresolved row is the one row standing for no case.
+
+**How it came up.** Debug run 45905124886 carried the typo `1154512` and ran
+the other eight. I proposed refusing such a selection before any spend; the
+owner pointed to the earlier ruling and ruled, 2026-11-29: "Unknown case ids
+should be skipped and not counted against the floor. we still want to execute
+valid tests. Typos happen." I withdrew the proposal. The floor gap was found
+while checking the ruling against `band_floor.py`; the gate's bands take no
+`--tests-file`, so no CI run had met it.
+
+**The rule, `consumer_ci.md` section 3.12.2.** Unresolved rows leave the
+band's total in both floors and each is named on its own line,
+`unresolved entry <name>, not counted`. A band holding only unresolved rows
+collected no case and refuses.
+
+**Case.** `115913`, requirement `MQC_REQ_CAS_CI_0119`, five steps: a lower
+band and a blocking band of eight passes and one typo both green, the line
+naming the entry, a failure beside a typo still below the blocking floor, and
+a band of typos alone refused. Before the implementation it failed at step 1,
+reading exit 4 and "not measured ... 1 of 9".
+
+**Injections**: no unresolved row recognised, `115913` failed at step 1,
+CAUGHT. The entry not named, it failed at step 3, CAUGHT. Uninjected control:
+4 of 4 in the module.
+
+Verified after the last change: lint exit 0. Unit exit 0: 333 total, 333
+executed, 333 passed, 0 failed, 0 skipped. No P0, P1, P2-P4 or audit rows:
+no graded run was made.

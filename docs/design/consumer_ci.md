@@ -769,6 +769,31 @@ failed foundation is below the blocking floor, and environmental skips alone
 are not measured. Harness `tier2_execution.md` section 8.6.5 carries the
 spent-credit code that made the case. `MQC_CAS_UNI_115912` asserts it.
 
+##### An entry that names no case is not a case the band selected
+
+Added 2026-11-29 at the project owner's ruling. **What was wrong:** a
+`--tests-file` entry naming no collected test is reported as a skipped row
+carrying `QC_HARNESS_SELECTION_UNRESOLVED` (harness `cmn_verdict_and_cli.md`
+section 7.8.3), and `tools/band_floor.py` counted that row as a case the band
+selected. So a band with eight passes and one mistyped identifier read "not
+measured" and exited 4. **Why:** the floor took every row of the report as a
+selected case, and the unresolved row is the only one standing for no case.
+
+**Unresolved entries are left out of the band's total, in both floors.** The
+band is scored on the cases that exist and ran, and the floor line names each
+unresolved entry on a line of its own, so a typo is visible and costs nothing.
+Typos happen; the valid entries still run (section 7.8.3 of the harness).
+
+| The report holds | The band is scored on | The floor line adds |
+|---|---|---|
+| No unresolved entry | Every row, as before | Nothing |
+| Unresolved entries and cases | The cases alone | `unresolved entry <name>, not counted`, one line each |
+| Unresolved entries alone | Nothing; the band collected no case and refuses, exit 4 | The same lines |
+
+The gate's bands take no `--tests-file`, so this reaches a band run over a
+chosen list, such as a local replay of the cases a change touched.
+`MQC_CAS_UNI_115913` asserts it.
+
 ##### Only an entry in force holds its case out
 
 Added 2026-11-15. **What was wrong:** collection deselected the case of every
@@ -1456,6 +1481,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115899` | B | `a_failing_case_is_taken_to_the_escalation_target` (6.5.2) |
 | `115900` | N | `a_debug_run_ignoring_its_escalation_target_is_reported` (6.5.2) |
 | `115912` | B | `a_band_the_environment_stopped_is_not_below_its_floor` (3.12.2) |
+| `115913` | N | `an_unresolved_entry_is_not_counted_against_the_floor` (3.12.2) |
 | `115901` | P | `a_debug_report_states_every_count` (6.5.3) |
 | `115902` | N | `a_debug_run_whose_pytest_stopped_fails` (6.5.3) |
 | `115903` | N | `a_debug_job_not_stating_its_outcome_is_reported` (6.5.3) |
@@ -1473,7 +1499,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 235 cases, 166 negative, 55 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 236 cases, 167 negative, 55 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,

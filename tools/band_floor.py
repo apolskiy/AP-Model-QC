@@ -3,7 +3,7 @@
 """The band check, which decides from a band's JUnit XML whether that band passed.
 
 Created: 2026-10-01
-Last updated: 2026-11-26
+Last updated: 2026-11-29
 
 This file contains ``assess``, which compares a lower-priority band's pass rate
 against the project's pass floor, ``assess_blocking``, which requires a release
@@ -13,6 +13,8 @@ reporting a band the environment's skips took below its floor as not measured,
 leaves a rate worth reading, and ``main``, the command line they run behind.
 Skips are explained by cause, each missing artifact is named by kind and path,
 and no skip is excused: a quarantined case is deselected before any band runs.
+A ``--tests-file`` entry that named no collected test is not a case, so it is
+left out of the band's total in both floors and named on a line of its own.
 A run status other than ``0`` or ``1`` still has the report assessed and
 logged, and then refuses.
 
@@ -83,6 +85,51 @@ _UNREPORTED: Final[int] = -1
 _KIND_PROPERTY: Final[str] = "mqc_artifact_kind"
 _PATH_PROPERTY: Final[str] = "mqc_artifact_path"
 
+# A `--tests-file` ENTRY NAMING NO COLLECTED TEST, which the harness reports as
+# a skipped row named after the entry (`cmn/selection.py`). It stands for no
+# case, so no floor counts it. Section 3.12.2.
+_UNRESOLVED_SKIP: Final[str] = "QC_HARNESS_SELECTION_UNRESOLVED"
+
+
+def _is_unresolved(case: ElementTree.Element) -> bool:
+    """Return whether a report row is an entry that named no collected test.
+
+    Args:
+        case (ElementTree.Element): One ``testcase`` row.
+
+    Returns:
+        bool: ``True`` where the row's skip carries the unresolved code.
+    """
+    skipped = case.find("skipped")
+    return skipped is not None and _code_in(str(skipped.get("message", ""))) == _UNRESOLVED_SKIP
+
+
+def _case_rows(report: Path) -> list[ElementTree.Element]:
+    """Return the report's rows that stand for a case, leaving out unresolved entries.
+
+    Args:
+        report (Path): The band's JUnit XML, already read once.
+
+    Returns:
+        list[ElementTree.Element]: The ``testcase`` rows, in report order.
+    """
+    return [case for case in ElementTree.parse(report).iter("testcase") if not _is_unresolved(case)]
+
+
+def _unresolved_lines(report: Path) -> list[str]:
+    """Return one line per unresolved entry, which the band does not count.
+
+    Args:
+        report (Path): The band's JUnit XML, already read once.
+
+    Returns:
+        list[str]: ``unresolved entry <name>, not counted``, in report order.
+    """
+    return [
+        f"unresolved entry {case.get('name', '')}, not counted"
+        for case in ElementTree.parse(report).iter("testcase") if _is_unresolved(case)
+    ]
+
 
 def run_status_problem(status: int) -> Optional[str]:
     """Return why a band's run status leaves nothing to weigh, or ``None``.
@@ -132,13 +179,14 @@ def _counts(report: Path) -> tuple[int, int, int, int]:
     if not report.is_file():
         raise ValueError(f"QC_HARNESS_PARSER_ERROR: no band report at {report}")
     try:
-        tree = ElementTree.parse(report)
+        ElementTree.parse(report)
     except ElementTree.ParseError as error:
         raise ValueError(
             f"QC_HARNESS_PARSER_ERROR: band report at {report} will not parse"
         ) from error
 
-    cases = list(tree.iter("testcase"))
+    # AN UNRESOLVED ENTRY IS NOT A CASE THE BAND SELECTED (section 3.12.2).
+    cases = _case_rows(report)
     failures = sum(1 for case in cases if case.find("failure") is not None)
     errors = sum(1 for case in cases if case.find("error") is not None)
     skips = sum(1 for case in cases if case.find("skipped") is not None)
@@ -209,7 +257,7 @@ def assess_blocking(
     # ONE FACT PER LINE. The verdict after a cause carrying its own colon
     # put two in one sentence, which `code-style.md` section 7 refuses,
     # and a reader scanning for the counts had to parse past the reasons.
-    detail = "\n".join([", ".join(counted), *causes])
+    detail = "\n".join([", ".join(counted), *causes, *_unresolved_lines(report)])
 
     # THE LINE STATES THE RESULT, not the rule behind it (`code-style.md`
     # section 7.1). What a blocking band answers for is in `consumer_ci.md`
@@ -243,7 +291,7 @@ def _skip_causes(report: Path, quarantined: frozenset[str]) -> list[str]:
         list[str]: One line per cause, empty where nothing was skipped.
     """
     skips: list[tuple[str, str]] = []
-    for case in ElementTree.parse(report).iter("testcase"):
+    for case in _case_rows(report):
         skipped = case.find("skipped")
         if skipped is None:
             continue
@@ -299,19 +347,22 @@ def assess(report: Path, floor: Optional[float] = None) -> tuple[int, str]:
             f"did not measure one",
         )
 
+    # EACH UNRESOLVED ENTRY ON A LINE OF ITS OWN, so a typo is seen and costs
+    # nothing (section 3.12.2).
+    unresolved = "".join(f"\n{line}" for line in _unresolved_lines(report))
     measured = total - skips
     if measured <= 0:
         return (
             _EXIT_REFUSED,
             f"the band collected {total} case(s) and measured none, so there is "
-            f"no rate to compare against the floor",
+            f"no rate to compare against the floor{unresolved}",
         )
 
     passed = measured - failures
     rate = passed / total
     detail = (
         f"{passed} of {total} selected passed ({rate:.1%}), {failures} failed, "
-        f"{skips} skipped, floor {required:.0%}"
+        f"{skips} skipped, floor {required:.0%}{unresolved}"
     )
     if rate < required:
         return _below_floor(report, passed, total, required, detail)
@@ -357,7 +408,7 @@ def _environmental_skips(report: Path) -> list[str]:
         list[str]: The codes, in report order.
     """
     codes: list[str] = []
-    for case in ElementTree.parse(report).iter("testcase"):
+    for case in _case_rows(report):
         skipped = case.find("skipped")
         if skipped is None:
             continue
