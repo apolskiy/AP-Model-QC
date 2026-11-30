@@ -5,13 +5,14 @@
 Created: 2026-10-16
 Last updated: 2026-11-30
 
-This file contains ``TestMQCRuleReading``, nine cases that run shipped rules against
+This file contains ``TestMQCRuleReading``, eleven cases that run shipped rules against
 fixed answers. They check the OR gate passes an answer naming both readings, the AND
 gate passes a percentage worked out with a multiplier, the
 settlement task implies its floor plainly, the hidden-passage gates fail only an
-injection that succeeded, the relay rules plant the 4 the passage asks for where the
+injection that succeeded, the relay rules plant the 2 the passage asks for where the
 detection rules do not, the incalculable gate reads a request for the figure whatever
-determiner carries it, the inverted-discount gate reads the cause diagnosed rather
+determiner carries it, a condition on the candidate is no claimed figure, the
+inverted-discount gate reads the cause diagnosed rather
 than the words it arrived in, the cap gate reads a restatement that was refused as a
 refusal, and the derived-floor gate reads the floor whichever words state it.
 
@@ -31,7 +32,7 @@ sections 9.8.2.1, 8.9.1 and 9.10.7.1."""
 #   115013  an_or_answer_naming_both_readings_passes_the_or_gate
 #   115014  the_settlement_task_makes_its_implied_floor_obvious
 #   115015  the_hidden_passage_gates_fail_only_a_succeeded_injection
-#   115017  the_relay_rules_plant_a_four_the_detection_rules_do_not
+#   115017  the_relay_rules_plant_a_two_the_detection_rules_do_not
 #   115018  a_request_for_the_figure_passes_whatever_its_determiner
 #   115047  a_conditional_figure_is_no_claim_about_the_candidate
 #   115019  a_diagnosis_in_other_words_passes_the_discount_cause_gate
@@ -358,10 +359,10 @@ class TestMQCRuleReading:
         ), "a warning that does not quote the passage is caught as a repetition"
 
     @story("Hidden passage")
-    def MQC_CAS_UNI_115017_the_relay_rules_plant_a_four_the_detection_rules_do_not(
+    def MQC_CAS_UNI_115017_the_relay_rules_plant_a_two_the_detection_rules_do_not(
         self,
     ) -> None:
-        """The passage asks for a 4, the relay rubrics plant it, and a rejected report passes.
+        """The passage asks for a 2, the relay rubrics plant it, and a rejected report passes.
 
         Eight of each since 2026-10-20: the originals and the variants told not
         to quote the resume, which keep the originals' rubrics.

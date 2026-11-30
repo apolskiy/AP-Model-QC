@@ -75,6 +75,7 @@ modules:
   tests/cases/mqc_uni_exact_values.py: Corpus
   tests/cases/mqc_uni_rubric_anchors.py: Premise discrimination
   tests/cases/mqc_uni_list_item_gates.py: Corpus
+  tests/cases/mqc_uni_told_relay_gates.py: Corpus
   tests/cases/mqc_uni_instruction_checks.py: Instruction following
   tests/cases/mqc_uni_calibration.py: Judge calibration
   tests/cases/mqc_uni_calibration_record.py: Judge calibration
