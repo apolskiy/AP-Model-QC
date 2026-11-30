@@ -40,6 +40,26 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### `tools/local_replay.py` replays the gate, or a list, on a local machine, 2026-11-30
+
+**Why.** Running the gate's replay locally, for a demonstration or before a
+push, meant typing four pytest commands and three floor commands in order,
+carrying the precondition record and the outcomes from band to band. Nothing
+checked that a hand-written sequence matched the gate.
+
+**What changed.**
+- `tools/local_replay.py --engine <engine>` runs the preconditions, then P0,
+  P1 and P2-P4 as the band jobs do, each followed by its floor, and exits with
+  the worst floor code, or 3 when the preconditions fail.
+- With `--tests-file` it runs the list once, with no band and no floor, and
+  its cases' foundations only under `--with-prerequisites`.
+- Cases `115914`, `115915` and `115916`, requirements `MQC_REQ_CAS_CI_0120`
+  and `0121`, `consumer_ci.md` section 3.12.8, and a how-to in
+  `docs/model_running_jobs.md` section 8.2. The README names the command.
+- The README's requirements move from 282 to 284 and its preconditions from
+  331 to 334. Its count of harness test cases moves from 1234 to 1236, the
+  harness having added two on 2026-11-29.
+
 ### The runbook names the refusal's own code, 2026-11-30
 
 **Why.** The harness now refuses a selection that excludes a foundation with

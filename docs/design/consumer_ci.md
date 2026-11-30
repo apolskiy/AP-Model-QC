@@ -1263,6 +1263,45 @@ reader of stored history would resolve it to the wrong thing.
 requirements cite `3.12.3` as the reporting job, and renumbering to tidy the
 sequence would break citations to buy nothing.
 
+### 3.12.8 A full replay runs locally, as the gate runs it
+
+Added 2026-11-30. `tools/local_replay.py` runs on a local machine the replay
+the gate runs in Actions, so a change can be checked, or the project shown,
+without pushing. It runs replay only, so it spends nothing, and it yields no
+verdict: a local run is not a CI job (`docs/model_running_jobs.md` section 8).
+
+**Two modes, because a band and a list answer different questions.**
+
+| Mode | Given | Runs | Decided by | Exits |
+|---|---|---|---|---|
+| **Gate** | `--engine` | The preconditions, then P0, P1 and P2-P4, each as the band definition runs it | `tools/band_floor.py` per band, P0 and P1 blocking | The worst band's floor code; 3 with no band run when the preconditions fail |
+| **Debug** | `--engine` and `--tests-file` | One run of the named cases, no `--priority`, as the debug workflow runs it | `tools/debug_outcome.py` | Its code |
+
+**Gate mode is the gate's sequence, not a copy of its spirit.** The
+preconditions write their record; each band reads it, and takes the outcomes
+the band before it carried, from a carrier the run starts empty, so an earlier
+run's outcomes never reach this one. A band whose run fails still has its floor
+assessed, and the next band still runs, as section 3.12.1 requires in Actions.
+
+**Debug mode takes no floor and no foundations.** A floor is over a band a CI
+job selected, and a list of cases under investigation is not one. Its cases
+run without their foundations unless `--with-prerequisites` is given, as a
+dispatched debug run does (harness `cmn_verdict_and_cli.md` section 7.8.2.1):
+running them first spends time, and on a live run tokens, on cases nobody asked
+about. **A list is never split across the bands.** Measured 2026-11-29 with
+nine named cases: P0 held none of them and was refused for resolving no
+collected test, and P2-P4 left out a foundation and was refused for it.
+
+**Reports go to `reports/local_replay/<engine>/`**, which `.gitignore` already
+covers.
+
+**One definition, compared rather than trusted.** The tool names the bands and
+the band's command once. `MQC_CAS_UNI_115914` compares them with the band jobs
+in `gate-target.yml` and the steps of `.github/actions/band/action.yml`, so a
+band changed in one place and not the other fails the unit layer, the shape
+section 3.12.7 removed from the workflows. `115915` asserts the gate mode's
+exit codes and `115916` the debug mode's single run.
+
 ## 4. Test Inventory: `MQC_CAS_UNI_`
 
 Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
@@ -1489,6 +1528,9 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115900` | N | `a_debug_run_ignoring_its_escalation_target_is_reported` (6.5.2) |
 | `115912` | B | `a_band_the_environment_stopped_is_not_below_its_floor` (3.12.2) |
 | `115913` | N | `an_unresolved_entry_is_not_counted_against_the_floor` (3.12.2) |
+| `115914` | P | `the_local_replay_runs_the_bands_the_gate_runs` (3.12.8) |
+| `115915` | N | `the_local_replay_exits_with_its_worst_band` (3.12.8) |
+| `115916` | P | `a_local_debug_replay_runs_its_list_once_without_a_floor` (3.12.8) |
 | `115901` | P | `a_debug_report_states_every_count` (6.5.3) |
 | `115902` | N | `a_debug_run_whose_pytest_stopped_fails` (6.5.3) |
 | `115903` | N | `a_debug_job_not_stating_its_outcome_is_reported` (6.5.3) |
@@ -1506,7 +1548,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 236 cases, 167 negative, 55 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 239 cases, 168 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,

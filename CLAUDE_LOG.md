@@ -10357,3 +10357,66 @@ selection refusal.
 Verified after the last change, against the harness at `main`: lint exit 0.
 Unit exit 0: 333 total, 333 executed, 333 passed, 0 failed, 0 skipped. No P0,
 P1, P2-P4 or audit rows: no graded run was made.
+
+## 2026-11-30: `tools/local_replay.py` replays the gate, or a list, on a local machine
+
+**How it came up.** The owner asked on 2026-11-29 for the scratchpad script
+that ran the four full replays to be kept as an example of a full replay from
+the command line, for the demo. The prototype ran every band green on all four
+engines and was held in `.claude/wip/` under a `.txt` suffix while the design
+was settled.
+
+**The question it raised, and the ruling.** `--tests-file` cannot be passed
+per band: with nine named cases, P0 held none of them and was refused for
+resolving no collected test, and P2-P4 left out a foundation and was refused.
+The owner ruled on 2026-11-29 that a floor belongs to a band a CI job selects,
+and a debug run tests particular cases, with no floor, and takes foundations
+only when asked, because running them spends time and, live, tokens on cases
+nobody asked about. So the tool has two modes: gate mode with no list, and
+debug mode with one.
+
+**What was built.** Gate mode runs the preconditions with their record, then
+P0, P1 and P2-P4 with the band definition's flags and floors, the carrier
+starting empty, every band floored whatever the one before it did. It exits
+with the worst floor code, or 3 with no band run when the preconditions fail.
+Debug mode runs the list once as the debug workflow's replay job does, then
+`tools/debug_outcome.py`, whose code it exits with. `consumer_ci.md` section
+3.12.8; requirements `MQC_REQ_CAS_CI_0120` and `0121`; how-to in
+`docs/model_running_jobs.md` section 8.2; the README names the command.
+
+**Cases.** `115914` compares the tool's bands with the band jobs in
+`gate-target.yml` and its band and floor commands with
+`.github/actions/band/action.yml`, so a band changed in one place fails the
+unit layer. `115915` asserts the gate mode's exit codes, every band floored
+after a failed run, and the stale carrier removed. `115916` asserts the debug
+mode's single run, no band, no floor, foundations only under the flag, and the
+outcome tool's code. Their runner and gate reader are in
+`tests/cases/local_replay_support.py`, because `115711` reports support code in
+a case module. Before the tool existed the module failed to import.
+
+**Injections**, each against the module: P1 not blocking, graded markers
+drifted, no carried outcomes, a blocking floor without its engine, all
+`115914`, CAUGHT. The last floor rather than the worst, bands run after failed
+preconditions, a stale carrier kept, a failed band stopping the next, all
+`115915`, CAUGHT. Debug taking a band, debug always taking foundations, debug
+exiting with pytest's code, all `115916`, CAUGHT. Uninjected control: 3 of 3.
+
+**Its first real run found its own change incomplete.** Gate mode on gemini
+stopped at the preconditions, exiting 3 with no band run, because the README
+figures had not moved and the new case module held support code. Both were
+fixed and the run repeated.
+
+**The prototype and its list are deleted** from `.claude/wip/`, as the task
+row said. The `.gitignore` entry for that directory stays for the next piece
+of work in progress.
+
+Verified after the last change, against the harness at `main`:
+- Lint exit 0.
+- `tools/local_replay.py --engine gemini` exit 0. Preconditions, the `unit`
+  run: 336 total, 336 executed, 336 passed, 0 failed, 0 skipped. Graded, gemini, replay ->
+  replay: P0 20 total, 20 executed, 20 passed, 0 failed, 0 skipped; P1 6, 6,
+  6, 0, 0; P2-P4 70 total, 70 executed, 69 passed and 1 passed with a
+  warning, 0 failed, 0 skipped, clearing its floor at 70 of 70. No audit ran:
+  none was requested.
+- `tools/local_replay.py --engine gemini --tests-file` with the nine cases,
+  exit 0: 9 total, 9 executed, 9 passed, 0 failed, 0 skipped.

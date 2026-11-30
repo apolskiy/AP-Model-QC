@@ -726,6 +726,32 @@ has no backstop, and re-running the cases touching a fix answers whether the
 fix worked, not whether the model is releasable
 (harness `cmn_verdict_and_cli.md` section 7.1.2).
 
+### 8.2 Replaying the whole gate, or a list, with one command
+
+`tools/local_replay.py` runs from the repository root, in replay, so it spends
+nothing. Design: `consumer_ci.md` section 3.12.8.
+
+```
+python tools/local_replay.py --engine gemini
+python tools/local_replay.py --engine gemini --tests-file cases.txt
+python tools/local_replay.py --engine gemini --tests-file cases.txt --with-prerequisites
+```
+
+| Given | It runs | It exits |
+|---|---|---|
+| `--engine` alone | The preconditions, then P0, P1 and P2-P4 as the gate's band jobs run them, each band's floor after it | The worst band's floor code: 0 every band cleared, 1 a band below its floor, 4 a band refused or not measured. 3, with no band run, when the preconditions fail |
+| `--tests-file` as well | The listed cases once, with no band and no floor, then `tools/debug_outcome.py` | 0 when pytest ran, whatever the cases did; 1 when it stopped before running a case |
+
+**Reports go to `reports/local_replay/<engine>/`**, or to `--out-dir`. Each
+band's JUnit report is there under the name the gate uploads it with.
+
+**A list is not split into bands**, because a band holding none of its cases
+is refused and a band leaving out a foundation is refused. The list's cases run
+without their foundations unless `--with-prerequisites` is given, as a
+dispatched debug run's do.
+
+**Neither mode yields a verdict.** It is a local run, like any in this section.
+
 
 ## 9. Connections, And When To Hold One Open
 
