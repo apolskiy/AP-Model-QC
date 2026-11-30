@@ -3,7 +3,7 @@
 """The ticket report, which writes each engine's filed findings as pages ready to submit.
 
 Created: 2026-10-05
-Last updated: 2026-11-09
+Last updated: 2026-11-30
 
 This file contains ``page_for``, which builds one engine's findings page,
 ``finding_section``, which writes one finding's defect report with its problem,
@@ -234,8 +234,9 @@ def reproduce_command(engine: str, case: str) -> str:
         case (str): The full case name.
 
     Returns:
-        str: The command. ``--with-prerequisites`` is always present, because a
-        case resting on a foundation is refused without it.
+        str: The command. ``--with-prerequisites`` is always present, so the
+        case runs behind its foundations as the graded run did; a replay costs
+        nothing.
     """
     parts = case.split("_")
     number = parts[3] if len(parts) > 3 else case

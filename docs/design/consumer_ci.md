@@ -790,8 +790,15 @@ Typos happen; the valid entries still run (section 7.8.3 of the harness).
 | Unresolved entries and cases | The cases alone | `unresolved entry <name>, not counted`, one line each |
 | Unresolved entries alone | Nothing; the band collected no case and refuses, exit 4 | The same lines |
 
-The gate's bands take no `--tests-file`, so this reaches a band run over a
-chosen list, such as a local replay of the cases a change touched.
+**No band takes a `--tests-file` today**, in CI or locally, and a debug run
+over a list has no floor (section 6.5). **The rule is the opening for a later
+CI job**: business acceptance testing, which runs the cases of one business
+feature, chosen by a list or by a family or subfamily, as a band of its own,
+every case blocking for that feature whatever its regression priority.
+**Acceptance testing is not implemented.** Wiring it in needs two things: a
+selection that keeps its verdict, which only `--priority` does today (harness
+`cmn_verdict_and_cli.md` section 7.1.2), and a floor over that selection. A
+typo in its list then costs that entry and nothing else.
 `MQC_CAS_UNI_115913` asserts it.
 
 ##### Only an entry in force holds its case out

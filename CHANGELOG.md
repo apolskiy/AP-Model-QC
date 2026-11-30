@@ -40,6 +40,27 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### What a named selection does without its foundations, stated where it was stale, 2026-11-29
+
+**Why.** A case named by `--tests` or `--tests-file` runs alone unless
+`--with-prerequisites` is given (harness `cmn_verdict_and_cli.md` section
+7.8.2.1, ruled 2026-11-19). Four places still said such a selection is
+refused, and the `115913` design paragraph claimed a local replay reaches the
+floor's unresolved-entry rule, which no run does.
+
+**What changed.**
+- The README says `134206` named alone runs as though its foundation held.
+- `docs/model_running_jobs.md` states when `--with-prerequisites` is needed:
+  a band, family, tag or requirement selection excluding a foundation is
+  refused without it, and a named list runs its cases alone.
+- The ticket and finding replay commands keep the flag, and their stated
+  reason is now that the case runs behind its foundations as the graded run
+  did, at no cost on replay.
+- `consumer_ci.md` section 3.12.2 states that the unresolved-entry rule is the
+  opening for a later business acceptance job, not implemented, and what
+  wiring it in needs. `115913` reads rows named after the entry, as the
+  harness writes them.
+
 ### A mistyped test identifier is left out of a band's floor, 2026-11-29
 
 **Why.** A `--tests-file` entry naming no collected test is reported as a

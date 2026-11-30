@@ -3,7 +3,7 @@
 """The findings recorder, which keeps each engine's register of model defects up to date.
 
 Created: 2026-10-04
-Last updated: 2026-11-06
+Last updated: 2026-11-30
 
 This file contains ``load_register``, which reads what is already recorded,
 ``RunContext``, which carries what one run was, ``merge``, which folds the run
@@ -281,9 +281,9 @@ def _fresh_entry(
         "status": "open",
         "expected": run.expected.get(case, ""),
         "actual": measured.get("actual", ""),
-        # ONE COMMAND, SHARED WITH THE TICKET, which carries
-        # --with-prerequisites: without it a case resting on a foundation is
-        # refused (consumer_ci.md section 9.5.5).
+        # ONE COMMAND, SHARED WITH THE TICKET, a replay carrying
+        # --with-prerequisites, so the case runs behind its foundations as the
+        # graded run did (consumer_ci.md section 9.5.5).
         "reproduce": reproduce_command(run.engine, case),
         "ticket": "",
         **({"severity": _WARNING} if measured.get("severity") == _WARNING else {}),

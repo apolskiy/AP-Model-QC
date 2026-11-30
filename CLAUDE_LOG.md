@@ -10284,3 +10284,49 @@ CAUGHT. The entry not named, it failed at step 3, CAUGHT. Uninjected control:
 Verified after the last change: lint exit 0. Unit exit 0: 333 total, 333
 executed, 333 passed, 0 failed, 0 skipped. No P0, P1, P2-P4 or audit rows:
 no graded run was made.
+
+### Corrected the same day: what the rule is for, and the row the case reads
+
+**What was wrong.** The design said the rule reaches "a local replay of the
+cases a change touched". It does not: a debug run over a list has no floor,
+and no band takes a `--tests-file`, in CI or locally. And `115913` read rows
+named `MQC_CAS_EVAL_134200_skips`, where the harness names an unresolved row
+after the entry as typed (`cmn/selection.py`), so the line the case asserted,
+`unresolved entry MQC_CAS_EVAL_134200_skips, not counted`, is one no run prints.
+
+**The owner's ruling, 2026-11-29**: a listed test that is not there is not a
+test, it is on the skipped list, in both floors. The rule stays, as the opening
+for a later business acceptance job that runs one feature's cases, by list or
+by family, as a band of its own. Acceptance testing is not implemented; the
+design says what wiring it in needs.
+
+**The fix.** `consumer_ci.md` section 3.12.2 states that purpose.
+`write_coded_report` takes `unresolved` entries and writes each as the harness
+does, a row named after the entry, and `115913` asserts
+`unresolved entry 1154512, not counted`. Injections rerun: both CAUGHT, at
+steps 1 and 3; control 4 of 4.
+
+### Stale statements that a named selection is refused without its foundations
+
+**What was wrong.** A case named by `--tests` or `--tests-file` runs alone
+unless `--with-prerequisites` is given, ruled 2026-11-19 and implemented in the
+harness (`cmn_verdict_and_cli.md` section 7.8.2.1, cases `112914` and
+`112915`). The README said `134206` named alone is refused,
+`tools/ticket_report.py` and `tools/findings.py` gave that refusal as the reason
+their replay command carries the flag, and `docs/model_running_jobs.md`
+described the flag for bands only. **Why:** each was written before the ruling
+and none was revisited when it landed. Found 2026-11-29 by reviewing every
+mention of the flag across both repositories, at the owner's request.
+
+**The fix** restates each. The replay commands keep the flag, owner's ruling
+2026-11-29: a replay costs nothing, unlike a live debug or CI run. The live
+command a ticket's reproduction steps give (`tools/ticket_reproduction.py`)
+also carries it, and whether it should is put to the owner.
+
+**The harness half** is its own change: the flag's help text, a registry code
+named two ways, and a warning that the flag has nothing to do printed before a
+named selection uses it.
+
+Verified after the last change: lint exit 0. Unit exit 0: 333 total, 333
+executed, 333 passed, 0 failed, 0 skipped. No P0, P1, P2-P4 or audit rows:
+no graded run was made.

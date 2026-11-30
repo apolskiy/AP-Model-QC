@@ -178,8 +178,8 @@ full (`consumer_ci.md` section 6.4.6).
 
 **The worked example is `134206`**, whose rule gained `corrected_by` and whose
 level 5 anchor now caps a self-corrected answer at 4. It rests on a foundation,
-so a selection naming it alone is refused, and `--with-prerequisites` would
-judge the foundation live as well. **`--carry-outcomes` avoids that**: the
+so a selection naming it alone runs it as though the foundation held, and
+`--with-prerequisites` would judge the foundation live as well. **`--carry-outcomes` avoids that**: the
 foundation is replayed once, its outcome written to a file, and only the case
 goes to the live judge.
 

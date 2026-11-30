@@ -3,7 +3,7 @@
 """Unit preconditions for what a band counts: every skip, and no quarantined case.
 
 Created: 2026-11-15
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 This file contains ``TestMQCBandCounting``, four cases. ``tools/band_floor.py``
 counts a P2-P4 skip as not passed against the band's selected cases, as the
@@ -62,13 +62,11 @@ _SPENT_SKIP = (
 )
 _UNMET_SKIP = "QC_HARNESS_DEPENDENCY_UNMET: a foundation did not hold"
 
-# A MISTYPED --tests-file ENTRY, in the words the harness skips it with
-# (`cmn/selection.py`), and the line the floor names it on. `write_coded_report`
-# names the first skipped row `MQC_CAS_EVAL_134200_skips`. Section 3.12.2.
-_UNRESOLVED_SKIP = (
-    "QC_HARNESS_SELECTION_UNRESOLVED: test not found, '1154512' matched no collected test"
-)
-_UNRESOLVED_LINE = "unresolved entry MQC_CAS_EVAL_134200_skips, not counted"
+# A MISTYPED --tests-file ENTRY, the one debug run 45905124886 carried, and the
+# line the floor names it on. The harness names the row after the entry as typed
+# (`cmn/selection.py`), and `write_coded_report` writes it that way. Section 3.12.2.
+_TYPO = "1154512"
+_UNRESOLVED_LINE = f"unresolved entry {_TYPO}, not counted"
 
 # THE HOOK CONFTEST CALLS TO DROP A QUARANTINED CASE. Section 4.6.14.
 _DESELECTOR = "deselect_quarantined_cases"
@@ -207,11 +205,13 @@ class TestMQCBandCounting:
         Returns:
             None
         """
-        typo = [_UNRESOLVED_SKIP]
-        lower = assess(write_coded_report(tmp_path / "lower", 8, 0, typo), _FLOOR)
-        blocking = assess_blocking(write_coded_report(tmp_path / "blocking", 8, 0, typo))
-        failed = assess_blocking(write_coded_report(tmp_path / "failed", 7, 1, typo))
-        alone = assess(write_coded_report(tmp_path / "alone", 0, 0, typo), _FLOOR)
+        typo = (_TYPO,)
+        lower = assess(write_coded_report(tmp_path / "lower", 8, 0, [], unresolved=typo), _FLOOR)
+        blocking = assess_blocking(
+            write_coded_report(tmp_path / "blocking", 8, 0, [], unresolved=typo)
+        )
+        failed = assess_blocking(write_coded_report(tmp_path / "failed", 7, 1, [], unresolved=typo))
+        alone = assess(write_coded_report(tmp_path / "alone", 0, 0, [], unresolved=typo), _FLOOR)
 
         step(1, "find a lower band of eight passes and one unresolved entry clearing at 8 of 8")
         assert lower[0] == _GREEN and "8 of 8" in lower[1], lower

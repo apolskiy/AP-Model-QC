@@ -678,7 +678,7 @@ what you mean. It is wrong for naming a case you already know.
 | `--family <NAME>[,<NAME>]` | Cases grading an evaluation family | `--case-index`, or `--rtm` at row grain |
 | `--requirement <ID>[,<ID>]` | Cases satisfying a requirement | `--rtm` |
 | `--tag <NAME>[,<NAME>]` | Cases whose task carries a tag | `--case-index`, which is the only place a tag lives |
-| `--with-prerequisites` | Adds the foundations a selected band rests on, for a band run alone | The dependency declarations |
+| `--with-prerequisites` | Adds the foundations a selection rests on and runs them first. A band, family, tag or requirement selection excluding a foundation it rests on is refused without it; `--tests` and `--tests-file` run their cases alone without it | The dependency declarations |
 
 ```
 pytest --tests 115005 --mode replay

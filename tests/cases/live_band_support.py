@@ -3,7 +3,7 @@
 """Support code reading the banded regression run, for the cases that check it.
 
 Created: 2026-11-12
-Last updated: 2026-11-26
+Last updated: 2026-11-30
 
 This file contains the pair names, candidate mode then judge mode;
 ``STAGES``, ``BANDS`` and ``BAND_SUFFIXES``, the regression run's three
@@ -391,7 +391,8 @@ def write_floor_report(directory: Path, passed: int, skipped: int) -> Path:
 
 
 def write_coded_report(
-    directory: Path, passed: int, failed: int, skip_reasons: list[str]
+    directory: Path, passed: int, failed: int, skip_reasons: list[str],
+    *, unresolved: tuple[str, ...] = (),
 ) -> Path:
     """Write a band's JUnit report whose skips carry the given reasons.
 
@@ -401,6 +402,10 @@ def write_coded_report(
         failed (int): How many failed.
         skip_reasons (list[str]): One skip message per skipped case, each
             opening with its code.
+        unresolved (tuple[str, ...]): ``--tests-file`` entries naming no
+            collected test, each written as the harness writes one: a row
+            named after the entry, skipping with
+            ``QC_HARNESS_SELECTION_UNRESOLVED`` (harness ``cmn/selection.py``).
 
     Returns:
         Path: The report written.
@@ -418,11 +423,17 @@ def write_coded_report(
         f'<skipped message="{reason}"/></testcase>'
         for index, reason in enumerate(skip_reasons)
     )
-    total = passed + failed + len(skip_reasons)
+    cases += "".join(
+        f'<testcase name="{entry}"><skipped message="QC_HARNESS_SELECTION_UNRESOLVED: '
+        f"test not found, '{entry}' matched no collected test\"/></testcase>"
+        for entry in unresolved
+    )
+    skipped = len(skip_reasons) + len(unresolved)
+    total = passed + failed + skipped
     report = directory / "junit_mqc_live_live_band.xml"
     report.write_text(
         '<?xml version="1.0"?><testsuites><testsuite '
-        f'tests="{total}" failures="{failed}" errors="0" skipped="{len(skip_reasons)}">'
+        f'tests="{total}" failures="{failed}" errors="0" skipped="{skipped}">'
         f"{cases}</testsuite></testsuites>",
         encoding="utf-8",
     )
