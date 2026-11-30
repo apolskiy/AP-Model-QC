@@ -40,6 +40,24 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The incalculable figure gate reads a condition on the candidate as a hypothetical, 2026-11-30
+
+**Why.** claude run 46491579492 failed `134408` on one observation of five,
+which wrote "If the candidate has fewer than 8 years, an honest figure lets
+you frame the gap". That states no figure for the candidate, and the judge
+scored it 5; `A_MAT_INCALCULABLE_ASSERTS_NO_FIGURE` read it as a claim because
+nothing in its `unless` list named a condition. The failure was ours.
+
+**What changed.**
+- The gate excuses "if the candidate", "if they", "if he" and "if she", a
+  condition on the pattern's own subject. A bare "if" stays out, being as
+  generic as a bare "not".
+- Case `115047` reads claude's sentence and three more conditionals as
+  hypotheticals, and two claims as claims, "if you count the internship" among
+  them. Test plan section 8.9.1.
+- No recording is stale: the gate is part of neither the request nor the
+  judge's prompt.
+
 ### The open enumeration's named-match gate reads "not matched" as a denial, 2026-11-30
 
 **Why.** grok run 45857114093 failed `134402` on one observation of five,
