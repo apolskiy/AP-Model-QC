@@ -3,7 +3,7 @@
 """Unit preconditions for what the debug workflow may spend, and on whose approval.
 
 Created: 2026-11-14
-Last updated: 2026-11-20
+Last updated: 2026-11-30
 
 This file contains ``TestMQCDebugSpending``, seven cases, and
 ``TestMQCDebugOutcome``, three, over
@@ -400,8 +400,9 @@ class TestMQCDebugOutcome:
             "an internal error": (write_junit(tmp_path / "stopped.xml", [
                 '<testcase classname="pytest" name="internal">'
                 '<error message="internal error">Traceback\n'
-                'ValueError: QC_HARNESS_DEPENDENCY_UNMET: 1 named case(s)</error></testcase>',
-            ]), "ValueError: QC_HARNESS_DEPENDENCY_UNMET: 1 named case(s)"),
+                'ValueError: QC_HARNESS_UNMET_PREREQUISITE: band 2 rests on '
+                'foundations in band 1</error></testcase>',
+            ]), "ValueError: QC_HARNESS_UNMET_PREREQUISITE: band 2 rests on foundations in band 1"),
             "a missing report": (tmp_path / "absent.xml", "no JUnit report at"),
             "a report holding no case": (write_junit(tmp_path / "empty.xml", []),
                                          "holds no case"),

@@ -10330,3 +10330,30 @@ named selection uses it.
 Verified after the last change: lint exit 0. Unit exit 0: 333 total, 333
 executed, 333 passed, 0 failed, 0 skipped. No P0, P1, P2-P4 or audit rows:
 no graded run was made.
+
+## 2026-11-30: The runbook names the refusal's own code
+
+**What changed in the harness.** A band, family, requirement, tag or module
+selection excluding a foundation, without `--with-prerequisites`, is now
+refused with `QC_HARNESS_UNMET_PREREQUISITE` (harness CLAUDE_LOG, 2026-11-29).
+`QC_HARNESS_DEPENDENCY_UNMET` stays the skip behind a foundation that did not
+hold. This repository pins the harness at `main`, so the change was already in
+effect here.
+
+**What was stale here.** `docs/model_running_jobs.md` said `--tag control`
+alone stops with `QC_HARNESS_DEPENDENCY_UNMET`. It now names the refusal's
+code and how it differs from the skip. Case `115902` held a synthetic internal
+error, `QC_HARNESS_DEPENDENCY_UNMET: 1 named case(s)`, worded as a named-list
+refusal that no longer exists (named cases have run alone since 2026-11-19). It
+now carries the refusal as the harness words it today. The case asserts that
+the cause is quoted in the summary, so its assertion is unchanged.
+
+**What was checked and left alone.** Every other mention of
+`QC_HARNESS_DEPENDENCY_UNMET` here is a skip behind a failed foundation or
+calibration, or this repository's own resolver and history tools reporting an
+unavailable input (`consumer_ci.md` sections 3.5 and 3.6). None of them is the
+selection refusal.
+
+Verified after the last change, against the harness at `main`: lint exit 0.
+Unit exit 0: 333 total, 333 executed, 333 passed, 0 failed, 0 skipped. No P0,
+P1, P2-P4 or audit rows: no graded run was made.

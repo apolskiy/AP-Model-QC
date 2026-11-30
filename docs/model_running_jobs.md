@@ -705,7 +705,9 @@ tag column, and none would fit a requirement-keyed schema, so `--tag` without
 **Two of these commands need `--with-prerequisites` and the third does not**,
 which is worth knowing before a refusal explains it. A selection resting on a
 foundation it excludes is refused by name, so `--tag control` alone stops with
-`QC_HARNESS_DEPENDENCY_UNMET` and the remedy in the message. The family
+`QC_HARNESS_UNMET_PREREQUISITE` and the remedy in the message. That code means
+the selection was refused and nothing ran; `QC_HARNESS_DEPENDENCY_UNMET` is a
+case skipped behind a foundation that ran and did not hold. The family
 selection above happens to draw its own foundations and does not.
 
 **Preconditions are never deselected**, so every count here is larger than the

@@ -40,6 +40,20 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The runbook names the refusal's own code, 2026-11-30
+
+**Why.** The harness now refuses a selection that excludes a foundation with
+`QC_HARNESS_UNMET_PREREQUISITE`, keeping `QC_HARNESS_DEPENDENCY_UNMET` for a
+case skipped behind a foundation that did not hold (harness
+`cmn_verdict_and_cli.md` section 7.5.1.1). The runbook still gave the old code
+for `--tag control` run alone.
+
+**What changed.**
+- `docs/model_running_jobs.md` names `QC_HARNESS_UNMET_PREREQUISITE` and says
+  how it differs from the skip.
+- Case `115902`'s synthetic internal error carries the refusal as the harness
+  now words it. What the case asserts is unchanged.
+
 ### What a named selection does without its foundations, stated where it was stale, 2026-11-29
 
 **Why.** A case named by `--tests` or `--tests-file` runs alone unless
