@@ -689,6 +689,57 @@ defect in this repository and is fixed, never allowed.
 | `MQC_CAS_UNI_115889` | The tool declares an absent precondition record and nothing for one present, and the band action runs it before pytest only where no earlier declaration was made, passing either one as `--missing-artifact` |
 | `MQC_CAS_UNI_115890` | A band run with its precondition record absent and declared missing skips every case it selected and exits 3 |
 
+##### 3.12.1.4 A live job refuses a rerun, and a fresh run replaces it
+
+Recorded 2026-11-30 at the project owner's rulings: "I advocate fresh run vs
+reruns", "because this way artifacts from both runs are kept and can be
+evaluated vs each other", and "that was only for live workflows. replays do not
+cost, they can rerun."
+
+**What was wrong.** A rerun of a failed job runs in the same workflow run, and
+an artifact is shared within a run, so a rerun's uploads sit beside the failed
+attempt's under the same names. On 2026-11-30 grok gate run 46513307314 was
+rerun after a network reset, and its P2-P4 band downloaded the carry file the
+failed attempt had written, holding no outcomes, and refused for want of its
+foundations. A live rerun also spends tokens again inside the run that already
+holds the first attempt, where the two cannot be compared.
+
+**A job that sends prompts to a provider refuses a rerun as its first step.**
+Every such job is given a provider credential, so the rule reads the
+credential: a job holding one either refuses a rerun or is declared as sending
+no prompt. **One job is declared, the version probe**, which lists each
+provider's models and spends nothing (section 4.23.6), and a rerun of it
+compares nothing a fresh run would keep. A new job given a credential is
+reported until it does one or the other, so none spends by being overlooked.
+The step runs before the checkout, so a refused rerun spends nothing:
+
+```
+- name: Refuse a rerun, a live retry being a fresh run
+  if: github.run_attempt != 1
+  shell: bash
+  run: |
+    echo "::error::..."
+    exit 1
+```
+
+| Workflow | Jobs that refuse |
+|---|---|
+| `evaluate-engine.yml` | `calibration`, `live-live-p0`, `live-live-p1`, `live-live-lower` |
+| `calibrate-judge.yml` | `calibrate` |
+| `debug-cases-on-demand.yml` | `debug_live` |
+
+**A job holding no provider credential may rerun**, the gate's bands and
+`debug_replay` among them, and so may the probe; none of them carries the step. A rerun of a
+replay job reads its artifacts as section 3.12.1.5 states.
+
+**A refused rerun does nothing outward.** The steps after the refusal that run
+whatever came before write the run summary or upload what the job wrote, and
+a refused job wrote nothing.
+
+| Case | Asserts |
+|---|---|
+| `MQC_CAS_UNI_470000` | A job given a provider credential whose first step does not refuse a rerun is reported unless declared as sending no prompt, the declaration naming the workflow and the job, as is a job that refuses one holding no credential or declared; the shipped workflows have none, the refusing jobs being those tabulated above and the probe the one declared |
+
 #### 3.12.2 Every band answers to a floor, and the blocking ones answer for every case they selected
 
 **Corrected 2026-10-07 by the project owner, and the sentence this replaces was
@@ -1385,6 +1436,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `430005` | N | `a_pages_deploy_is_never_cancelled_midway` (4.22.1) |
 | `430003` | P | `a_graded_result_carries_its_band_as_its_suite_root` (harness CMN 16.8) |
 | `430004` | P | `a_run_here_writes_the_shared_failure_categories` (harness CMN 16.9) |
+| `470000` | N | `a_live_job_that_can_be_rerun_is_reported` (3.12.1.4) |
 | `115736` | P | `the_finding_reader_carries_the_questions` |
 | ~~`115737`~~ | | ~~`a_finding_that_stopped_reproducing_is_withdrawn`~~. **Retired 2026-11-06** with `withdrawn` and the hold (section 9.4.11). The identifier stays retired |
 | `115738` | N | `a_run_that_collected_nothing_does_not_retire_findings` |
@@ -1548,7 +1600,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 239 cases, 168 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 240 cases, 169 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,

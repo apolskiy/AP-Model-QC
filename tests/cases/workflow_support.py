@@ -3,7 +3,7 @@
 """Support code reading the CI workflow definitions, for the cases that check them.
 
 Created: 2026-10-03
-Last updated: 2026-11-18
+Last updated: 2026-11-30
 
 This file contains ``load``, ``jobs`` and ``needs``, which parse a workflow and its job
 graph; ``run_lines``, which returns each step's run body, following a local ``uses:``
@@ -11,8 +11,10 @@ and reading each input reference there as the value the step passed;
 ``selects_a_graded_marker`` and ``graded_invocations``, which find the pytest calls that
 run graded cases; ``floor_conditions``, ``band_action_inputs`` and
 ``band_definition_runs``, which read the shared band definition; and
-``cases_by_priority`` and ``repository_root``; and ``carrier_retentions``, which
-finds each carrier upload and the retention it declares.
+``cases_by_priority`` and ``repository_root``; ``carrier_retentions``, which
+finds each carrier upload and the retention it declares; and ``rerun_problems``,
+which reports each job sending prompts that can be rerun and each other job that
+refuses a rerun.
 
 **``mqc_uni_workflows.py``, ``mqc_uni_engine_jobs.py`` and ``mqc_uni_band_gating.py``
 import it**, all in the ``unit`` precondition gate, so every check on a workflow reads
@@ -400,3 +402,92 @@ def carrier_retentions(
                     (prefix, job_name, artifact, str(supplied.get("retention-days", "")))
                 )
     return found
+
+
+# THE CONDITION AND THE EXIT A RERUN-REFUSING STEP CARRIES, a provider
+# credential as a job or step environment reads it, and the jobs declared as
+# sending no prompt though they hold one. consumer_ci.md section 3.12.1.4.
+FIRST_ATTEMPT_ONLY: Final[str] = "github.run_attempt != 1"
+_REFUSES: Final[str] = "exit 1"
+_PROVIDER_KEY: Final[re.Pattern[str]] = re.compile(r"secrets\.[A-Z]+_API_KEY")
+_SENDS_NO_PROMPT: Final[frozenset[tuple[str, str]]] = frozenset(
+    {("probe-model-version.yml", "probe")}
+)
+
+
+def _holds_credential(job: dict[str, Any]) -> bool:
+    """Return whether a job or any of its steps reads a provider credential.
+
+    Args:
+        job (dict): The job's definition.
+
+    Returns:
+        bool: True where a provider key reaches the job.
+    """
+    environments = [job.get("env") or {}] + [
+        entry.get("env") or {} for entry in job.get("steps") or []
+    ]
+    return any(
+        _PROVIDER_KEY.search(str(value))
+        for environment in environments for value in environment.values()
+    )
+
+
+def _refuses_first(job: dict[str, Any]) -> bool:
+    """Return whether a job's first step refuses a run attempt other than the first.
+
+    Args:
+        job (dict): The job's definition.
+
+    Returns:
+        bool: True where the first step carries the condition and exits 1.
+    """
+    steps = job.get("steps") or []
+    return bool(steps) and (
+        " ".join(str(steps[0].get("if", "")).split()) == FIRST_ATTEMPT_ONLY
+        and _REFUSES in str(steps[0].get("run", ""))
+    )
+
+
+def _carries_refusal(job: dict[str, Any]) -> bool:
+    """Return whether any step of a job carries the refusing condition.
+
+    Args:
+        job (dict): The job's definition.
+
+    Returns:
+        bool: True where a step is conditioned on a later run attempt.
+    """
+    return any(
+        " ".join(str(entry.get("if", "")).split()) == FIRST_ATTEMPT_ONLY
+        for entry in job.get("steps") or []
+    )
+
+
+def rerun_problems(
+    workflows: dict[str, dict[str, Any]],
+) -> tuple[list[str], list[str]]:
+    """Return each job breaking the rerun rule, and each job that refuses a rerun.
+
+    A job given a provider credential and not declared as sending no prompt
+    must open with the refusing step, and no other job may carry it.
+
+    Args:
+        workflows (dict): Each workflow by filename, parsed.
+
+    Returns:
+        tuple: The problems, then the refusing jobs as ``<file> <job>``, sorted.
+    """
+    problems: list[str] = []
+    refusing: list[str] = []
+    for filename, workflow in workflows.items():
+        for name, job in jobs(workflow).items():
+            spends = _holds_credential(job) and (filename, name) not in _SENDS_NO_PROMPT
+            if _refuses_first(job):
+                refusing.append(f"{filename} {name}")
+            if spends and not _refuses_first(job):
+                problems.append(f"{filename} {name} holds a provider credential and "
+                                "can be rerun")
+            elif not spends and _carries_refusal(job):
+                problems.append(f"{filename} {name} refuses a rerun and sends no prompt")
+    return problems, sorted(refusing)

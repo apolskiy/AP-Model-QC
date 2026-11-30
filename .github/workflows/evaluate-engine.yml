@@ -186,6 +186,15 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. Dispatch a fresh run instead, and both
+      # runs' artifacts stay to compare. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -238,6 +247,15 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
     steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. Dispatch a fresh run instead, and both
+      # runs' artifacts stay to compare. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -316,6 +334,15 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
     steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. Dispatch a fresh run instead, and both
+      # runs' artifacts stay to compare. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -411,6 +438,15 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
     steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. Dispatch a fresh run instead, and both
+      # runs' artifacts stay to compare. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:

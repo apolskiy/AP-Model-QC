@@ -10612,3 +10612,43 @@ and its report never finalised, so the result job found none; grok's P1 and
 P2-P4 never received P0's outcomes and refused with
 `QC_HARNESS_UNMET_PREREQUISITE`, as designed. Neither is a case or model
 result.
+
+## 2026-11-30: a live job refuses a rerun
+
+**Found by grok's gate run 46513307314.** Rerun after a network reset, its P2-P4
+band downloaded the carry file the failed attempt had written, holding no
+outcomes, and refused for want of its foundations. The owner's ruling, for live
+workflows only: a fresh run rather than a rerun, so both runs' artifacts are
+kept and can be compared. Replays may rerun, and their artifacts are the next
+change.
+
+**What marks a live job.** Every job sending prompts holds a provider
+credential, but so does the version probe, which sends none: its own comment
+says it "sends no prompt and spends nothing", which is why the owner was told
+earlier that the probe is not live. So the rule reads the credential, with the
+probe declared by workflow and job. A new credentialed job is reported until it
+refuses a rerun or is declared.
+
+**Before the workflows changed, `470000` failed** on exactly the six jobs the
+design tabulates. **Six injections**, each CAUGHT after one case was added:
+`debug_live` losing its refusal; `calibrate` refusing only from the third
+attempt; the replay job refusing a rerun; the reader ignoring a step's
+environment; the reader exempting every job named `probe`, NOT CAUGHT until a
+constructed workflow held a credentialed `probe` job elsewhere; and the reader
+accepting a refusal after the checkout. One injection first aimed at the list
+of refusing jobs changed nothing the case could see, as both readings agree
+there, and was re-aimed at the problem check. Uninjected control: 1 of 1.
+
+**The step was inserted by line number**, by a scratchpad script, because the
+four openings in `evaluate-engine.yml` are identical and no Edit anchor was
+unique; the script checked each line was its job's `steps:` before inserting.
+
+**The first unit run failed two governance cases and a README figure**, each
+correctly: `115711` found the rerun reader in the case module, so it moved to
+`workflow_support.py` and the injections were rerun against it, all six CAUGHT
+again; `115723` found the design's stated inventory one case behind its rows;
+and `115317` found the README's precondition count at 334 against 335.
+
+Verified after the last change: lint exit 0. Unit exit 0: 339 total, 339
+executed, 339 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
+no replay band changed; none was rerun.

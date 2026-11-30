@@ -322,6 +322,15 @@ jobs:
     # consumer_ci.md section 6.5.
     environment: debug_live
     steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. Dispatch a fresh run instead, and both
+      # runs' artifacts stay to compare. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.case_ref || github.ref }}

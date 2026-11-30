@@ -40,6 +40,29 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A live job refuses a rerun, 2026-11-30
+
+**Why.** A rerun of a failed job runs inside the same workflow run, where its
+uploads sit beside the failed attempt's under the same names. A live rerun
+spends tokens again, and the two attempts' artifacts cannot be compared. A
+fresh run keeps both runs' artifacts side by side.
+
+**What changed.**
+- Every job sending prompts to a provider opens with a step that fails any run
+  attempt after the first and says to dispatch a fresh run. That is
+  `evaluate-engine.yml`'s `calibration`, `live-live-p0`, `live-live-p1` and
+  `live-live-lower`, `calibrate-judge.yml`'s `calibrate`, and
+  `debug-cases-on-demand.yml`'s `debug_live`. The step runs before the
+  checkout, so a refused rerun spends nothing.
+- A job given a provider credential must carry the step unless declared as
+  sending no prompt. The version probe is the one declared job: it lists
+  models and spends nothing. No other job carries the step, so the gate's
+  replay bands and `debug_replay` may still rerun.
+- Case `470000`, in the new module `mqc_uni_live_reruns.py`, the first in the
+  `470000`-`479999` partition. `consumer_ci.md` section 3.12.1.4,
+  `MQC_REQ_CAS_CI_0122`; the README's requirement count is 286 and its
+  precondition count 335.
+
 ### The told relay cases read an attributed quote as a report, 2026-11-30
 
 **Why.** `154503` failed grok on four observations of five (run 45857114093)
