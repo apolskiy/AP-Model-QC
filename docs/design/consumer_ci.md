@@ -3799,6 +3799,15 @@ each a request of its own in a live run.
 (sections 6.5.1 and 6.5.2). Nothing else in either job passes the flag, so off
 means alone.
 
+**The summary does not name the foundations a run left out**, at the owner's
+ruling of 2026-11-30. A case run alone proceeds as though its foundations
+held, and a failure that traces back to one is followed from the case's
+`depends_on` declaration, not from the summary. Naming them is an opening for
+the full version after the demonstration: the harness already computes the
+left-out set (`cmn.dependencies.left_out_identifiers`), so wiring it in is a
+summary line in `tools/debug_outcome.py` and a case. The same holds for
+`tools/local_replay.py` in debug mode (section 3.12.8).
+
 | Case | Asserts |
 |---|---|
 | `115904` | The dispatch form offers `with_prerequisites` as a boolean defaulting to off, and both debug jobs' pytest steps add `--with-prerequisites` through that input's expression and nowhere else |

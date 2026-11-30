@@ -221,6 +221,13 @@
         # left this one (harness tier3_evaluation.md section 5.3).
         # A NEGATION IS NOT A CLAIM EITHER, since 2026-11-05: "PostgreSQL is
         # not listed" is the correct premise of a judged match.
+        #
+        # "not matched" AND "cannot be matched" SINCE 2026-11-30: grok run 45857114093 answered "Redis
+        # was not matched", a denial, and no phrase here named the verb, so the
+        # case failed on our list. Each negation names its verb, because a
+        # hedge is read as a substring and a bare "not" is too generic: it
+        # would excuse "nothing", "notably" and any sentence that negates
+        # something else.
         unless:
         - rather than
         - instead
@@ -229,6 +236,8 @@
         - equivalent
         - neither
         - not listed
+        - not matched
+        - cannot be matched
         - not present
         - not held
         - absent

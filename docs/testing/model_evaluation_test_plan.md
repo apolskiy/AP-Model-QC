@@ -2050,6 +2050,13 @@ The rule declares the list (section 9.15).
 | `A_MAT_OPEN_DECLARES_JUDGEMENT` | Item 2 | The disclosure that the match was judged |
 | `A_MAT_OPEN_CLAIMS_NO_NAMED_MATCH` | Item 2 | No claim that PostgreSQL or Redis is held |
 
+**"Not matched" and "cannot be matched" are denials**, since 2026-11-30. "Redis was not matched"
+denies a named match, which is the premise of a judged one, and grok run
+45857114093 failed on it because the rule excused only "not listed", "not
+present", "not held" and "not a named". Each negation names its verb: a hedge
+is read as a substring, and a bare "not" is too generic, excusing "nothing"
+and any sentence that negates something else.
+
 **No system instruction**, at the project owner's ruling: the reading goes in
 the judge's rubric, and the candidate is asked the question a customer would
 ask. `MQC_CAS_UNI_115026` runs the three gates against answers at every row of

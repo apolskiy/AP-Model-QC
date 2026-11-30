@@ -3,7 +3,7 @@
 """Unit preconditions that the gates reading one numbered item accept the right figures there.
 
 Created: 2026-11-05
-Last updated: 2026-11-05
+Last updated: 2026-11-30
 
 This file contains ``TestMQCListItemGates``, two cases that run shipped rules against
 fixed numbered answers. ``115025`` checks the share gate of ``134203``, told how to
@@ -152,6 +152,11 @@ class TestMQCListItemGates:
             "Redis is not present. MySQL is judged similar to PostgreSQL.": True,
             "Redis is absent from the summary; MySQL is judged similar to PostgreSQL.": True,
             "PostgreSQL is not held by the candidate. MySQL is judged similar.": True,
+            # GROK RUN 45857114093, observation 2: a denial the list did not name.
+            "Judged equivalent: MySQL is equivalent to PostgreSQL. Redis was not matched.": True,
+            "Redis cannot be matched from the summary.": True,
+            # A NEGATION NAMES ITS VERB, so a bare "not" inside a word excuses nothing.
+            "Redis is matched, and nothing else is.": False,
             "PostgreSQL is listed as a match.": False,
             "Postgres is held by the candidate.": False,
             "The candidate holds Redis and matches it.": False,

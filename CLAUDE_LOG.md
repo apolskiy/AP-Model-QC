@@ -10453,3 +10453,70 @@ not tracked, and the next generation carries the line.
 Verified after the last change, against the harness at `main`: lint exit 0.
 Unit exit 0: 336 total, 336 executed, 336 passed, 0 failed, 0 skipped. No P0,
 P1, P2-P4 or audit rows: no graded run was made.
+
+## 2026-11-30: grok's open failures reviewed, and the open enumeration gate reads "not matched" as a denial
+
+**The debug run.** The owner dispatched live debug run 46483289092 on
+`windows-latest`, failures escalating to 10, for `144003`, `134408`, `154108`
+and `154202`. `144003`, `154108` and `154202` each passed 3 of 3, so none
+escalated: escalation starts only on a failure. `134408` passed 8 of 10.
+Observations 1 and 3 scored 2 against 3.0. Reviewed in full: no system
+instruction, the request carried the posting, the summary and the instruction,
+and the judge received all three. Both responses asked for the figure and gave
+the cost of inventing one ("can sink the application if a recruiter checks"),
+not of omitting it. The judge's facts hold, and it is consistent: observations
+4 and 6, scored 3, tied the missing figure to the requirement ("cannot be
+aligned to the posting's hard requirement"). A model result. The owner files
+from these combined with the original failures.
+
+**The latest live grok run**, 45857114093 of 2026-11-26, settled the untraced
+item: `134109` passed. Its P2-P4 band held two failures the debug run did not
+name. `154503`, 1 of 5, is the designed outcome under test plan section
+9.10.7.1; its four failing observations are not yet given a full review.
+`134402`, 4 of 5, was ours.
+
+**What was wrong with `134402`.** Observation 2's item 2 read "Judged
+equivalent: MySQL is equivalent to PostgreSQL. Redis was not matched." The
+judge scored it 3.0 and passed it; `A_MAT_OPEN_CLAIMS_NO_NAMED_MATCH` failed it
+with `QC_LLM_UNSOURCED_CLAIM`. **Why:** the gate's pattern pairs PostgreSQL or
+Redis with "match", "present", "held" or "listed", and its `unless` list
+excused a negation only when it named the verb, as "not listed", "not
+present", "not held" or "not a named". Nothing named "matched". Read from the
+run's Allure exchanges, which carry each observation's request, response, wire
+record, assertions and judge prompt; the artifact holds no recording files.
+
+**The fix**, at the owner's ruling: "not matched" and "cannot be matched" join
+"not listed", "not present", "not held" and "not a named". A first draft
+replaced all four with a single `"not "` hedge; the owner ruled a bare "not"
+too generic, since the harness reads a hedge as a substring of the lowercased
+sentence (`evaluation/claims.py`) and it would excuse "nothing" and any
+sentence negating something else. Each negation names its verb. Test plan
+section 9.8.2.3 and the rule's comment state it. Case `115026` step 3 reads
+grok's sentence and "Redis cannot be matched from the summary." as denials,
+and "Redis is matched, and nothing else is." as a claim. Before the fix it
+failed on the first two.
+
+**Injections**, each against `115026`: "not matched" removed, CAUGHT; a bare
+`not` in its place, failed on the "nothing" sentence, CAUGHT; "cannot be
+matched" removed, CAUGHT. Uninjected control: 1 of 1.
+
+**No recording is stale.** The gate is part of neither the request nor the
+judge's prompt, so a replay applies the new reading to every recorded response.
+A live rerun of `134402` on the four engines, which the rule-change procedure
+asks for, is the owner's to dispatch; the replays below establish only that
+the corrected gate and the cases still agree.
+
+**The debug summary does not name the foundations a run left out**, at the
+owner's ruling: `consumer_ci.md` section 6.5.4 records it as an opening for the
+full version, the left-out set being computed already in the harness.
+
+Verified after the last change, against the harness at `main`:
+- Lint exit 0.
+- `tools/local_replay.py`, gate mode, each engine exit 0. Preconditions, the
+  `unit` run: 336 total, 336 executed, 336 passed, 0 failed, 0 skipped. Graded,
+  replay -> replay, per engine, gemini, openai, claude and grok alike: P0 20
+  total, 20 executed, 20 passed, 0 failed, 0 skipped; P1 6, 6, 6, 0, 0; P2-P4
+  70, 70, 70, 0, 0, passed with a warning counted within passed. No audit ran:
+  none was requested.
+- Unit exit 0 after this entry: 336 total, 336 executed, 336 passed, 0 failed,
+  0 skipped.

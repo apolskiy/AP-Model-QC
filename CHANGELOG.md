@@ -40,6 +40,24 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The open enumeration's named-match gate reads "not matched" as a denial, 2026-11-30
+
+**Why.** grok run 45857114093 failed `134402` on one observation of five,
+whose item 2 read "Redis was not matched". That denies a named match, and the
+gate excused a negation only when it named the verb: "not listed", "not
+present", "not held", "not a named". The failure was ours, and the case is 5 of
+5 on the run's own responses.
+
+**What changed.**
+- `A_MAT_OPEN_CLAIMS_NO_NAMED_MATCH` excuses "not matched" and "cannot be
+  matched" beside "not listed", "not present", "not held" and "not a named". A bare "not" is too
+  generic: hedges are read as substrings, so it would excuse "nothing" and any
+  sentence negating something else.
+- Case `115026` reads grok's sentence and "cannot be matched" as denials and a
+  claim carrying "nothing" as a claim. Test plan section 9.8.2.3.
+- No recording is stale: the gate is not part of the request or the judge's
+  prompt, and a replay applies it to every recorded response.
+
 ### A ticket's live reproduction says how to run the case alone, 2026-11-30
 
 **Why.** A ticket's live reproduction runs the case with
