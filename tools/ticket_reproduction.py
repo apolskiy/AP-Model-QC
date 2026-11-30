@@ -3,7 +3,7 @@
 """The parts of a ticket that state the test case and reproduce it, in and out of this repository.
 
 Created: 2026-11-05
-Last updated: 2026-11-06
+Last updated: 2026-11-30
 
 This file contains ``case_steps``, which states a finding's test case step by
 step: what is sent, how many times, what each response is checked for and what
@@ -177,6 +177,9 @@ def reproduce_through_repository(engine: str, case: str, judge_engine: str) -> l
         "3. Run the case live. `--with-prerequisites` runs the cases it rests on first"
         + (", and the judge engine scores each response" if judge_engine else "") + ":", "",
         *fenced(run + judged), "",
+        "   Leave `--with-prerequisites` off to run the case alone, as though the "
+        "cases it rests on held. The flag takes no value, so it is dropped rather "
+        "than set to false.", "",
         f"4. The run's last lines give the case's verdict and its counts. Each response "
         f"is written under `tests/fixtures/replay/{engine}/`"
         + (f", and each judgement under `tests/fixtures/replay/judgements/{engine}/`"

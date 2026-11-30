@@ -10420,3 +10420,36 @@ Verified after the last change, against the harness at `main`:
   none was requested.
 - `tools/local_replay.py --engine gemini --tests-file` with the nine cases,
   exit 0: 9 total, 9 executed, 9 passed, 0 failed, 0 skipped.
+
+## 2026-11-30: A ticket's live reproduction says how to run the case alone
+
+**The question.** After the debug default was settled (foundations only when
+asked), the live reproduction command a ticket gives a vendor still carried
+`--with-prerequisites`, and whether it should was open. **The owner's ruling:**
+keep it, and document that a reader wanting no prerequisites leaves the flag
+off. The finding was measured after its foundations held, so the default
+reproduces that run.
+
+**One correction to the ruling's wording, made in the sheet.** The owner asked
+whether the flag can be skipped "or set to false". It can be skipped; it cannot
+be set to false, because the harness declares it with no value
+(`is_flag=True` in `cmn/options.py`). The sheet says to drop it.
+
+**The change.** Step 3 of "Reproduce with this repository" now says to leave
+`--with-prerequisites` off to run the case alone, as though the cases it rests
+on held, and that the flag is dropped rather than set to false.
+`consumer_ci.md` section 9.5.5.13 and requirement `MQC_REQ_CAS_COR_0069` state
+it; case `115808` asserts the sentence, as one more expected line of the
+reproduction, so its later steps moved from 13 and 14 to 14 and 15.
+
+**Failing first.** Against the sheet without the sentence, `115808` failed
+naming the missing line, which is the injection; with it, 21 of 21 in the
+ticket reproduction and report modules pass. `tools/ticket_reproduction.py` is
+not an audited module.
+
+**No ticket is regenerated.** Generated sheets live under `reports/`, which is
+not tracked, and the next generation carries the line.
+
+Verified after the last change, against the harness at `main`: lint exit 0.
+Unit exit 0: 336 total, 336 executed, 336 passed, 0 failed, 0 skipped. No P0,
+P1, P2-P4 or audit rows: no graded run was made.

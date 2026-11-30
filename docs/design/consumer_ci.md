@@ -7013,7 +7013,12 @@ they differ:
    replace it with the reader's own key for that provider.
 3. **Run the case live**: `--engine`, `--mode live`, `--tests` with its number,
    and `--with-prerequisites`, which dispatches the cases it rests on first.
-   A judged case names `--judge-engine`.
+   A judged case names `--judge-engine`. The step says that leaving the flag
+   off runs the case alone, as though its foundations held. **Kept on by
+   default** at the owner's ruling of 2026-11-30: the finding was measured
+   after its foundations held, so the default reproduces that run, and a
+   reader wanting fewer live calls drops the flag. The flag takes no value,
+   so it is dropped rather than set to false.
 4. Where the result is: the case's verdict in the run's summary, and each
    response written under `tests/fixtures/replay/<engine>/`.
 5. The replay of the committed recordings, which needs no credential and shows

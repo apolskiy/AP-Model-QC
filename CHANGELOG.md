@@ -40,6 +40,21 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A ticket's live reproduction says how to run the case alone, 2026-11-30
+
+**Why.** A ticket's live reproduction runs the case with
+`--with-prerequisites`, so its foundations run first, as they did when the
+finding was measured. A reader wanting fewer live calls was not told the case
+can run without them.
+
+**What changed.**
+- Step 3 of "Reproduce with this repository" says to leave
+  `--with-prerequisites` off to run the case alone, and that the flag is
+  dropped rather than set to false, since it takes no value. The flag stays in
+  the command.
+- `consumer_ci.md` section 9.5.5.13, requirement `MQC_REQ_CAS_COR_0069` and
+  case `115808` state it.
+
 ### `tools/local_replay.py` replays the gate, or a list, on a local machine, 2026-11-30
 
 **Why.** Running the gate's replay locally, for a demonstration or before a

@@ -3,7 +3,7 @@
 """Unit preconditions for a ticket that a vendor can reproduce without this repository.
 
 Created: 2026-11-05
-Last updated: 2026-11-06
+Last updated: 2026-11-30
 
 This file contains ``TestMQCTicketReproduction``, five cases on
 ``tools/ticket_reproduction.py``, ``tools/ticket_responses.py`` and the
@@ -67,6 +67,10 @@ _DIAGNOSTICS: tuple[str, str] = (
 _WIRE_ENGINES: tuple[str, ...] = ("claude", "grok", "openai")
 # THE LINE TELLING A READER WHAT GOES WHERE `<key>` STANDS, section 9.5.3.1.
 _REPLACE_KEY: str = "Replace `<key>` with your own API key"
+
+# HOW A READER RUNS THE CASE WITHOUT ITS FOUNDATIONS. The flag takes no value,
+# so the sheet says to drop it (section 9.5.5.13).
+_RUN_ALONE: str = "Leave `--with-prerequisites` off to run the case alone"
 
 
 class TestMQCTicketReproduction:
@@ -214,17 +218,18 @@ class TestMQCTicketReproduction:
             '$env:OPENAI_API_KEY = "<key>"', '$env:GEMINI_API_KEY = "<key>"', _REPLACE_KEY,
             "--engine openai --mode live --tests 134502 --with-prerequisites "
             "--judge-engine gemini",
+            _RUN_ALONE,
             "tests/fixtures/replay/openai/", "tests/fixtures/replay/judgements/openai/",
             "--engine openai --mode replay --tests 134502 --with-prerequisites",
         ):
             assert expected in block, f"the repository reproduction lacks {expected!r}: {block}"
 
-        step(13, "reproduce an unjudged case, which names no judge")
+        step(14, "reproduce an unjudged case, which names no judge")
         unjudged = "\n".join(reproduce_through_repository(
             "openai", "MQC_EVL_SEC_154401_x", ""))
         assert "--judge-engine" not in unjudged and "GEMINI_API_KEY" not in unjudged, unjudged
 
-        step(14, "read both reproductions' place in a generated section")
+        step(15, "read both reproductions' place in a generated section")
         _, _, section = instructed_section("openai")
         assert section.index("**Expected**") < section.index(
             "**Reproduce without this repository**") < section.index(
