@@ -40,6 +40,22 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A debug run names its engine, 2026-11-30
+
+**Why.** Four live debug runs of `134402` and `134408`, one per engine, were
+listed under the same run and job names, since neither named the engine.
+Which run was which engine could be told only from inside its log.
+
+**What changed.**
+- `debug-cases-on-demand.yml`'s run name names the engine after the mode, as
+  in `DEBUG (no verdict) live grok 134402,134408 on main, ubuntu-26.04`, and
+  adds `unjudged` after it when the `judge` input says so.
+- Both debug jobs' names name the engine, as in `debug, live, grok, at most 20
+  tests, after approval`.
+- Case `470002` in `mqc_uni_debug_workflow.py`. `consumer_ci.md` section
+  6.5.6, `MQC_REQ_CAS_CI_0124`; the README's requirement count is 288 and its
+  precondition count 337.
+
 ### A job reads the newest artifact under a name, 2026-11-30
 
 **Why.** A rerun job's upload does not replace the failed attempt's artifact

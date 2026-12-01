@@ -10696,3 +10696,30 @@ instead of two copies.
 Verified after the last change: lint exit 0. Unit exit 0: 340 total, 340
 executed, 340 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
 no replay band was rerun.
+
+## 2026-11-30: a debug run names its engine
+
+**The live reruns of `134402` and `134408` after their gate fixes**, `7dda21c7`
+and `397252fb`, passed on every engine, 2 of 2 each: gemini 46581841948 and
+grok 46581975418 on `ubuntu-26.04`, claude 46581908790 and openai
+46582090384 on `windows-latest`. The owner reran grok on
+`windows-latest`, 46583436796, since its `134408` failures in debug run
+46483289092 came on that platform alone: 2 of 2 passed, and nothing escalated.
+The two gate fixes changed no rubric, so grok's earlier scores of 2 on
+`134408` are not explained by them.
+
+**The four runs listed under two names.** Each was `DEBUG (no verdict) live
+134402,134408 on main, <os>`, and each live job `debug, live, at most 20 tests,
+after approval`. The owner could not tell the engine from either. The run name
+now names the engine after the mode, and `unjudged` when the judge input says
+so; both job names name the engine. Section 6.5.6, `MQC_REQ_CAS_CI_0124`.
+
+**Before the workflow changed, `470002` failed**, naming no engine and no
+unjudged marker in the run name. **Six injections, all CAUGHT:** the engine
+dropped from the run name, the engine before the mode, `unjudged` written
+whatever the judge input, the unjudged marker removed, and the engine dropped
+from each job's name. Uninjected control: 1 of 1.
+
+Verified after the last change: lint exit 0. Unit exit 0: 341 total, 341
+executed, 341 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
+no replay band was rerun.

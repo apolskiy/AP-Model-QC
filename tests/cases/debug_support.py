@@ -3,7 +3,7 @@
 """Support code reading the debug workflow, for the cases that check what it may spend.
 
 Created: 2026-11-14
-Last updated: 2026-11-20
+Last updated: 2026-11-30
 
 This file contains the debug workflow's file name, its two job names, the
 environment its live job names and the limit on a live selection;
@@ -17,13 +17,14 @@ form's observation count and escalation target to pytest; ``states_outcome``,
 which reads whether a job ends by stating what pytest did;
 ``non_bash_steps`` and ``summary_names_platform``, which read whether a job
 runs every step in bash and names its platform on its summary;
-``write_junit``, which writes a JUnit report for the tool that states it; and
+``run_name_problems``, which reads whether the run name names the engine and
+an unjudged run; ``write_junit``, which writes a JUnit report for the tool that states it; and
 ``outcome_headline``, which runs that tool on such a report.
 
 **Not a test module.** ``pytest.ini`` collects ``mqc_*.py``, so this name sits
 outside that pattern deliberately, as ``workflow_support.py`` does.
 
-Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.5.
+Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.6.
 """
 
 import re
@@ -77,6 +78,13 @@ OS_INPUT: Final[str] = "os"
 OS_CHOICES: Final[list[str]] = ["ubuntu-26.04", "windows-latest"]
 OS_DEFAULT: Final[str] = "ubuntu-26.04"
 OS_EXPRESSION: Final[str] = "${{ inputs.os }}"
+# The expressions naming the engine and the mode, and the marker an unjudged
+# run carries, read through the judge input (section 6.5.6).
+ENGINE_EXPRESSION: Final[str] = "${{ inputs.engine }}"
+MODE_EXPRESSION: Final[str] = "${{ inputs.mode }}"
+UNJUDGED: Final[str] = "unjudged"
+JUDGE_INPUT_REFERENCE: Final[str] = "inputs.judge"
+_EXPRESSION: Final[re.Pattern[str]] = re.compile(r"\$\{\{.*?\}\}")
 
 
 def debug_workflow() -> dict[str, Any]:
@@ -333,6 +341,32 @@ def summary_names_platform(job: dict[str, Any]) -> bool:
         if any(f"${{{name}}}" in body for name in carried):
             return True
     return False
+
+
+def run_name_problems(run_name: str) -> list[str]:
+    """Return what keeps a debug run name from naming its engine and judging.
+
+    Args:
+        run_name (str): The workflow's ``run-name``.
+
+    Returns:
+        list: One line per problem: the engine missing or not after the mode,
+        and ``unjudged`` missing or written outside an expression reading the
+        judge input. Empty when the name has none.
+    """
+    problems: list[str] = []
+    mode, engine = run_name.find(MODE_EXPRESSION), run_name.find(ENGINE_EXPRESSION)
+    if engine < 0:
+        problems.append(f"names no {ENGINE_EXPRESSION}")
+    elif mode < 0 or engine < mode:
+        problems.append(f"names {ENGINE_EXPRESSION} before {MODE_EXPRESSION}, or no mode")
+    expressions = _EXPRESSION.findall(run_name)
+    outside = _EXPRESSION.sub("", run_name)
+    if UNJUDGED in outside:
+        problems.append(f"writes {UNJUDGED!r} whatever the judge input")
+    if not any(UNJUDGED in found and JUDGE_INPUT_REFERENCE in found for found in expressions):
+        problems.append(f"names no {UNJUDGED!r} through {JUDGE_INPUT_REFERENCE}")
+    return problems
 
 
 def write_junit(path: Path, testcases: list[str]) -> Path:

@@ -5,7 +5,7 @@
 Created: 2026-11-14
 Last updated: 2026-11-30
 
-This file contains ``TestMQCDebugSpending``, seven cases, and
+This file contains ``TestMQCDebugSpending``, eight cases, and
 ``TestMQCDebugOutcome``, three, over
 ``debug-cases-on-demand.yml``. The first checks that a replay runs in
 ``debug_replay`` with no environment and no key, and a live run in
@@ -17,7 +17,9 @@ check that both jobs pass the dispatch form's observation count and escalation
 target to pytest when each is set, and the sixth that both add
 ``--with-prerequisites`` only when the boolean input asks. The seventh checks
 that both run on the platform the dispatch form names, every step in bash,
-and name it on their summaries. ``TestMQCDebugOutcome`` runs
+and name it on their summaries. The eighth checks that the run name and both
+job names name the engine, and the run name an unjudged run.
+``TestMQCDebugOutcome`` runs
 ``tools/debug_outcome.py`` over JUnit reports, one holding every outcome and
 three from a session that stopped, and checks that both jobs end by running it.
 
@@ -25,7 +27,7 @@ three from a session that stopped, and checks that both jobs end by running it.
 defect, **not a model finding**: the run exits 3 and no graded case executes,
 and the module carries no priority marker.
 
-Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.5.
+Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.6.
 """
 
 # ------------------------------------------------------------- cases in here
@@ -39,6 +41,7 @@ Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.5.
 #   115900  a_debug_run_ignoring_its_escalation_target_is_reported
 #   115904  a_debug_run_forcing_or_ignoring_prerequisites_is_reported
 #   115905  a_debug_run_off_its_chosen_platform_is_reported
+#   470002  a_debug_run_not_naming_its_engine_is_reported
 # TestMQCDebugOutcome
 #   115901  a_debug_report_states_every_count
 #   115902  a_debug_run_whose_pytest_stopped_fails
@@ -61,6 +64,7 @@ from tests.cases.debug_support import (
     DEBUG_REPLAY,
     DEBUG_WORKFLOW,
     DEFAULT_LIVE_CEILING,
+    ENGINE_EXPRESSION,
     ESCALATE_TO_ARGUMENT,
     ESCALATE_TO_INPUT,
     LIVE_ENVIRONMENT,
@@ -75,6 +79,7 @@ from tests.cases.debug_support import (
     RECORDINGS,
     WITH_PREREQUISITES_INPUT,
     debug_jobs,
+    debug_workflow,
     dispatch_inputs,
     environment_of,
     jobs_naming,
@@ -84,6 +89,7 @@ from tests.cases.debug_support import (
     passes_observations,
     passes_prerequisites_choice,
     provider_secrets,
+    run_name_problems,
     states_outcome,
     step_bodies,
     summary_names_platform,
@@ -319,6 +325,24 @@ class TestMQCDebugSpending:
         step(4, "read whether each debug job's summary names the platform")
         named = {name: summary_names_platform(job) for name, job in found.items()}
         assert named == {DEBUG_REPLAY: True, DEBUG_LIVE: True}, named
+
+    @story("Naming the engine")
+    def MQC_CAS_UNI_470002_a_debug_run_not_naming_its_engine_is_reported(self) -> None:
+        """The run name and both debug jobs' names name the engine; an unjudged run says so.
+
+        Design: ``consumer_ci.md`` section 6.5.6.
+
+        Returns:
+            None
+        """
+        run_name = str(debug_workflow().get("run-name") or "")
+        step(1, f"read whether the run name names {ENGINE_EXPRESSION} and an unjudged run")
+        assert not run_name_problems(run_name), (run_name, run_name_problems(run_name))
+
+        step(2, f"read whether each debug job's name names {ENGINE_EXPRESSION}")
+        naming = {name: ENGINE_EXPRESSION in str(job.get("name") or "")
+                  for name, job in debug_jobs().items()}
+        assert naming == {DEBUG_REPLAY: True, DEBUG_LIVE: True}, naming
 
 
 class TestMQCDebugOutcome:

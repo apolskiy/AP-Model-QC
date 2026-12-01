@@ -1484,6 +1484,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `430004` | P | `a_run_here_writes_the_shared_failure_categories` (harness CMN 16.9) |
 | `470000` | N | `a_live_job_that_can_be_rerun_is_reported` (3.12.1.4) |
 | `470001` | N | `a_read_that_can_take_a_stale_artifact_is_reported` (3.12.1.5) |
+| `470002` | N | `a_debug_run_not_naming_its_engine_is_reported` (6.5.6) |
 | `115736` | P | `the_finding_reader_carries_the_questions` |
 | ~~`115737`~~ | | ~~`a_finding_that_stopped_reproducing_is_withdrawn`~~. **Retired 2026-11-06** with `withdrawn` and the hold (section 9.4.11). The identifier stays retired |
 | `115738` | N | `a_run_that_collected_nothing_does_not_retire_findings` |
@@ -1647,7 +1648,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 241 cases, 170 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 242 cases, 171 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -3940,6 +3941,29 @@ OS, Python and SDK versions in each run's provenance (harness
 | `115905` | The dispatch form offers `os` as a choice of `ubuntu-26.04` and `windows-latest` defaulting to `ubuntu-26.04`; both debug jobs run on `${{ inputs.os }}`; every run step in both jobs runs in bash; both summaries name the platform |
 
 Requirement: `MQC_REQ_CAS_CI_0116`.
+
+#### 6.5.6 A debug run names the engine it runs against
+
+Added 2026-11-30 at the project owner's ruling. **What is wrong:** four live
+debug runs of `134402` and `134408`, one per engine, listed under the same
+names, `DEBUG (no verdict) live 134402,134408 on main, <os>`, each job named
+`debug, live, at most 20 tests, after approval`. **Why:** the run name named
+the mode, the tests, the ref and the platform, and neither the run name nor
+either job name named the engine, so which run was which engine could be told
+only from inside its log.
+
+**The run name names the engine after the mode**, as in `DEBUG (no verdict)
+live grok 134402,134408 on main, ubuntu-26.04`, and an unjudged run adds
+`unjudged` after the engine, since its outcome is read differently. A judged
+run, the default, adds nothing. **Both job names name the engine**, as in
+`debug, live, grok, at most 20 tests, after approval`, so a job's page says it
+without its run.
+
+| Case | Asserts |
+|---|---|
+| `470002` | The run name names `${{ inputs.engine }}` after `${{ inputs.mode }}`, and `unjudged` only through the `judge` input; both debug jobs' names name `${{ inputs.engine }}` |
+
+Requirement: `MQC_REQ_CAS_CI_0124`.
 
 ## 7. The regression run, and the machinery checks that make it viable
 
