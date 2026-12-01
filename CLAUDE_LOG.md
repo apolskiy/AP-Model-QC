@@ -10789,3 +10789,26 @@ on 2026-12-08.
 Verified after the last change: lint exit 0. Unit exit 0: 342 total, 342
 executed, 342 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
 no replay band was rerun.
+
+## 2026-12-01: grok's intermittent 134408 is recorded, not filed
+
+**The fourth rerun passed**, run 46699024176 on windows through LAX, scoring
+5, 5 and 3, the first grok run on harness `a4065a2`: all three observations
+were served by `fp_b507827d1c19f448`. Across the four reruns, 12 observations
+passed, scored 3 to 5 with four at the line. The failing run's two scores of
+2 sit one level below a spread that reaches 3 often, and neither edge,
+platform nor backend path separates the outcomes: the untraced observation of
+this run scored 5.
+
+**At the owner's ruling it is not filed**: it could not be reproduced, and no
+vendor log is available to match. It is recorded in the README as an
+intermittent observation, with the request ids and what a recurrence would now
+show, so it can be traced rather than rediscovered. The portfolio is kept by a
+separate agent and was not touched.
+
+**A draft got the platforms wrong**, two ubuntu and two windows; the run names
+say one ubuntu and three windows, and the failing run was windows. Corrected
+before staging.
+
+Verified after the last change: unit exit 0: 342 total, 342 executed, 342
+passed, 0 failed, 0 skipped. Documentation only, so lint was not rerun.

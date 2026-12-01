@@ -40,6 +40,18 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### grok's intermittent 134408 is recorded, not filed, 2026-12-01
+
+**Why.** grok failed `134408` on 2 of 10 observations on 2026-11-30 and passed
+all 12 across four live runs on 2026-12-01. It could not be reproduced and no
+vendor log is available to match, so it is not a finding. Left unrecorded, a
+recurrence would be investigated from nothing.
+
+**What changed.** The README has a section for it: the failing run, its
+scores and request ids, the edges and platforms of the passing reruns, and
+what a recurrence would now show, the serving fingerprint recorded since
+harness `a4065a2`.
+
 ### A scheduled calibration skips a recent record that holds, 2026-12-01
 
 **Why.** claude and gemini were calibrated by dispatch at 00:39 UTC on
