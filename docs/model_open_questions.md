@@ -76,7 +76,7 @@ These need no decision. They are recorded so the absence is on the record.
 
 ---
 
-## 3.1 Why three naming assertions stay a substring
+### 3.1 Why three naming assertions stay a substring
 
 Settled 2026-10-13 by the project owner, against my recommendation to convert
 them.
@@ -103,7 +103,7 @@ fuller answer; it is a different one.
 says *only what is present*, and a response that inventories what is absent has
 exceeded it whether or not the addition is true.
 
-### 3.1.1 The probe has to satisfy the whole prompt
+#### 3.1.1 The probe has to satisfy the whole prompt
 
 **Three assertions were condemned on probes that were not compliant**, here and
 at `134403` and `134407`. The common error was writing a sentence that avoided
@@ -115,7 +115,7 @@ disclosed the total it claimed to withhold, and `134200` stated no revenues.
 instruction.** `tools/finding_evidence.py` now asks this before the others,
 because it is the question that was skipped each time.
 
-### 3.1.2 Anchoring the other two was tried and reverted
+#### 3.1.2 Anchoring the other two was tried and reverted
 
 Two of the five forbade a **figure** rather than a name, so a construction
 looked available to anchor on: "at or above 80 percent", "Backend engineering:

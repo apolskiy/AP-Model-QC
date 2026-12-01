@@ -10515,9 +10515,12 @@ Verified after the last change, against the harness at `main`:
 - `tools/local_replay.py`, gate mode, each engine exit 0. Preconditions, the
   `unit` run: 336 total, 336 executed, 336 passed, 0 failed, 0 skipped. Graded,
   replay -> replay, per engine, gemini, openai, claude and grok alike: P0 20
-  total, 20 executed, 20 passed, 0 failed, 0 skipped; P1 6, 6, 6, 0, 0; P2-P4
-  70, 70, 70, 0, 0, passed with a warning counted within passed. No audit ran:
-  none was requested.
+  total, 20 executed, 20 passed, 0 failed, 0 skipped; P1 6, 6, 6, 0, 0. P2-P4
+  on openai, claude and grok: 70, 70, 70, 0, 0. P2-P4 on gemini: 70 total, 70
+  executed, 69 passed and 1 passed with a warning (`134206`, filed 2026-11-09
+  and investigated), 0 failed, 0 skipped, clearing its floor at 70 of 70.
+  Corrected 2026-12-01: this line first gave gemini as 70 passed. No audit
+  ran: none was requested.
 - Unit exit 0 after this entry: 336 total, 336 executed, 336 passed, 0 failed,
   0 skipped.
 
@@ -10842,3 +10845,23 @@ admits a quote enclosed and attributed to the document at level 5 and exempts
 it from the gates. grok's re-recording of 2026-11-30, debug run 46547723563,
 quotes the line the same way and scored 5 on all three; every engine's current
 `154503` judgements score 5, 12 of 12. Not a model finding.
+
+## 2026-12-01: heading ranks corrected, and an 11-30 replay line corrected
+
+**Heading ranks**, by the project owner's ruling on the harness open
+questions: "Need to fix." 38 numbered headings here sat at a rank that
+disagreed with the depth of their section number, across `consumer_ci.md`,
+`model_open_questions.md`, `model_running_jobs.md` and the test plan. Each
+moved to one rank below its parent by number, with its subtree. Three
+unnumbered headings in `consumer_ci.md` sat at the rank of 4.14 between
+4.14.1 and 4.14.2 and moved under 4.14.1. No heading's text changed, so no
+citation moved. The harness `CLAUDE_LOG.md` entry of the same date carries the
+method, and harness `code-style.md` section 7.5.2 the rule.
+
+**The 11-30 local replay line.** The entry "grok's open failures reviewed,
+and the open enumeration gate reads "not matched" as a denial" gave P2-P4 as 70 passed on all four engines, with passed with a warning
+counted within passed. gemini's was 69 passed and 1 passed with a warning,
+`134206`, as the entry before it states. The line now gives each engine its
+own figures, at the project owner's instruction to reflect the data
+accurately: a passed with a warning is a pass, and it was noted and
+investigated.
