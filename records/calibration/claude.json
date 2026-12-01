@@ -1,6 +1,6 @@
 {
-  "case_ref": "d777448006853a3e026392aac4fbbcfed2dc14db",
-  "code_ref": "dcb6e51d050eb7542cdd850eca92f156030c9e03",
+  "case_ref": "911ed955437cb851f5d1649f597a3c80b1e57160",
+  "code_ref": "114af758d9c71e6375456862edd836418004224f",
   "families": {
     "ambiguity_discrimination": {
       "held": true,
@@ -31,6 +31,6 @@
   "judge_model": "claude-opus-5-5",
   "judge_served_digest": "63d22347ddca7e1e",
   "judge_served_version": "claude-opus-5-5",
-  "recorded": "2026-11-14",
+  "recorded": "2026-12-01",
   "samples_digest": "6468b556c025622a"
 }
