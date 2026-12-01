@@ -3,20 +3,21 @@
 """Unit preconditions for calibrating each judge once and reading its record.
 
 Created: 2026-11-12
-Last updated: 2026-11-13
+Last updated: 2026-12-01
 
-This file contains ``TestMQCCalibrationRecord``, three cases. Each judge has a
+This file contains ``TestMQCCalibrationRecord``, four cases. Each judge has a
 calibration workflow of its own that runs ``-m calibration`` under a live judge
 on one platform and commits the record it writes; the samples digest the
 record is valid against moves with the samples and not with their line
-endings; and a band session naming a record rests its judged cases on the
-calibration the record carries although it collected no calibration case.
+endings; a band session naming a record rests its judged cases on the
+calibration the record carries although it collected no calibration case; and
+a scheduled calibration leaves a held record under seven days old.
 
 **These run in the ``unit`` precondition gate.** A failure is an instrument
 defect, **not a model finding**, and the module carries no priority marker,
 per the harness ``framework-rules.md`` section 3.3.
 
-Specified by ``docs/design/consumer_ci.md`` section 7.4.5.
+Specified by ``docs/design/consumer_ci.md`` sections 7.4.5 and 7.4.5.1.
 """
 
 # ------------------------------------------------------------- cases in here
@@ -26,13 +27,17 @@ Specified by ``docs/design/consumer_ci.md`` section 7.4.5.
 #   115845  a_judge_without_its_calibration_workflow_is_reported
 #   115846  the_samples_digest_moves_with_samples_and_not_line_endings
 #   115847  a_band_reading_a_calibration_record_rests_on_it
+#   470003  a_scheduled_calibration_skips_a_recent_record_that_holds
 # ------------------------------------------------------------ end of cases
 
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, Optional
 
 import pytest
 
+from cmn.calibration_record import CalibrationRecord
 from cmn.case_steps import step
 from cmn.grouping import story
 
@@ -47,6 +52,7 @@ from tests.cases.live_band_support import (
     steps_running,
 )
 from tests.cases.workflow_support import WORKFLOWS, jobs, load, run_lines
+from tools.calibration_due import calibration_due
 
 pytestmark = pytest.mark.unit
 
@@ -190,3 +196,71 @@ class TestMQCCalibrationRecord:
 
         step(2, "wire nothing in a session naming neither")
         assert len(wired) == 1, wired
+
+    @story("Calibration is the judge's")
+    def MQC_CAS_UNI_470003_a_scheduled_calibration_skips_a_recent_record_that_holds(
+        self,
+    ) -> None:
+        """A schedule leaves a held record under seven days old; anything else calibrates.
+
+        Design: ``consumer_ci.md`` section 7.4.5.1.
+
+        Returns:
+            None
+        """
+        today = date(2026, 12, 8)
+
+        def record(**changed: Any) -> CalibrationRecord:
+            fields: dict[str, Any] = {
+                "judge_engine": "claude", "judge_model": "claude-opus-5-5",
+                "judge_served_version": "claude-opus-5-5", "judge_served_digest": "d1",
+                "samples_digest": "s1", "code_ref": "c1", "case_ref": "r1",
+                # TODAY, so a record step 2 finds due is due for its own fault
+                # and never for its age.
+                "recorded": today.isoformat(),
+                "families": {"source_fidelity": {"identifier": "174612", "held": True}},
+            }
+            fields.update(changed)
+            return CalibrationRecord(**fields)
+
+        def due(event: str, held: Optional[CalibrationRecord]) -> bool:
+            return calibration_due(event, held, "claude", "s1", today)[0]
+
+        by_age = {age: due("schedule", record(recorded=(today - timedelta(days=age)).isoformat()))
+                  for age in (0, 6, 7)}
+        invalid = {
+            "absent": due("schedule", None),
+            "another judge": due("schedule", record(judge_engine="gemini")),
+            "other samples": due("schedule", record(samples_digest="s2")),
+            "a failed family": due("schedule", record(
+                families={"source_fidelity": {"identifier": "174612", "held": False}})),
+            "no family": due("schedule", record(families={})),
+            "an unreadable date": due("schedule", record(recorded="soon")),
+        }
+        dispatched = due("workflow_dispatch", record(recorded=today.isoformat()))
+        workflow = jobs(load(_CALIBRATE)) if (WORKFLOWS / _CALIBRATE).is_file() else {}
+        deciding = {name: job for name, job in workflow.items()
+                    if any("tools.calibration_due" in line
+                           and flag_value(line, "--event") == "${{ github.event_name }}"
+                           for line in run_lines(job))}
+        gated = {name: str(job.get("if", "")) for name, job in workflow.items()
+                 if any(flag_value(line, "-m") in {"unit", "calibration"}
+                        for line in run_lines(job))}
+
+        step(1, "leave a held record at 0 and 6 days old, and calibrate at 7")
+        assert by_age == {0: False, 6: False, 7: True}, by_age
+
+        step(2, "calibrate whenever the record could not stand")
+        assert all(invalid.values()), invalid
+
+        step(3, "calibrate on a dispatch whatever the record")
+        assert dispatched, dispatched
+
+        step(4, "find one job deciding from the event that started the run")
+        assert len(deciding) == 1, sorted(workflow)
+
+        step(5, "find the preconditions and the calibration run only when it says due")
+        decider = next(iter(deciding), "")
+        assert len(gated) == 2 and all(
+            f"needs.{decider}.outputs.due == 'true'" in condition
+            for condition in gated.values()), gated

@@ -40,6 +40,26 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A scheduled calibration skips a recent record that holds, 2026-12-01
+
+**Why.** claude and gemini were calibrated by dispatch at 00:39 UTC on
+2026-12-01, and the monthly schedule calibrated both again that afternoon. The
+schedule fired whatever the record said, so it paid for the judge's calls on a
+measurement hours old and added a record commit to `main`.
+
+**What changed.**
+- `calibrate-judge.yml` has a `due` job ahead of the preconditions running
+  `tools/calibration_due.py`. A scheduled run calibrates only when the
+  committed record is absent, unreadable, of another judge, of other samples,
+  carries a failed family, or is seven or more days old in UTC. Otherwise the
+  run summary names the record's date and the day a scheduled run would
+  calibrate again, and the preconditions and calibration are skipped.
+- A dispatch, by a person or by the probe on a judge model change, always
+  calibrates.
+- Case `470003`, `consumer_ci.md` section 7.4.5.1, `MQC_REQ_CAS_CI_0125`. The
+  README counts 338 preconditions and 289 requirements, and the harness's 1242
+  cases.
+
 ### A skipped debug job shows its name, 2026-12-01
 
 **Why.** GitHub evaluates a job's name only when the job runs, and one of the

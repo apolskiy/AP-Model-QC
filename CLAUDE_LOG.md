@@ -10753,3 +10753,39 @@ fingerprint to be recorded.
 Verified after the last change: lint exit 0. Unit exit 0: 341 total, 341
 executed, 341 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
 no replay band was rerun.
+
+## 2026-12-01: a scheduled calibration skips a recent record that holds
+
+**Found when the owner noticed calibration running again.** claude and gemini
+were calibrated by dispatch at 00:39 UTC, runs 46546971102 and 46546988269,
+and the monthly schedule, delayed about fifteen hours by GitHub, calibrated
+both again: 46672780730 at 14:54 and 46689720157 at 16:19. Same judge models,
+same samples, both records hours old. **Why:** the schedule fires on the 1st
+whatever the record says, and section 7.4.5 has a record never expire with
+age, so nothing could say the run was unneeded.
+
+**At the owner's ruling, a scheduled run skips a record under seven days old
+that still holds.** A `due` job decides from the committed record and the
+checkout's samples digest and gates both the preconditions and the
+calibration. A dispatch always calibrates, which keeps the probe's dispatch on
+a judge model change. The served model is not read in the decision: that is
+the probe's question, and the regression run's check reads it again before
+spending.
+
+**The tool was written before the case**, out of the required order. The case
+then failed at step 4, the workflow holding no decision, and passed once the
+`due` job was added. **Ten injections, all CAUGHT, after one correction to the
+case:** on the first pass another judge, other samples, a failed family and an
+empty family list went NOT CAUGHT, because every invalid record was dated
+seven days before the case's today and was due by age alone. The invalid
+records are now dated today. Caught: seven days counted fresh and the
+boundary read as more than, step 1; each of the four invalid records accepted,
+step 2; a dispatch following the record, step 3; the decision reading a fixed
+event, step 4; the preconditions or the calibration ignoring the decision,
+step 5. Uninjected control passed. Against the committed records, a schedule
+today is not due for either judge, a dispatch is due, and claude is due again
+on 2026-12-08.
+
+Verified after the last change: lint exit 0. Unit exit 0: 342 total, 342
+executed, 342 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
+no replay band was rerun.

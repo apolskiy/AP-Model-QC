@@ -61,12 +61,44 @@ jobs:
         run: |
           python -m tools.harness_pin --case-branch "${{ github.ref_name }}"
 
+  # A SCHEDULED RUN CALIBRATES ONLY WHEN THE RECORD IS DUE. A held record of
+  # this judge and these samples under seven days old is left as it is, and
+  # a dispatch, by a person or the probe, always calibrates. Section 7.4.5.1.
+  due:
+    name: decide whether ${{ inputs.judge }} is due
+    needs: resolve
+    if: needs.resolve.outputs.green == 'true'
+    runs-on: ubuntu-26.04
+    outputs:
+      due: ${{ steps.decide.outputs.due }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the resolved harness and this repository
+        shell: bash
+        run: |
+          python -m pip install --quiet \
+            "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
+          python -m pip install --quiet --no-deps --editable "."
+      - name: Decide from the committed record
+        id: decide
+        shell: bash
+        run: |
+          python -m tools.calibration_due \
+            --judge "${{ inputs.judge }}" \
+            --event "${{ github.event_name }}" \
+            --record "records/calibration/${{ inputs.judge }}.json" \
+            --output "$GITHUB_OUTPUT" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
   # GATE 2 FIRST. A sample that answers no shipped case, or checks that
   # disagree with a sample, are caught free here before a judge is paid.
   preconditions:
     name: preconditions, not a judge finding (${{ inputs.judge }})
-    needs: resolve
-    if: needs.resolve.outputs.green == 'true'
+    needs: [resolve, due]
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
@@ -90,7 +122,8 @@ jobs:
 
   calibrate:
     name: calibrate ${{ inputs.judge }}
-    needs: [resolve, preconditions]
+    needs: [resolve, due, preconditions]
+    if: needs.due.outputs.due == 'true'
     runs-on: ubuntu-26.04
     environment: live
     env:

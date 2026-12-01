@@ -1485,6 +1485,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `470000` | N | `a_live_job_that_can_be_rerun_is_reported` (3.12.1.4) |
 | `470001` | N | `a_read_that_can_take_a_stale_artifact_is_reported` (3.12.1.5) |
 | `470002` | N | `a_debug_run_not_naming_its_engine_is_reported` (6.5.6) |
+| `470003` | B | `a_scheduled_calibration_skips_a_recent_record_that_holds` (7.4.5.1) |
 | `115736` | P | `the_finding_reader_carries_the_questions` |
 | ~~`115737`~~ | | ~~`a_finding_that_stopped_reproducing_is_withdrawn`~~. **Retired 2026-11-06** with `withdrawn` and the hold (section 9.4.11). The identifier stays retired |
 | `115738` | N | `a_run_that_collected_nothing_does_not_retire_findings` |
@@ -1648,7 +1649,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 242 cases, 171 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 243 cases, 171 negative, 57 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4468,6 +4469,42 @@ at session end.
 | `MQC_CAS_UNI_115847` | A session naming a calibration record and collecting no calibration case still rests its judged cases on calibration, and a session naming neither rests nothing |
 
 Requirements `MQC_REQ_CAS_CI_0089` and `MQC_REQ_CAS_PRE_0024`.
+
+#### 7.4.5.1 A scheduled calibration skips a record under seven days old that still holds
+
+Added 2026-12-01 at the project owner's ruling. **What is wrong:** the owner
+calibrated claude and gemini by dispatch at 00:39 UTC on 2026-12-01, and the
+monthly schedule calibrated both again the same afternoon, spending the
+judge's calls on a measurement hours old and adding a record commit to the
+default branch. **Why:** the schedule fires on the 1st whatever the record
+says, and a record's age never invalidates it.
+
+**A scheduled run calibrates only when the record is due.** A job ahead of
+the preconditions runs `tools/calibration_due.py`, which reads the record at
+the branch's head and the samples in the checkout. The record is due unless
+all of these hold:
+
+| Holds | Because |
+|---|---|
+| A record exists and parses | Nothing else could stand in for it |
+| It names this judge | A record of another judge says nothing of this one |
+| Its samples digest is the checkout's | Changed samples invalidate it (section 7.4.5) |
+| Every family held | A failed family is retried by the next month's run |
+| It was recorded **fewer than seven days** before today, UTC | Seven days or more is a month's re-measure of a judge whose model did not change |
+
+**Not due, the run says so and stops**: the summary names the judge, the
+record's date and when the next scheduled run would calibrate, and the
+preconditions and the calibration are skipped, so nothing is spent or
+committed. **A dispatch always calibrates**, whether a person or the probe
+sent it, since the probe dispatches exactly when the judge's model changed.
+The served model is not read here: that is the probe's question, and the
+regression run's check reads it again before any band spends (section 7.9.3).
+
+| Case | Asserts |
+|---|---|
+| `470003` | A schedule with a held record of this judge and the checkout's digest is not due at 0 and 6 days old and is due at 7; it is due with no record, an unparseable one, another judge's, another digest, or a failed family; a dispatch is due whatever the record; the workflow's preconditions and calibration run only when the decision says due |
+
+Requirement: `MQC_REQ_CAS_CI_0125`.
 
 ### 7.5 A red `replay -> live` does not refresh anything
 
