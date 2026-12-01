@@ -40,6 +40,20 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A skipped debug job shows its name, 2026-12-01
+
+**Why.** GitHub evaluates a job's name only when the job runs, and one of the
+two debug jobs is skipped in every run. With the engine written into both
+names, live grok run 46585068843 showed its skipped replay job as
+`debug, replay, ${{ inputs.engine }}`.
+
+**What changed.**
+- Both debug jobs' names are fixed text again: `debug, replay` and `debug,
+  live, at most 20 tests, after approval`. The run name still names the
+  engine, and it heads every job page.
+- Case `470002` now asserts that neither job name holds an expression.
+  `consumer_ci.md` section 6.5.6 and `MQC_REQ_CAS_CI_0124` say so.
+
 ### A debug run names its engine, 2026-11-30
 
 **Why.** Four live debug runs of `134402` and `134408`, one per engine, were

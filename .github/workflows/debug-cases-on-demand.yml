@@ -129,7 +129,10 @@ defaults:
 
 jobs:
   debug_replay:
-    name: debug, replay, ${{ inputs.engine }}
+    # FIXED TEXT. One debug job is skipped in every run, and GitHub shows a
+    # skipped job's name unevaluated; the run name carries the engine.
+    # consumer_ci.md section 6.5.6.
+    name: debug, replay
     if: inputs.mode == 'replay'
     runs-on: ${{ inputs.os }}
     # NO ENVIRONMENT AND NO KEY. Both sides replay, so nothing here can spend,
@@ -316,7 +319,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   debug_live:
-    name: debug, live, ${{ inputs.engine }}, at most 20 tests, after approval
+    # FIXED TEXT, as debug_replay's (consumer_ci.md section 6.5.6).
+    name: debug, live, at most 20 tests, after approval
     if: inputs.mode == 'live'
     runs-on: ${{ inputs.os }}
     # WAITS FOR APPROVAL. debug_live carries the owner as required reviewer and

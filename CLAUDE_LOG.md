@@ -10723,3 +10723,33 @@ from each job's name. Uninjected control: 1 of 1.
 Verified after the last change: lint exit 0. Unit exit 0: 341 total, 341
 executed, 341 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
 no replay band was rerun.
+
+## 2026-12-01: a skipped debug job shows its name
+
+**The engine in a job name showed unevaluated on the skipped job.** Live grok
+run 46585068843 listed its skipped replay job as
+`debug, replay, ${{ inputs.engine }}`. GitHub evaluates a job's name only when
+the job runs, and one of the two debug jobs is skipped in every run. Fixing
+only the replay job's name, as first proposed, would have left the live job
+showing the expression on every replay run. The owner chose fixed job names,
+with the engine in the run name alone, which heads every job page.
+
+**`470002` failed before the workflow changed**, both names holding an
+expression. **Six injections, all CAUGHT:** the four run-name injections of
+2026-11-30, and the engine expression put back into each job's name.
+Uninjected control: 1 of 1.
+
+**Grok 134408's wire records** were compared, read from the exchange reports
+in the debug artifacts, not the recordings. Failing run 46483289092
+(2026-11-30 18:22 UTC) sent all 10 calls through Cloudflare edge DFW; today's
+reruns went through SEA and IAD. A `traceparent` response header appears
+exactly when `x-request-id` is not a version 4 UUID, marking two xAI backend
+paths, and both failures came on the path without it: 2 of 10 there, 0 of 9
+on the other. That is not conclusive. No header names the model build, and
+`system_fingerprint` sits in a successful response's body, which the wire
+capture does not keep. The owner holds the finding unfiled and asked for the
+fingerprint to be recorded.
+
+Verified after the last change: lint exit 0. Unit exit 0: 341 total, 341
+executed, 341 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
+no replay band was rerun.

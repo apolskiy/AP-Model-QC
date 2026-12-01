@@ -3955,13 +3955,19 @@ only from inside its log.
 **The run name names the engine after the mode**, as in `DEBUG (no verdict)
 live grok 134402,134408 on main, ubuntu-26.04`, and an unjudged run adds
 `unjudged` after the engine, since its outcome is read differently. A judged
-run, the default, adds nothing. **Both job names name the engine**, as in
-`debug, live, grok, at most 20 tests, after approval`, so a job's page says it
-without its run.
+run, the default, adds nothing. The run name heads every job page, so a job is
+read with its engine.
+
+**Both job names are fixed text, holding no expression.** GitHub evaluates a
+job's name only when the job runs, and one of the two debug jobs is skipped in
+every run, the live job in a replay and the replay job in a live run. Corrected
+2026-12-01: the engine was first written into both job names, and live grok
+run 46585068843 showed its skipped replay job as
+`debug, replay, ${{ inputs.engine }}`.
 
 | Case | Asserts |
 |---|---|
-| `470002` | The run name names `${{ inputs.engine }}` after `${{ inputs.mode }}`, and `unjudged` only through the `judge` input; both debug jobs' names name `${{ inputs.engine }}` |
+| `470002` | The run name names `${{ inputs.engine }}` after `${{ inputs.mode }}`, and `unjudged` only through the `judge` input; neither debug job's name holds an expression |
 
 Requirement: `MQC_REQ_CAS_CI_0124`.
 

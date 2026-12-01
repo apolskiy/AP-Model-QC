@@ -17,8 +17,8 @@ check that both jobs pass the dispatch form's observation count and escalation
 target to pytest when each is set, and the sixth that both add
 ``--with-prerequisites`` only when the boolean input asks. The seventh checks
 that both run on the platform the dispatch form names, every step in bash,
-and name it on their summaries. The eighth checks that the run name and both
-job names name the engine, and the run name an unjudged run.
+and name it on their summaries. The eighth checks that the run name names the
+engine and an unjudged run, and that neither job name holds an expression.
 ``TestMQCDebugOutcome`` runs
 ``tools/debug_outcome.py`` over JUnit reports, one holding every outcome and
 three from a session that stopped, and checks that both jobs end by running it.
@@ -328,7 +328,10 @@ class TestMQCDebugSpending:
 
     @story("Naming the engine")
     def MQC_CAS_UNI_470002_a_debug_run_not_naming_its_engine_is_reported(self) -> None:
-        """The run name and both debug jobs' names name the engine; an unjudged run says so.
+        """The run name names the engine, and an unjudged run; no job name holds an expression.
+
+        One debug job is skipped in every run, and a skipped job's name is
+        shown unevaluated.
 
         Design: ``consumer_ci.md`` section 6.5.6.
 
@@ -339,10 +342,10 @@ class TestMQCDebugSpending:
         step(1, f"read whether the run name names {ENGINE_EXPRESSION} and an unjudged run")
         assert not run_name_problems(run_name), (run_name, run_name_problems(run_name))
 
-        step(2, f"read whether each debug job's name names {ENGINE_EXPRESSION}")
-        naming = {name: ENGINE_EXPRESSION in str(job.get("name") or "")
-                  for name, job in debug_jobs().items()}
-        assert naming == {DEBUG_REPLAY: True, DEBUG_LIVE: True}, naming
+        step(2, "read whether any debug job's name holds an expression")
+        holding = {name: "${{" in str(job.get("name") or "")
+                   for name, job in debug_jobs().items()}
+        assert holding == {DEBUG_REPLAY: False, DEBUG_LIVE: False}, holding
 
 
 class TestMQCDebugOutcome:
