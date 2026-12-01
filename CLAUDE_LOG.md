@@ -10652,3 +10652,47 @@ and `115317` found the README's precondition count at 334 against 335.
 Verified after the last change: lint exit 0. Unit exit 0: 339 total, 339
 executed, 339 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
 no replay band changed; none was rerun.
+
+## 2026-11-30: a job reads the newest artifact under a name
+
+**The planned fix would not have worked.** The plan was `overwrite: true` on
+every upload another job reads. Reading the toolkit's delete showed it lists
+artifacts by the job attempt's backend identifiers, so it deletes only what the
+same job attempt uploaded. Grok gate run 46513307314 confirms it: the rerun's
+upload of `carry-after-p1-grok-windows-latest` was not refused under a name
+already taken, so the rerun never saw attempt 1's artifact. The run still holds
+both: attempt 1's at 21:14:48 as 15424426649 and the rerun's at 21:25:34 as
+15423988370. The download takes the highest identifier, so it read attempt 1's.
+The owner was told before anything was written.
+
+**Delete before upload was set aside on the owner's question**, "what if
+attempt to delete results in an error?" A delete that fails or does not run
+leaves the stale artifact for the download to take, with nothing reporting it.
+Reading the newest by creation time needs no write permission, deletes
+nothing, and a lookup that fails leaves the artifact not found, which skips
+the cases reading it. The lookup was checked against the grok run before the
+case was written and named 15423988370.
+
+**Before the workflows changed, `470001` failed** on the 13 direct reads in
+`gate-target.yml` and `evaluate-engine.yml`. **Nine injections, all CAUGHT:**
+- In the tool: taking the highest identifier, keeping the expired, and exiting
+  0 where none is left.
+- In the reader: allowing a direct download, and allowing a pattern.
+- In the action: downloading by name, and dropping `merge-multiple`.
+- In the workflows: one gate read put back to a direct download, and one live
+  spend read put back to a pattern. This one first matched its anchor twice,
+  because the P1 spend upload shares the name, and ran once the anchor was
+  made unique.
+
+Uninjected control: 1 of 1. All nine were caught again after the last change.
+
+**The first full unit run failed three cases, each correctly.** `115898` found
+the tool's `subprocess.run` inheriting standard input, so it now passes
+`stdin=subprocess.DEVNULL`. `115857` and `115775` found no download in the bands
+they read, because each matched `download-artifact` in the step's `uses`. Both
+now call `is_read` in `artifact_download_support.py`, one definition of a read
+instead of two copies.
+
+Verified after the last change: lint exit 0. Unit exit 0: 340 total, 340
+executed, 340 passed, 0 failed, 0 skipped. No graded case reads a workflow, so
+no replay band was rerun.

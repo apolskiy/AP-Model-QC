@@ -40,6 +40,29 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A job reads the newest artifact under a name, 2026-11-30
+
+**Why.** A rerun job's upload does not replace the failed attempt's artifact
+of the same name; both stay in the run. A download by name takes the highest
+identifier, which does not follow creation time, so a rerun replay band could
+read the failed attempt's file. Grok gate run 46513307314's P2-P4 band did.
+Deleting the earlier artifact first was set aside: a delete that failed or did
+not run would leave the stale file to be read with nothing reporting it.
+
+**What changed.**
+- A new action, `.github/actions/newest-artifact`, reads one artifact.
+  `tools/newest_artifact.py` lists the run's artifacts under the name, drops
+  the expired, and names the one created last. The action downloads that
+  identifier. A lookup that finds nothing or fails leaves the artifact not
+  found, so the cases reading it skip.
+- Every read in `gate-target.yml` and `evaluate-engine.yml` uses the action:
+  the carry files, the precondition records, the gate's band reports and the
+  live bands' spend reports. The pattern reads became one read per name.
+  Nothing is deleted, and every attempt's artifacts stay until they expire.
+- Case `470001`, in the new module `mqc_uni_newest_artifacts.py`.
+  `consumer_ci.md` section 3.12.1.5, `MQC_REQ_CAS_CI_0123`; the README's
+  requirement count is 287 and its precondition count 336.
+
 ### A live job refuses a rerun, 2026-11-30
 
 **Why.** A rerun of a failed job runs inside the same workflow run, where its

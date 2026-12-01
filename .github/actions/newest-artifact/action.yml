@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Aleksandr Polskiy
+# SPDX-License-Identifier: MIT
+#
+# THE NEWEST ARTIFACT UNDER A NAME, FOUND BY WHEN IT WAS CREATED. A rerun's
+# upload does not replace the failed attempt's artifact of the same name, and a
+# download by name takes the highest identifier, which does not follow creation
+# time: grok gate run 46513307314's rerun read the failed attempt's carry file.
+#
+# NOTHING IS DELETED. Every attempt's artifacts stay until they expire, and a
+# lookup that finds nothing, or fails, fails this action, so the caller's
+# `continue-on-error: true` leaves the artifact not found (section 3.12.1.3).
+#
+# THE CALLER HAS CHECKED OUT THIS REPOSITORY AND SET UP PYTHON, as every job
+# reading an artifact does before its first read.
+#
+# Specified by `docs/design/consumer_ci.md` section 3.12.1.5.
+name: Newest artifact
+description: Download the artifact created last under one name in this run
+
+inputs:
+  name:
+    description: "The artifact's name, one name and never a pattern"
+    required: true
+  path:
+    description: "Where its files land, as a download by name puts them"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Name the artifact created last under the name
+      id: newest
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT: ${{ inputs.name }}
+      run: python -m tools.newest_artifact --name "$ARTIFACT" --output "$GITHUB_OUTPUT"
+
+    - name: Download that artifact by its identifier
+      uses: actions/download-artifact@v7
+      with:
+        artifact-ids: ${{ steps.newest.outputs.id }}
+        path: ${{ inputs.path }}
+        merge-multiple: true

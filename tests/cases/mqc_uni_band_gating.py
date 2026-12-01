@@ -3,7 +3,7 @@
 """Unit preconditions for how a priority band's result is gated and reported.
 
 Created: 2026-10-07
-Last updated: 2026-11-18
+Last updated: 2026-12-01
 
 This file contains ten cases on the band jobs the workflows define, read through
 ``workflow_support``, and on the floor in ``tools/band_floor.py``. They check a band publishes
@@ -69,6 +69,7 @@ from cmn.grouping import story
 
 from tools.band_floor import assess, assess_blocking, main as _band_floor
 
+from tests.cases.artifact_download_support import is_read
 from tests.cases.workflow_support import (
     jobs as _jobs,
     load as _load,
@@ -757,7 +758,7 @@ class TestMQCBandGatedByTheRecord:
             sources = [
                 str((step.get("with") or {}).get("name", ""))
                 for step in job.get("steps") or []
-                if str(step.get("uses", "")).startswith("actions/download-artifact")
+                if is_read(step)
             ]
             assert artifact in sources, (
                 f"{name} does not download {artifact}, so it cannot tell the "

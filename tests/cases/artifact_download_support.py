@@ -3,22 +3,27 @@
 """Support code reading each workflow's artifact downloads and uploads, for the cases checking them.
 
 Created: 2026-11-18
-Last updated: 2026-11-18
+Last updated: 2026-12-01
 
 This file contains ``artifact_names``, which reads an artifact name or pattern
 as the names it can take, each ``${{ }}`` expression a placeholder and a whole
 expression the ``format()`` strings it chooses between; ``fallible_downloads``,
-which lists each download step without ``continue-on-error: true``;
-``unproduced_downloads``, which lists each download naming an artifact no upload
-in its workflow, or in a workflow it calls, writes; ``downloads``, which counts
-a workflow's download steps; ``write_declared_band_report``, a band report
+which lists each read without ``continue-on-error: true``;
+``unproduced_downloads``, which lists each read naming an artifact no upload
+in its workflow, or in a workflow it calls, writes; ``stale_reads``, which lists
+each read that can take an earlier attempt's artifact; ``newest_action_problems``,
+which lists what keeps the newest-artifact action from downloading the
+identifier its lookup named; ``downloads``, which
+counts a workflow's reads; ``is_read``, which tells whether a step is one;
+``write_declared_band_report``, a band report
 whose cases skipped on one declared artifact; and ``workflow_files``, every
-workflow in this repository.
+workflow in this repository. A read is a step using ``actions/download-artifact``
+or ``.github/actions/newest-artifact``.
 
 **Not a test module.** ``pytest.ini`` collects ``mqc_*.py``, so this name sits
 outside that pattern deliberately.
 
-Specified by ``docs/design/consumer_ci.md`` sections 3.12.1.3 and 3.12.2.
+Specified by ``docs/design/consumer_ci.md`` sections 3.12.1.3, 3.12.1.5 and 3.12.2.
 """
 
 import re
@@ -32,6 +37,12 @@ from tests.cases.workflow_support import WORKFLOWS, jobs
 
 DOWNLOAD: Final[str] = "actions/download-artifact"
 UPLOAD: Final[str] = "actions/upload-artifact"
+
+# THE ONE WAY A WORKFLOW READS AN ARTIFACT, the newest under a name by creation
+# time. Design section 3.12.1.5.
+NEWEST: Final[str] = "./.github/actions/newest-artifact"
+_READS: Final[tuple[str, ...]] = (DOWNLOAD, NEWEST)
+_LOOKUP_TOOL: Final[str] = "tools.newest_artifact"
 
 # WHAT AN EXPRESSION READS AS, so two names differing only in what a run
 # substitutes compare equal and a name missing a part does not.
@@ -61,12 +72,27 @@ def artifact_names(value: str) -> list[str]:
     return [_EXPRESSION.sub(PLACEHOLDER, text)]
 
 
-def _steps(workflow: dict[str, Any], action: str) -> list[tuple[str, dict[str, Any]]]:
-    """Return each step using an action, with the job holding it.
+def is_read(entry: dict[str, Any]) -> bool:
+    """Return whether a step reads an artifact, by either action.
+
+    Args:
+        entry (dict): The step.
+
+    Returns:
+        bool: True for a step using ``actions/download-artifact`` or the
+        newest-artifact action.
+    """
+    return str(entry.get("uses", "")).split("@", 1)[0] in _READS
+
+
+def _steps(
+    workflow: dict[str, Any], *actions: str,
+) -> list[tuple[str, dict[str, Any]]]:
+    """Return each step using one of the actions, with the job holding it.
 
     Args:
         workflow (dict): The parsed document.
-        action (str): The action's name, without its version.
+        *actions (str): The actions' names, without their versions.
 
     Returns:
         list[tuple]: The job name and the step.
@@ -75,12 +101,41 @@ def _steps(workflow: dict[str, Any], action: str) -> list[tuple[str, dict[str, A
         (name, entry)
         for name, job in jobs(workflow).items()
         for entry in job.get("steps") or []
-        if str(entry.get("uses", "")).split("@", 1)[0] == action
+        if str(entry.get("uses", "")).split("@", 1)[0] in actions
+    ]
+
+
+def newest_action_problems(action: dict[str, Any]) -> list[str]:
+    """Return what keeps the newest-artifact action from reading the newest artifact.
+
+    Args:
+        action (dict): The parsed ``action.yml``.
+
+    Returns:
+        list[str]: Each problem: no step running the lookup tool with an
+        ``id``, or no download taking the identifier it names with
+        ``merge-multiple: true`` and no ``name`` or ``pattern`` of its own.
+    """
+    entries = (action.get("runs") or {}).get("steps") or []
+    lookups = [str(entry.get("id")) for entry in entries
+               if _LOOKUP_TOOL in str(entry.get("run", "")) and entry.get("id")]
+    if not lookups:
+        return [f"no step with an id runs {_LOOKUP_TOOL}"]
+    taken = {f"${{{{ steps.{lookup}.outputs.id }}}}" for lookup in lookups}
+    by_identifier = [
+        entry for entry in entries
+        if str(entry.get("uses", "")).split("@", 1)[0] == DOWNLOAD
+        and str((entry.get("with") or {}).get("artifact-ids")) in taken
+        and (entry.get("with") or {}).get("merge-multiple") is True
+        and not {"name", "pattern"} & set(entry.get("with") or {})
+    ]
+    return [] if by_identifier else [
+        "no download takes the identifier the lookup named, with merge-multiple"
     ]
 
 
 def downloads(workflow: dict[str, Any]) -> int:
-    """Return how many download steps a workflow holds.
+    """Return how many steps in a workflow read an artifact, by either action.
 
     Args:
         workflow (dict): The parsed document.
@@ -88,7 +143,29 @@ def downloads(workflow: dict[str, Any]) -> int:
     Returns:
         int: The count.
     """
-    return len(_steps(workflow, DOWNLOAD))
+    return len(_steps(workflow, *_READS))
+
+
+def stale_reads(workflow: dict[str, Any]) -> list[str]:
+    """Return each read that can take an earlier attempt's artifact.
+
+    Args:
+        workflow (dict): The parsed document.
+
+    Returns:
+        list[str]: The job and the step, for each step using
+        ``actions/download-artifact`` directly and each newest-artifact step
+        reading by ``pattern:`` or naming no artifact.
+    """
+    stale: list[str] = []
+    for job, entry in _steps(workflow, *_READS):
+        supplied = entry.get("with") or {}
+        named = supplied.get("name") or supplied.get("pattern")
+        if str(entry.get("uses")).split("@", 1)[0] == DOWNLOAD:
+            stale.append(f"{job} downloads {named} by {DOWNLOAD} directly")
+        elif "pattern" in supplied or not supplied.get("name"):
+            stale.append(f"{job} reads {named} by pattern or without a name")
+    return stale
 
 
 def fallible_downloads(workflow: dict[str, Any]) -> list[str]:
@@ -102,7 +179,7 @@ def fallible_downloads(workflow: dict[str, Any]) -> list[str]:
         ``continue-on-error: true``.
     """
     fallible: list[str] = []
-    for job, entry in _steps(workflow, DOWNLOAD):
+    for job, entry in _steps(workflow, *_READS):
         if entry.get("continue-on-error") is True:
             continue
         supplied = entry.get("with") or {}
@@ -149,7 +226,7 @@ def unproduced_downloads(
     """
     uploaded = _uploaded(workflow, called)
     unproduced: list[str] = []
-    for job, entry in _steps(workflow, DOWNLOAD):
+    for job, entry in _steps(workflow, *_READS):
         supplied = entry.get("with") or {}
         if "name" in supplied:
             wanted = artifact_names(str(supplied["name"]))

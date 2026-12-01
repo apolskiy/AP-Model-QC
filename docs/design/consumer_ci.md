@@ -740,6 +740,52 @@ a refused job wrote nothing.
 |---|---|
 | `MQC_CAS_UNI_470000` | A job given a provider credential whose first step does not refuse a rerun is reported unless declared as sending no prompt, the declaration naming the workflow and the job, as is a job that refuses one holding no credential or declared; the shipped workflows have none, the refusing jobs being those tabulated above and the probe the one declared |
 
+##### 3.12.1.5 A job reads the newest artifact under a name, found by when it was created
+
+Recorded 2026-11-30 at the project owner's rulings: "replays do not cost, they
+can rerun", and, of deleting an earlier attempt's artifact before an upload,
+"the problem is it may not always delete, etc. and what if attempt to delete
+results in an error?"
+
+**What was wrong.** A rerun job's upload does not replace the failed attempt's
+artifact of the same name: both stay in the run. A download by name takes the
+one with the highest identifier, and identifiers do not follow creation time.
+In grok gate run 46513307314, `carry-after-p1-grok-windows-latest` was written
+at 21:14:48 as 15424426649 and again by the rerun at 21:25:34 as 15423988370,
+so the rerun's P2-P4 band read the first attempt's file. `overwrite: true`
+does not help: it deletes only an artifact the same job attempt uploaded, which
+is also why the rerun's upload was not refused under a name already taken.
+
+**Nothing is deleted.** Deleting the earlier artifact before an upload would
+need `actions: write`, and a delete that failed, or did not run, would leave
+the stale artifact for the download to take with nothing reporting it. Every
+attempt's artifacts stay until they expire, so two attempts can be compared.
+
+**Every read of an artifact goes through one action,
+`.github/actions/newest-artifact`**, which takes one `name` and a `path`.
+`tools/newest_artifact.py` lists the run's artifacts under that name through
+the API, drops the expired, and names the one created last, the identifier
+breaking a tie; `actions/download-artifact` then downloads that identifier
+with `merge-multiple: true`, so the files land in `path` as a download by name
+put them. The jobs hold `actions: read` already. No workflow step uses
+`actions/download-artifact` directly, and none reads by `pattern:`: the gate's
+result job reads each band's report under its own name, and a live band each
+earlier band's spend report.
+
+**A lookup that finds nothing, or fails, is an artifact not found.** The tool
+exits `1` naming the artifact, the download does not run, and the step's
+`continue-on-error: true` leaves the file absent for section 3.12.1.3 to
+declare. A failed lookup therefore skips the cases reading the artifact, where
+a stale read would have graded them.
+
+**Live workflows read the same way.** A live job refuses a rerun (section
+3.12.1.4), so it never finds two attempts' artifacts, but the jobs before it
+may rerun and one rule is simpler than two.
+
+| Case | Asserts |
+|---|---|
+| `MQC_CAS_UNI_470001` | The tool names the artifact created last whatever its identifier, the expired dropped, and exits 1 naming the artifact where none is left; a workflow step using `actions/download-artifact` directly is reported, as is a read by `pattern:` or with no `name`; the action downloads the identifier the tool named with `merge-multiple: true`; the shipped workflows have none, every read going through the action |
+
 #### 3.12.2 Every band answers to a floor, and the blocking ones answer for every case they selected
 
 **Corrected 2026-10-07 by the project owner, and the sentence this replaces was
@@ -1437,6 +1483,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `430003` | P | `a_graded_result_carries_its_band_as_its_suite_root` (harness CMN 16.8) |
 | `430004` | P | `a_run_here_writes_the_shared_failure_categories` (harness CMN 16.9) |
 | `470000` | N | `a_live_job_that_can_be_rerun_is_reported` (3.12.1.4) |
+| `470001` | N | `a_read_that_can_take_a_stale_artifact_is_reported` (3.12.1.5) |
 | `115736` | P | `the_finding_reader_carries_the_questions` |
 | ~~`115737`~~ | | ~~`a_finding_that_stopped_reproducing_is_withdrawn`~~. **Retired 2026-11-06** with `withdrawn` and the hold (section 9.4.11). The identifier stays retired |
 | `115738` | N | `a_run_that_collected_nothing_does_not_retire_findings` |
@@ -1600,7 +1647,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 240 cases, 169 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 241 cases, 170 negative, 57 positive, 14 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,

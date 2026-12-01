@@ -273,7 +273,7 @@ jobs:
       # of its own, and taking its gating from a neighbour would move with it.
       # Design section 3.12.1.1.
       - name: Take the record the preconditions job wrote
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE BAND DECLARES IT MISSING and its cases skip, rather
         # than the job failing here (design section 3.12.1.3).
         continue-on-error: true
@@ -344,7 +344,7 @@ jobs:
       # dispatched again and a P0 failure skips its dependents here rather than
       # failing them.
       - name: Take the outcomes P0 established
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE CASES RESTING ON IT SKIP as a carry problem, rather
         # than the job failing here (design section 3.12.1.3).
         continue-on-error: true
@@ -359,7 +359,7 @@ jobs:
       # of its own, and taking its gating from a neighbour would move with it.
       # Design section 3.12.1.1.
       - name: Take the record the preconditions job wrote
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE BAND DECLARES IT MISSING and its cases skip, rather
         # than the job failing here (design section 3.12.1.3).
         continue-on-error: true
@@ -426,7 +426,7 @@ jobs:
             "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
           python -m pip install --quiet --no-deps --editable "."
       - name: Take the outcomes P0 and P1 established
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE CASES RESTING ON IT SKIP as a carry problem, rather
         # than the job failing here (design section 3.12.1.3).
         continue-on-error: true
@@ -444,7 +444,7 @@ jobs:
       # of its own, and taking its gating from a neighbour would move with it.
       # Design section 3.12.1.1.
       - name: Take the record the preconditions job wrote
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE BAND DECLARES IT MISSING and its cases skip, rather
         # than the job failing here (design section 3.12.1.3).
         continue-on-error: true
@@ -502,22 +502,46 @@ jobs:
             "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
           python -m pip install --quiet --no-deps --editable "."
 
-      # EACH BAND'S REPORT, DOWNLOADED BY THE NAME THAT BAND PUBLISHED. The
-      # names differ between a gated and an ungated run, so the pattern follows
-      # the same condition the bands upload under.
-      - name: Collect each band's report
+      # EACH BAND'S REPORT, READ BY THE NAME THAT BAND PUBLISHED, one read per
+      # band and never by pattern, so each is the newest artifact under its
+      # name (design section 3.12.1.5). The names differ between a gated and an
+      # ungated run, so each follows the condition the band uploads under.
+      - name: Collect the P0 band's report
         if: always()
-        uses: actions/download-artifact@v7
+        uses: ./.github/actions/newest-artifact
         # NOT FOUND, THE BAND TABLE NAMES THE REPORT IT COULD NOT READ (design
         # section 3.12.1.3).
         continue-on-error: true
         with:
-          pattern: >-
+          name: >-
             ${{ needs.resolve.outputs.gated == 'true'
-                && format('mqc-reports-cases-p*-replay-{0}-{1}', inputs.engine, matrix.os)
-                || format('scratch-ungated-cases-p*-{0}-{1}-{2}', inputs.engine, matrix.os, github.run_id) }}
+                && format('mqc-reports-cases-p0-replay-{0}-{1}', inputs.engine, matrix.os)
+                || format('scratch-ungated-cases-p0-{0}-{1}-{2}', inputs.engine, matrix.os, github.run_id) }}
           path: collected
-          merge-multiple: true
+      - name: Collect the P1 band's report
+        if: always()
+        uses: ./.github/actions/newest-artifact
+        # NOT FOUND, THE BAND TABLE NAMES THE REPORT IT COULD NOT READ (design
+        # section 3.12.1.3).
+        continue-on-error: true
+        with:
+          name: >-
+            ${{ needs.resolve.outputs.gated == 'true'
+                && format('mqc-reports-cases-p1-replay-{0}-{1}', inputs.engine, matrix.os)
+                || format('scratch-ungated-cases-p1-{0}-{1}-{2}', inputs.engine, matrix.os, github.run_id) }}
+          path: collected
+      - name: Collect the P2-P4 band's report
+        if: always()
+        uses: ./.github/actions/newest-artifact
+        # NOT FOUND, THE BAND TABLE NAMES THE REPORT IT COULD NOT READ (design
+        # section 3.12.1.3).
+        continue-on-error: true
+        with:
+          name: >-
+            ${{ needs.resolve.outputs.gated == 'true'
+                && format('mqc-reports-cases-p2_p4-replay-{0}-{1}', inputs.engine, matrix.os)
+                || format('scratch-ungated-cases-p2_p4-{0}-{1}-{2}', inputs.engine, matrix.os, github.run_id) }}
+          path: collected
 
       - name: The gate result, band by band
         if: always()

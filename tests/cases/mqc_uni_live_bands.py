@@ -3,7 +3,7 @@
 """Unit preconditions for the regression run, banded as the gate is.
 
 Created: 2026-11-12
-Last updated: 2026-11-18
+Last updated: 2026-12-01
 
 This file contains ``TestMQCLiveBands``, five cases over ``evaluate-engine.yml``
 and its callers. A regression run is its preconditions, the calibration check
@@ -39,6 +39,7 @@ import yaml
 from cmn.case_steps import step
 from cmn.grouping import story
 
+from tests.cases.artifact_download_support import is_read
 from tests.cases.debug_support import DEBUG_ENVIRONMENT, DEBUG_LIVE
 from tests.cases.quarantine_support import top_level_calls
 from tests.cases.live_band_support import (
@@ -194,7 +195,7 @@ class TestMQCLiveBands:
             downloaded = [
                 str((entry.get("with") or {}).get("name", ""))
                 for entry in job.get("steps") or []
-                if "download-artifact" in str(entry.get("uses", ""))
+                if is_read(entry)
             ]
             if not any(artifact.startswith("carry-") and artifact in downloaded
                        for artifact in uploaded):
