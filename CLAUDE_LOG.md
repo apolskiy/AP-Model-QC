@@ -10865,3 +10865,11 @@ counted within passed. gemini's was 69 passed and 1 passed with a warning,
 own figures, at the project owner's instruction to reflect the data
 accurately: a passed with a warning is a pass, and it was noted and
 investigated.
+
+## 2026-12-01: the unobserved miscompute case is deferred until after the demo
+
+`model_open_questions.md` question 2.2 asked whether a model that miscomputes
+only when nobody asks to see the arithmetic needs its own case. The demo's
+cases already prove each miscompute they name by asking for the working, so
+the project owner deferred it: "document and defer miscompute case." It stays
+in section 2, marked deferred until after the demo.

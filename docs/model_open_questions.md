@@ -46,6 +46,12 @@ arithmetic looks like when nobody asks to see it.** That behaviour is no longer
 measured anywhere, and whether it deserves a case of its own is a question about
 scope rather than correctness.
 
+**Deferred 2026-12-01 by the project owner, until after the demo.** The demo's
+cases already prove each miscompute they name, because they ask for the
+arithmetic; this case would add only the unobserved form, at the cost of a
+design, an RTM row and a live recording on four engines. It is taken up again
+after the demo, alongside the run analytics.
+
 ## 2A. Settled, and where the reasoning now lives
 
 Removed from section 2 once the decision was recorded. The answer is not
