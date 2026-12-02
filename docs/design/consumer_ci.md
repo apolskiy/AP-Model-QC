@@ -2072,6 +2072,19 @@ review happens on the diff, like any other configuration change. The tool
 prints every action whichever mode it is in, so the change is legible before
 the file is read.
 
+**`115408` drives it in replay over a check-only pair recorded on openai.**
+Added 2026-12-02. **What was wrong:** the case replayed a judged gemini pair.
+When the gemini candidate and judge moved from `gemini-4-argon` to
+`gemini-4-carbon`, the recorded response no longer answered the request,
+which names the model, so the case skipped with `QC_HARNESS_FIXTURE_STALE`
+and the unit gate exited 3 on a change to nothing the case tests. Moved to
+openai, the same pair skipped again: its judgement, made by the argon judge,
+no longer answered the judge request. **Why:** a judged pair replays a
+recording of the candidate's model and a judgement of the configured judge's,
+and either moving makes it stale. The case tests the tool's reading, deciding
+and writing, so it replays `ins_quantities::ins_word_ceiling` on openai,
+which carries no rubric and reads no judgement.
+
 **It never commits.** The operator reviews the diff and commits, which is the
 project's standing rule and also the reason this is a tool rather than a step
 in a gate: a gate that rewrote tracked configuration would race between the
@@ -4511,9 +4524,9 @@ Requirement: `MQC_REQ_CAS_CI_0125`.
 
 Added 2026-12-02 at the project owner's ruling. **What is wrong:** the
 calibration's preconditions ran every unit case, 342, and one of them,
-`115408`, replays a quarantine-tool case against the configured judge's stored
-judgement. When the harness moved the gemini judge to `gemini-4-carbon` that
-judgement became stale, the case skipped, and two calibration dispatches of
+`115408`, replayed a gemini case through the quarantine tool. When the
+harness moved gemini to `gemini-4-carbon` the recorded response, made by
+`gemini-4-argon`, became stale, the case skipped, and two calibration dispatches of
 the carbon judge stopped at preconditions with exit 3, runs 46943368439 and
 46948683816. **Why:** the step selected by layer alone, so a case that
 neither involves the judge nor tests calibration could block the judge's

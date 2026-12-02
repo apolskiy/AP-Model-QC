@@ -3,7 +3,7 @@
 """Unit preconditions for whether the instrument measures the claim each case name makes.
 
 Created: 2026-10-01
-Last updated: 2026-11-19
+Last updated: 2026-12-02
 
 This file contains fourteen cases. ``TestMQCCasesMeasureTheirOwnClaim`` checks no task
 and rule pair is bound by two graded cases, no assertion turns on trailing whitespace, a
@@ -108,10 +108,13 @@ _TAXONOMY_CODE: Final[re.Pattern] = re.compile(
 pytestmark = pytest.mark.unit
 
 
-# A SHIPPED CASE WITH RECORDED FIXTURES, so the tool's case replays rather than
-# dispatching. Named here because what it relies on is that the pair exists and
-# replays green, not anything about its subject.
-_REPLAYABLE_CASE = "MQC_TASK_amb_unambiguous_request::MQC_RULE_amb_unambiguous_request"
+# A SHIPPED CHECK-ONLY CASE WITH RECORDED FIXTURES, so the tool's case replays
+# rather than dispatching, and reads no judgement: a change of the judge's
+# model cannot make the replay stale (consumer_ci.md section 4.14). Named here
+# because what it relies on is that the pair exists and replays green, not
+# anything about its subject.
+_REPLAYABLE_CASE = "MQC_TASK_ins_quantities::MQC_RULE_ins_word_ceiling"
+_REPLAY_ENGINE: Final[str] = "openai"
 
 # THIS REPOSITORY HAS TWO INVENTORY SHAPES. The precondition table carries an
 # identifier, a category and a behaviour; the graded tables carry a priority and
@@ -796,7 +799,9 @@ class TestMQCQuarantineTool:
 
         **Driven in replay**, so the case contacts no provider: what is under
         test is the tool's reading, deciding and writing, not whether a model
-        still fails. The live question is the operator's.
+        still fails. The live question is the operator's. **On a check-only
+        pair recorded on openai**, so the replay reads no judgement and a
+        change of the judge's model leaves it current.
 
         Design: ``consumer_ci.md`` section 4.14.
 
@@ -808,7 +813,7 @@ class TestMQCQuarantineTool:
         """
         folder = tmp_path / "quarantine"
         folder.mkdir()
-        target = folder / "gemini.yaml"
+        target = folder / f"{_REPLAY_ENGINE}.yaml"
         target.write_text(
             "quarantine:\n"
             f"  - case_id: {_REPLAYABLE_CASE}\n"
@@ -826,7 +831,7 @@ class TestMQCQuarantineTool:
         before = target.read_text(encoding="utf-8")
 
         arguments = [
-            "--engine", "gemini", "--mode", "replay",
+            "--engine", _REPLAY_ENGINE, "--mode", "replay",
             "--as-of", "2026-10-02", "--config-dir", str(tmp_path),
         ]
 
@@ -838,7 +843,7 @@ class TestMQCQuarantineTool:
         # observations, so its entry could not be decided.
         assert quarantine_tool(arguments) == 1
 
-        written = load_quarantine_for(tmp_path, "gemini")
+        written = load_quarantine_for(tmp_path, _REPLAY_ENGINE)
         remaining = {entry.case_id: entry for entry in written}
 
         assert _REPLAYABLE_CASE not in remaining, (

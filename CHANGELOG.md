@@ -40,12 +40,26 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The quarantine tool's case replays a check-only pair, 2026-12-02
+
+**Why.** `115408` replayed a judged gemini pair, so the move to
+`gemini-4-carbon` made its recording stale and the unit gate exited 3 on a
+change to nothing the case tests. On any other engine the pair's judgement,
+made by the argon judge, is stale for the same reason.
+
+**What changed.** The case replays `ins_quantities::ins_word_ceiling` on
+openai, which carries no rubric and reads no judgement, so neither a candidate
+nor a judge model change can make it stale. `consumer_ci.md` section 4.14.
+The README counts 339 of 339 preconditions passing. The entry below said
+`115408` read a stale judgement; on gemini it was the candidate recording,
+and that entry and section 7.4.5.2 now say so.
+
 ### A calibration runs only the calibration cases before paying the judge, 2026-12-02
 
 **Why.** The calibration's preconditions ran every unit case. One of them,
 `115408`, a quarantine-tool case that neither involves the judge nor tests
-calibration, replays against the configured judge's stored judgement, which
-the move to `gemini-4-carbon` made stale. Two dispatches calibrating the
+calibration, replayed a gemini case whose recorded response, made by
+`gemini-4-argon`, the move to `gemini-4-carbon` made stale. Two dispatches calibrating the
 carbon judge stopped at preconditions on it, runs 46943368439 and
 46948683816. The resolved harness is gated green and this repository's gate
 runs the whole suite on every change, so the full run measured nothing new.

@@ -10926,3 +10926,25 @@ own checks.
 **`115408` itself is fixed separately**, at the owner's ordering: it still
 skips in the full suite, which this repository's gate and every regression
 run's preconditions run.
+
+## 2026-12-02: the quarantine tool's case replays a check-only pair
+
+**The entry above named the wrong stale artifact.** Run with the harness's
+warnings, `115408` reported `QC_HARNESS_FIXTURE_STALE` for engine gemini,
+observation 0: the candidate recording, whose request names the model, not
+the judgement. The first fix named claude as the replay's judge and still
+skipped, which is how that was found. Moved to openai, the pair skipped again,
+this time on its judgement: the pair is judged, and only gemini judged it.
+
+**So any judged pair goes stale with its candidate's model or its judge's.**
+The case tests the tool's reading, deciding and writing, and needs only a pair
+that replays green. It now replays `ins_quantities::ins_word_ceiling` on
+openai, which carries no rubric and has no judgement from any judge, so
+neither model change reaches it. It passes. The judge override was reverted,
+so the case changes only its pair and engine.
+
+**The two replays that skipped are the injection**: a judged gemini pair and a
+judged openai pair under the carbon judge, both caught as a skip with the
+stale code, which is the defect the change removes. The calibration entry's
+changelog text, section 7.4.5.2 and its RTM note now name the candidate
+recording.
