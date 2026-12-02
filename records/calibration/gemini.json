@@ -1,6 +1,6 @@
 {
-  "case_ref": "aa608b0cd9ed9ab9548abb6f1947c3c1e8aafe27",
-  "code_ref": "a4065a2a9df5c6126094cecf078f18332ab3f03f",
+  "case_ref": "31885d270c669d576a45216dbdbbac35fd8db228",
+  "code_ref": "59b57189a705f3511e4d8929de73f197623558f3",
   "families": {
     "ambiguity_discrimination": {
       "held": true,
@@ -28,9 +28,9 @@
     }
   },
   "judge_engine": "gemini",
-  "judge_model": "gemini-4-argon",
-  "judge_served_digest": "915fb4abb1387b87",
+  "judge_model": "gemini-4-carbon",
+  "judge_served_digest": "ad188d176fdb71a0",
   "judge_served_version": "3.0",
-  "recorded": "2026-12-01",
+  "recorded": "2026-12-02",
   "samples_digest": "6468b556c025622a"
 }
