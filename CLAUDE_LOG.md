@@ -10873,3 +10873,56 @@ only when nobody asks to see the arithmetic needs its own case. The demo's
 cases already prove each miscompute they name by asking for the working, so
 the project owner deferred it: "document and defer miscompute case." It stays
 in section 2, marked deferred until after the demo.
+
+## 2026-12-02: gemini and the judge move to gemini-4-carbon
+
+Google deprecates `gemini-4-argon` on 2026-12-15 and redirects its requests to
+`gemini-4-carbon`. A request for carbon resolved to carbon on 2026-12-02, and
+the harness moved the gemini candidate and the judge to it the same day. The
+harness pin follows `main`, so nothing moved here but the README's table of
+the model the next live run uses.
+
+**The reruns go in this order, at the owner's correction:** the carbon judge
+calibrated first, then gemini `live -> live`, then the judgements of the other
+three engines made again and a full replay per engine. Calibration needs no
+new recording, and a live run judged by an uncalibrated judge yields scores
+nobody can read. The committed record, `records/calibration/gemini.json`,
+calibrated argon; a regression run compares the served digest over the
+model's whole metadata, which names the model, so it refuses that record for
+carbon. `tools/calibration_due.py` compares only the judge engine, so a
+scheduled calibration before 2026-12-08 would read argon's record as current;
+a dispatch always calibrates.
+
+Filed ticket `134206` was filed against argon and stays as filed.
+
+## 2026-12-02: a calibration runs only the calibration cases before paying the judge
+
+**Two dispatches calibrating the carbon judge stopped at preconditions.** Run
+46943368439 never resolved: the harness gate for `3ccf21d` had not started
+within the resolver's 600 seconds. Run 46948683816 resolved and ran the whole
+unit suite, 342 cases, and `115408` skipped with `QC_HARNESS_FIXTURE_STALE`:
+it drives the quarantine tool in replay against the configured judge, whose
+stored judgement was made by argon. One skip exits 3, so the calibration
+never ran.
+
+**The owner ruled the full run the defect**: "there is no sense in running
+all tests against a judge, where judgements are not assessed or judge is not
+involved it's a waste of resources", and "this is why we have families and
+keywords. Only necessary tests can get filtered". The resolved harness is
+gated green and this repository's gate runs the whole suite on every change.
+`calibrate-judge.yml` now runs `pytest -m unit -k calibration`: 20 cases in
+`mqc_uni_calibration.py`, `mqc_uni_calibration_record.py` and
+`mqc_uni_calibration_check.py`, 20 of 20 passing locally.
+
+**`470004` guards the keyword**, which is a name: the workflow's one unit step
+must select with it, and it must select `115042` and `115046`, the sample
+checks. It failed before the workflow change, at the keyword step. **Injected:**
+the guarded set naming `115408`, outside the keyword, CAUGHT at step 3. The
+keyword reader went into `calibration_support.py` after `115711` reported it
+as support code in a case module. The README's requirement count and the
+design's inventory statement moved with the new row, both caught by their
+own checks.
+
+**`115408` itself is fixed separately**, at the owner's ordering: it still
+skips in the full suite, which this repository's gate and every regression
+run's preconditions run.

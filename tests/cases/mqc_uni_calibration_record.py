@@ -3,21 +3,23 @@
 """Unit preconditions for calibrating each judge once and reading its record.
 
 Created: 2026-11-12
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
-This file contains ``TestMQCCalibrationRecord``, four cases. Each judge has a
+This file contains ``TestMQCCalibrationRecord``, five cases. Each judge has a
 calibration workflow of its own that runs ``-m calibration`` under a live judge
 on one platform and commits the record it writes; the samples digest the
 record is valid against moves with the samples and not with their line
 endings; a band session naming a record rests its judged cases on the
 calibration the record carries although it collected no calibration case; and
-a scheduled calibration leaves a held record under seven days old.
+a scheduled calibration leaves a held record under seven days old; and the
+calibration's preconditions run only the cases the calibration keyword
+selects, which hold the sample checks.
 
 **These run in the ``unit`` precondition gate.** A failure is an instrument
 defect, **not a model finding**, and the module carries no priority marker,
 per the harness ``framework-rules.md`` section 3.3.
 
-Specified by ``docs/design/consumer_ci.md`` sections 7.4.5 and 7.4.5.1.
+Specified by ``docs/design/consumer_ci.md`` sections 7.4.5, 7.4.5.1 and 7.4.5.2.
 """
 
 # ------------------------------------------------------------- cases in here
@@ -28,6 +30,7 @@ Specified by ``docs/design/consumer_ci.md`` sections 7.4.5 and 7.4.5.1.
 #   115846  the_samples_digest_moves_with_samples_and_not_line_endings
 #   115847  a_band_reading_a_calibration_record_rests_on_it
 #   470003  a_scheduled_calibration_skips_a_recent_record_that_holds
+#   470004  a_calibration_run_gates_only_on_the_calibration_cases
 # ------------------------------------------------------------ end of cases
 
 from datetime import date, timedelta
@@ -58,6 +61,10 @@ pytestmark = pytest.mark.unit
 
 _CALIBRATE = "calibrate-judge.yml"
 _LIVE_ENVIRONMENT = "live"
+_CALIBRATION_KEYWORD = "calibration"
+# THE FREE CHECKS THE PRECONDITIONS EXIST FOR: every sample answers a shipped
+# case of its family, and agrees with our checks without a judge.
+_SAMPLE_AGREEMENT = {"115042", "115046"}
 
 
 class TestMQCCalibrationRecord:
@@ -264,3 +271,28 @@ class TestMQCCalibrationRecord:
         assert len(gated) == 2 and all(
             f"needs.{decider}.outputs.due == 'true'" in condition
             for condition in gated.values()), gated
+
+    @story("Calibration is the judge's")
+    def MQC_CAS_UNI_470004_a_calibration_run_gates_only_on_the_calibration_cases(
+        self,
+    ) -> None:
+        """The one unit step selects by the calibration keyword, which holds the sample checks.
+
+        Design: ``consumer_ci.md`` section 7.4.5.2.
+
+        Returns:
+            None
+        """
+        workflow = jobs(load(_CALIBRATE)) if (WORKFLOWS / _CALIBRATE).is_file() else {}
+        unit_lines = [line for job in workflow.values() for line in run_lines(job)
+                      if flag_value(line, "-m") == "unit"]
+        selected = calibration_support.keyword_selected_cases(_CALIBRATION_KEYWORD)
+
+        step(1, "find one unit step in the calibration workflow")
+        assert len(unit_lines) == 1, unit_lines
+
+        step(2, "find it selecting by the calibration keyword")
+        assert flag_value(unit_lines[0], "-k") == _CALIBRATION_KEYWORD, unit_lines[0]
+
+        step(3, "find the keyword selecting the sample-agreement cases")
+        assert _SAMPLE_AGREEMENT <= selected, sorted(selected)

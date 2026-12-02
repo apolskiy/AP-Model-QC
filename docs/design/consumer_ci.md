@@ -1486,6 +1486,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `470001` | N | `a_read_that_can_take_a_stale_artifact_is_reported` (3.12.1.5) |
 | `470002` | N | `a_debug_run_not_naming_its_engine_is_reported` (6.5.6) |
 | `470003` | B | `a_scheduled_calibration_skips_a_recent_record_that_holds` (7.4.5.1) |
+| `470004` | N | `a_calibration_run_gates_only_on_the_calibration_cases` (7.4.5.2) |
 | `115736` | P | `the_finding_reader_carries_the_questions` |
 | ~~`115737`~~ | | ~~`a_finding_that_stopped_reproducing_is_withdrawn`~~. **Retired 2026-11-06** with `withdrawn` and the hold (section 9.4.11). The identifier stays retired |
 | `115738` | N | `a_run_that_collected_nothing_does_not_retire_findings` |
@@ -1649,7 +1650,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 243 cases, 171 negative, 57 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 244 cases, 172 negative, 57 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4394,7 +4395,7 @@ every regression run judged by that judge reads (harness `tier3_evaluation.md` s
 | Workflow | Does |
 |---|---|
 | `calibrate-claude.yml`, `calibrate-gemini.yml` | One caller per judge, each passing its judge |
-| `calibrate-judge.yml` | Resolves the paired harness, runs the preconditions, then `pytest -m calibration` under a live judge with `--record-calibration records/calibration/<judge>.json`, and commits the record to the branch it ran on |
+| `calibrate-judge.yml` | Resolves the paired harness, runs the calibration preconditions (section 7.4.5.2), then `pytest -m calibration` under a live judge with `--record-calibration records/calibration/<judge>.json`, and commits the record to the branch it ran on |
 
 | Starts it | When |
 |---|---|
@@ -4505,6 +4506,41 @@ regression run's check reads it again before any band spends (section 7.9.3).
 | `470003` | A schedule with a held record of this judge and the checkout's digest is not due at 0 and 6 days old and is due at 7; it is due with no record, an unparseable one, another judge's, another digest, or a failed family; a dispatch is due whatever the record; the workflow's preconditions and calibration run only when the decision says due |
 
 Requirement: `MQC_REQ_CAS_CI_0125`.
+
+##### 7.4.5.2 A calibration gates on the calibration cases, not the whole unit suite
+
+Added 2026-12-02 at the project owner's ruling. **What is wrong:** the
+calibration's preconditions ran every unit case, 342, and one of them,
+`115408`, replays a quarantine-tool case against the configured judge's stored
+judgement. When the harness moved the gemini judge to `gemini-4-carbon` that
+judgement became stale, the case skipped, and two calibration dispatches of
+the carbon judge stopped at preconditions with exit 3, runs 46943368439 and
+46948683816. **Why:** the step selected by layer alone, so a case that
+neither involves the judge nor tests calibration could block the judge's
+measurement.
+
+**The preconditions run the calibration cases only**, selected by keyword:
+`pytest -m unit -k calibration`. The keyword collects the cases whose names
+carry it, 19 when this was written, in `mqc_uni_calibration.py`,
+`mqc_uni_calibration_record.py` and `mqc_uni_calibration_check.py`. They hold
+the free checks the preconditions exist for: every sample answers a shipped
+case of its family and agrees with our checks without a judge, the record is
+written and read correctly, and its due rule.
+
+**The rest of the suite is not lost.** The resolve job installs only a
+harness commit whose gate ran green, and the case repository's own gate runs
+the whole unit suite on every change. Running all of it again before a
+calibration measures nothing those gates did not.
+
+**A keyword is a name, so it is guarded.** A sample-agreement case renamed
+without the keyword would leave the preconditions running fewer checks and
+still green, and a keyword matching nothing would run none.
+
+| Case | Asserts |
+|---|---|
+| `470004` | The calibration workflow's one unit step selects with `-k calibration`, and the keyword names the sample-agreement cases `115042` and `115046` |
+
+Requirement: `MQC_REQ_CAS_CI_0126`.
 
 ### 7.5 A red `replay -> live` does not refresh anything
 

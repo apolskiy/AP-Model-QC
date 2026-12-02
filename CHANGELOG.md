@@ -40,6 +40,36 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A calibration runs only the calibration cases before paying the judge, 2026-12-02
+
+**Why.** The calibration's preconditions ran every unit case. One of them,
+`115408`, a quarantine-tool case that neither involves the judge nor tests
+calibration, replays against the configured judge's stored judgement, which
+the move to `gemini-4-carbon` made stale. Two dispatches calibrating the
+carbon judge stopped at preconditions on it, runs 46943368439 and
+46948683816. The resolved harness is gated green and this repository's gate
+runs the whole suite on every change, so the full run measured nothing new.
+
+**What changed.**
+- `calibrate-judge.yml` runs `pytest -m unit -k calibration`, the 20 cases in
+  the three calibration modules, which hold the checks that every sample
+  answers a shipped case and agrees with our checks without a judge.
+- Case `470004` holds the step to that keyword and the keyword to the sample
+  checks. `consumer_ci.md` section 7.4.5.2, `MQC_REQ_CAS_CI_0126`. The README
+  counts 290 requirements.
+
+### The next gemini and judge runs use gemini-4-carbon, 2026-12-02
+
+**Why.** Google deprecates `gemini-4-argon` on 2026-12-15 and redirects its
+requests to `gemini-4-carbon`, and the harness moved the gemini candidate and
+the judge to carbon on 2026-12-02. The README's model table named argon for
+the next live run, which stopped being true with that harness commit.
+
+**What changed.** The table names carbon for the next gemini and judge runs.
+The stored recordings and judgements still answer argon, and the table says
+so until they are made again: the carbon judge calibrated first, then gemini
+`live -> live`, then the other engines' judgements and a replay per engine.
+
 ### grok's intermittent 134408 is recorded, not filed, 2026-12-01
 
 **Why.** grok failed `134408` on 2 of 10 observations on 2026-11-30 and passed

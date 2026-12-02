@@ -3,7 +3,7 @@
 """Support code that evaluates a family's calibration samples and reports those that disagreed.
 
 Created: 2026-11-10
-Last updated: 2026-11-13
+Last updated: 2026-12-02
 
 This file contains ``calibration_samples`` and ``every_calibration_sample``,
 which read the authored samples in ``data/calibration/``; ``sample_case``, the
@@ -19,7 +19,8 @@ from a record; ``samples_digest``, the digest a record is valid against;
 ``adopt_record`` and ``publish_record``, which read and write the record;
 ``calibrate_family_live``, which joins the channel to a family; and
 ``assert_calibrated``, which each case in ``mqc_cal_calibration.py`` calls with
-its family.
+its family; and ``keyword_selected_cases``, the unit cases a ``-k`` keyword
+selects, which the calibration's preconditions are chosen by.
 
 **Calibration runs in each judge's calibration workflow only**, where the
 marker expression names ``calibration`` under a live judge, and the harness
@@ -35,7 +36,9 @@ written, and its budget is the run's session, so every call counts against
 7.4.3.
 """
 
+import ast
 import hashlib
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Final, Optional
@@ -418,3 +421,32 @@ def calibrate_family_live(config: Any, family: str) -> list[CalibrationOutcome]:
         invoke=channel.invoke, judge_engine=channel.engine, candidate_engine=engine
     )
     return calibrate_family(family, binding)
+
+
+def keyword_selected_cases(keyword: str) -> set[str]:
+    """Return the unit case numbers a ``-k`` keyword selects, as pytest matches it.
+
+    pytest matches a bare keyword case-insensitively against the names of the
+    module, the class and the function, so all three are read. Design:
+    ``consumer_ci.md`` section 7.4.5.2.
+
+    Args:
+        keyword (str): The keyword.
+
+    Returns:
+        set[str]: The six-digit case numbers selected.
+    """
+    wanted = keyword.lower()
+    selected: set[str] = set()
+    for module in sorted(Path(__file__).resolve().parent.glob("mqc_uni_*.py")):
+        tree = ast.parse(module.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for member in node.body:
+                found = isinstance(member, ast.FunctionDef) and re.match(
+                    r"MQC_CAS_UNI_(\d{6})_", member.name)
+                if found and any(wanted in name.lower()
+                                 for name in (module.name, node.name, member.name)):
+                    selected.add(found.group(1))
+    return selected

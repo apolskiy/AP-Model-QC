@@ -93,8 +93,11 @@ jobs:
             --output "$GITHUB_OUTPUT" \
             --summary "$GITHUB_STEP_SUMMARY"
 
-  # GATE 2 FIRST. A sample that answers no shipped case, or checks that
-  # disagree with a sample, are caught free here before a judge is paid.
+  # THE CALIBRATION CASES FIRST. A sample that answers no shipped case, or
+  # checks that disagree with a sample, are caught free here before a judge is
+  # paid. Only the cases the keyword selects run: the resolved harness is gated
+  # green, and this repository's gate runs the whole unit suite on every change
+  # (consumer_ci.md section 7.4.5.2).
   preconditions:
     name: preconditions, not a judge finding (${{ inputs.judge }})
     needs: [resolve, due]
@@ -111,8 +114,8 @@ jobs:
           python -m pip install --quiet \
             "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
           python -m pip install --quiet --no-deps --editable "."
-      - name: Gate 2, the corpus preconditions
-        run: pytest -m unit --junitxml=reports/junit_mqc_unit.xml --alluredir=reports/allure-results
+      - name: The calibration preconditions
+        run: pytest -m unit -k calibration --junitxml=reports/junit_mqc_unit.xml --alluredir=reports/allure-results
       - uses: actions/upload-artifact@v6
         if: always()
         with:
