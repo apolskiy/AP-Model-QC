@@ -40,6 +40,17 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The judge channel's timeout case reads the judge's own timeout, 2026-12-03
+
+**Why.** The harness separated each engine's judge timeout from its candidate
+timeout (its `tier2_execution.md` section 7.15.9), and `115210` set only the
+candidate's, so it would have failed against that harness while the channel
+was right.
+
+**What changed.** `115210` gives the roster entry a candidate timeout of 1234
+and a judge timeout of 4321, and asserts the judge channel carries 4321.
+`MQC_REQ_CAS_PRE_0026` names `judge_timeout_ms`.
+
 ### Each live run's request timings are committed, 2026-12-03
 
 **Why.** Each engine's candidate and judge timeouts are to be taken from how

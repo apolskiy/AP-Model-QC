@@ -357,9 +357,10 @@ class TestMQCOptionsReachTheHarness:
     def MQC_CAS_UNI_115210_the_roster_timeout_reaches_the_judge_channel(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        """The judge channel this repository builds carries the judge engine's roster timeout.
+        """The judge channel this repository builds carries the judge engine's judge timeout.
 
-        Design: ``consumer_ci.md`` section 4.13.3.
+        The entry's candidate timeout differs, so a judge channel built with
+        the candidate's is caught. Design: ``consumer_ci.md`` section 4.13.3.
 
         Args:
             monkeypatch (pytest.MonkeyPatch): pytest's patcher.
@@ -370,7 +371,8 @@ class TestMQCOptionsReachTheHarness:
         """
         roster = tmp_path / "engines.yaml"
         roster.write_text(
-            "engines:\n  gemini:\n    model: gemini-roster\n    timeout_ms: 4321\n",
+            "engines:\n  gemini:\n    model: gemini-roster\n    timeout_ms: 1234\n"
+            "    judge_timeout_ms: 4321\n",
             encoding="utf-8",
         )
         monkeypatch.setattr(graded_support, "packaged_roster_path", lambda: roster)

@@ -2049,7 +2049,7 @@ harness default, so no request goes without a timeout.
 | Case | Asserts |
 |---|---|
 | `115209` | The plan `dispatch_plan` builds carries the candidate engine's roster `timeout_ms` |
-| `115210` | The judge channel this repository builds carries the judge engine's roster `timeout_ms` |
+| `115210` | The judge channel this repository builds carries the judge engine's roster `judge_timeout_ms`, not its candidate `timeout_ms` (harness `tier2_execution.md` section 7.15.9) |
 | `115211` | An engine the roster does not name still gets a plan with the harness default timeout, never none |
 
 Requirement: `MQC_REQ_CAS_PRE_0026`.
