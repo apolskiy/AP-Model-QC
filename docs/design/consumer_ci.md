@@ -2031,6 +2031,29 @@ harness commit `bdd480d` on.
 
 Requirement: `MQC_REQ_CAS_PRE_0025`.
 
+#### 4.13.3 Every request this repository sends carries the roster's timeout
+
+Added 2026-12-03 at the project owner's ruling, "use 60 as configured", after
+gemini regression run 46994658662 held its P2-P4 band on one request for 5
+hours 23 minutes. Harness `tier2_execution.md` section 7.15.7 carries the
+cause: the roster's `timeout_ms` reached no SDK, and google-genai sets none of
+its own.
+
+**The harness applies the timeout it is given**, so this repository gives it
+the one the roster states. `dispatch_plan` sets `DispatchPlan.timeout_ms` from
+the candidate engine's roster entry, and the judge channel takes the judge
+engine's through `judge_channel_from_roster`, which both the graded and the
+calibration channels are built by. An engine absent from the roster takes the
+harness default, so no request goes without a timeout.
+
+| Case | Asserts |
+|---|---|
+| `115209` | The plan `dispatch_plan` builds carries the candidate engine's roster `timeout_ms` |
+| `115210` | The judge channel this repository builds carries the judge engine's roster `timeout_ms` |
+| `115211` | An engine the roster does not name still gets a plan with the harness default timeout, never none |
+
+Requirement: `MQC_REQ_CAS_PRE_0026`.
+
 ### 4.14 Confirming a quarantine entry, which is the only thing that can
 
 Added 2026-10-02. Harness `cmn_verdict_and_cli.md` sections 4.6.5 and 4.6.10

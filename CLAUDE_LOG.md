@@ -10948,3 +10948,27 @@ judged openai pair under the carbon judge, both caught as a skip with the
 stale code, which is the defect the change removes. The calibration entry's
 changelog text, section 7.4.5.2 and its RTM note now name the candidate
 recording.
+
+## 2026-12-03: every request this repository sends carries the roster's timeout
+
+**What happened.** gemini regression run 46994658662 passed P0 (20 of 20) and
+P1 (6 of 6) judged by claude, then its P2-P4 band passed 29 of 70 cases by
+01:02 UTC and wrote nothing until GitHub cancelled the job at 06:25. The
+harness `CLAUDE_LOG.md` entry of the same date carries the cause: the roster's
+`timeout_ms` reached no SDK, and google-genai sets none.
+
+**This repository's half.** `dispatch_plan` built the candidate plan with the
+roster's model and not its timeout, so even a harness applying the plan's
+timeout would have applied the default. It now takes the engine's
+`timeout_ms`, and the harness default for an engine the roster does not name.
+The judge channel is built by `judge_channel_from_roster`, which takes the
+judge engine's. `115209` sets a roster value unlike the default, so a plan
+that kept the default fails; it failed before the change, with 60000 against
+4321. `115210` and `115211` passed before it, the harness change already being
+installed: they hold the judge path and the default against a later change.
+
+**Digressions the user spotted, and the fix.** I said the gemini
+`live -> live` regression run would re-record gemini's candidate recordings.
+`evaluate-engine.yml` uploads reports and no recordings, so even a green run
+would have left the gemini gate red. Only `debug-cases-on-demand.yml` keeps
+what it records, as an artifact. The owner chose to record through it.

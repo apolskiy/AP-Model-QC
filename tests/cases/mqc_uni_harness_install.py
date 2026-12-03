@@ -3,16 +3,18 @@
 """Unit preconditions for how this case set reaches the installed harness, never by path.
 
 Created: 2026-09-28
-Last updated: 2026-11-15
+Last updated: 2026-12-03
 
-This file contains ten cases. ``TestMQCHarnessLocatedByInstall`` checks no file locates
-harness material by directory adjacency and that the engine roster resolves from the
-installed harness and names engines. ``TestMQCOptionsReachTheHarness`` checks the
-run's fill-gaps, candidate engine, spend ceiling and request for a judgement on a
+This file contains twelve cases. ``TestMQCHarnessLocatedByInstall`` checks no file
+locates harness material by directory adjacency and that the engine roster resolves
+from the installed harness and names engines. ``TestMQCOptionsReachTheHarness`` checks
+the run's fill-gaps, candidate engine, spend ceiling and request for a judgement on a
 failed case reach the dispatch session, the judge channel and the pipeline call
-``graded_support`` builds and makes, and that a single disagreement dispatches two more
-observations. ``TestMQCBandFloor`` checks ``tools/band_floor.py`` judges a
-lower band against its floor, drops a skip from the denominator and refuses on an error.
+``graded_support`` builds and makes, that a single disagreement dispatches two more
+observations, and that the roster's timeout reaches the candidate plan and the judge
+channel, with the harness default for an engine the roster does not name.
+``TestMQCBandFloor`` checks ``tools/band_floor.py`` judges a lower band against its
+floor, drops a skip from the denominator and refuses on an error.
 
 **These run in the ``unit`` precondition gate**, ahead of every graded band, so a
 graded run cannot read an empty roster or ignore an option it was given. A failure is
@@ -43,6 +45,9 @@ asks which harness commit may be used, this one asks where the harness is.
 #   115206  the_candidate_engine_reaches_the_plan_the_channel_uses
 #   115207  a_single_disagreement_dispatches_two_more
 #   115208  max_spend_reaches_the_session_ceiling
+#   115209  the_roster_timeout_reaches_the_candidate_plan
+#   115210  the_roster_timeout_reaches_the_judge_channel
+#   115211  an_engine_the_roster_does_not_name_still_has_a_timeout
 #   115802  the_judging_flag_reaches_the_pipeline_call
 # TestMQCBandFloor
 #   115203  a_lower_band_is_judged_against_the_floor
@@ -55,9 +60,11 @@ from typing import Final
 
 import pytest
 
+from cmn.config import DEFAULT_TIMEOUT_MS, EngineConfig
 from cmn.observations import further_observations
+from tests.cases import graded_support
 from tests.cases.graded_support import (
-    dispatch_session, _channel, engine_roster, judging_requested,
+    dispatch_plan, dispatch_session, _channel, engine_roster, judging_requested,
 )
 from tools.band_floor import assess
 
@@ -323,6 +330,79 @@ class TestMQCOptionsReachTheHarness:
         # as "no ceiling" rather than "a ceiling of nothing".
         assert dispatch_session(_Invocation({})).max_spend == 0.0
         assert dispatch_session(_Invocation({"--max-spend": 0})).max_spend == 0.0
+
+    def MQC_CAS_UNI_115209_the_roster_timeout_reaches_the_candidate_plan(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The plan ``dispatch_plan`` builds carries the candidate engine's roster timeout.
+
+        **The roster's value differs from the harness default here**, so a
+        plan that ignored the roster and kept the default would fail.
+
+        Design: ``consumer_ci.md`` section 4.13.3.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): pytest's patcher.
+
+        Returns:
+            None
+        """
+        roster = {"gemini": EngineConfig("gemini", "gemini-roster", timeout_ms=4321)}
+        monkeypatch.setattr(graded_support, "engine_roster", lambda: roster)
+        plan = dispatch_plan(_Invocation({"--engine": "gemini", "--mode": "replay"}))
+        assert plan.timeout_ms == 4321, (
+            f"the candidate plan carried {plan.timeout_ms} ms, not the roster's 4321"
+        )
+
+    def MQC_CAS_UNI_115210_the_roster_timeout_reaches_the_judge_channel(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """The judge channel this repository builds carries the judge engine's roster timeout.
+
+        Design: ``consumer_ci.md`` section 4.13.3.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): pytest's patcher.
+            tmp_path (Path): Where the roster is written.
+
+        Returns:
+            None
+        """
+        roster = tmp_path / "engines.yaml"
+        roster.write_text(
+            "engines:\n  gemini:\n    model: gemini-roster\n    timeout_ms: 4321\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(graded_support, "packaged_roster_path", lambda: roster)
+        # CLEARED EITHER SIDE, so a channel built from this roster is never
+        # handed to another case, and none built before is handed to this one.
+        _channel.cache_clear()
+        try:
+            built = _channel("gemini", "live", False, False, False, ("gemini", 0.0))
+        finally:
+            _channel.cache_clear()
+        assert built.plan.timeout_ms == 4321, built.plan
+        assert built.adapter.timeout_ms == 4321, (
+            f"the judge's adapter was built with {built.adapter.timeout_ms} ms"
+        )
+
+    def MQC_CAS_UNI_115211_an_engine_the_roster_does_not_name_still_has_a_timeout(
+        self,
+    ) -> None:
+        """An engine absent from the roster gets the harness default timeout, never none.
+
+        Design: ``consumer_ci.md`` section 4.13.3.
+
+        Returns:
+            None
+        """
+        absent = "no-such-engine"
+        assert absent not in engine_roster()
+        plan = dispatch_plan(_Invocation({"--engine": absent, "--mode": "replay"}))
+        assert plan.model is None, plan
+        assert plan.timeout_ms == DEFAULT_TIMEOUT_MS, (
+            f"an engine the roster does not name was planned with {plan.timeout_ms!r}"
+        )
 
 
     def MQC_CAS_UNI_115802_the_judging_flag_reaches_the_pipeline_call(self) -> None:

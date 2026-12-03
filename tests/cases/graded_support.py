@@ -3,7 +3,7 @@
 """Support code that dispatches and evaluates a graded case, written once for every case.
 
 Created: 2026-09-25
-Last updated: 2026-11-21
+Last updated: 2026-12-03
 
 This file contains ``observe``, which dispatches one shipped case, evaluates the
 response with the harness's ``evaluate_observation`` and records it, and
@@ -47,6 +47,7 @@ from cmn.steps import entering
 from cmn.pytest_support import corpus_selection
 from cmn.ended_job import watch_job
 from cmn.config import (
+    DEFAULT_TIMEOUT_MS,
     load_engines,
     packaged_config_root,
     packaged_roster_path,
@@ -260,7 +261,9 @@ def dispatch_plan(config: Any) -> DispatchPlan:
         hold the provider connection between cases, and whether to dispatch
         only observations not already recorded. **Both default off**: each case
         is isolated from the one before it without asking, and `--mode live`
-        means call the provider (harness sections 7.7 and 7.10).
+        means call the provider (harness sections 7.7 and 7.10). And every
+        live request's timeout, the engine's roster ``timeout_ms`` or the
+        harness default (section 4.13.3).
     """
     # THE PRIMARY CARRY GUARD, POPULATED HERE. Harness
     # `cmn_verdict_and_cli.md` section 7.6.2.
@@ -268,13 +271,17 @@ def dispatch_plan(config: Any) -> DispatchPlan:
 
     engine = config.getoption("--engine")
     roster = engine_roster()
+    entry = roster.get(engine)
     return DispatchPlan(
         mode=config.getoption("--mode"),
         fixture_root=repository_root() / FIXTURE_ROOT,
-        model=roster[engine].model if engine in roster else None,
+        model=entry.model if entry is not None else None,
         record=bool(config.getoption("--mode") == "live"),
         keep_connection=bool(config.getoption("--keep-connection")),
         fill_gaps=bool(config.getoption("--fill-gaps")),
+        # EVERY CANDIDATE REQUEST'S TIMEOUT, the roster's, and the harness
+        # default for an engine it does not name (section 4.13.3).
+        timeout_ms=entry.timeout_ms if entry is not None else DEFAULT_TIMEOUT_MS,
     )
 
 

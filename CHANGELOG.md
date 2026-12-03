@@ -40,6 +40,21 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### Every request this repository sends carries the roster's timeout, 2026-12-03
+
+**Why.** gemini regression run 46994658662 held its P2-P4 band on one request
+for 5 hours 23 minutes, until GitHub cancelled the job at its six-hour limit,
+and the band's report and spend were lost. The roster's `timeout_ms` reached
+no SDK, and google-genai sets none of its own. The harness now applies the
+timeout it is given (its `tier2_execution.md` section 7.15.7).
+
+**What changed.** `dispatch_plan` sets the candidate plan's `timeout_ms` from
+the engine's roster entry, and the harness default for an engine the roster
+does not name; the judge channel takes the judge engine's through
+`judge_channel_from_roster`. `consumer_ci.md` section 4.13.3, cases `115209`
+to `115211`, requirement `MQC_REQ_CAS_PRE_0026`. The README counts 342 of 342
+preconditions, 291 requirements and the harness's 1248 cases.
+
 ### The quarantine tool's case replays a check-only pair, 2026-12-02
 
 **Why.** `115408` replayed a judged gemini pair, so the move to
