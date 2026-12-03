@@ -32,6 +32,11 @@ is the arrangement the two document registers already use.
 
 | Item | Done when |
 |---|---|
+| All four gates green after the move to gemini-4-carbon | Red since 2026-12-02 (runs 47167739597, 47167793290, 47167823272, 47167896248 at `f946841f`): no case failed; gemini skips every graded case on its stale candidate recordings, and claude, grok and openai skip P2-P4 on judgements the argon judge made. Done when the two items below are committed and each gate passes |
+| gemini's candidate recordings re-recorded on carbon | Recorded through `debug-cases-on-demand.yml` live, at most 20 cases a run (owner's choice 2026-12-03), and the artifacts committed. `evaluate-engine.yml` keeps no recording, so regression run 46994658662 re-recorded nothing. Waits on the harness's separate judge timeout and per-engine values, so the recording does not time out at 60 s: carbon's slowest reply took 220 s |
+| The gemini-judged judgements of claude, grok and openai remade on carbon | Their candidate recordings replayed and judged live by gemini-4-carbon, the judgements committed; calibration record `fb2b55fa` names carbon |
+| A full replay per engine | Each engine replays green on the new recordings and judgements |
+| Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
 
 
 ## Waiting

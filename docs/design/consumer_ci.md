@@ -2054,6 +2054,26 @@ harness default, so no request goes without a timeout.
 
 Requirement: `MQC_REQ_CAS_PRE_0026`.
 
+#### 4.13.4 Each run's request timings are committed under `records/timings/`
+
+Added 2026-12-03 at the project owner's ruling that each engine's candidate
+and judge timeouts are taken from measured durations, and that the data is
+kept in git: "save data in the current branch. And in case of merges keep the
+one in the main branch". Report artifacts are deleted after 90 days, and a
+hosted database would not outlast them.
+
+**`records/timings/<run id>.jsonl` holds one line per HTTP attempt** of one
+live run: its run, commits, case, observation, role, engine, model, status and
+elapsed time. The harness's `tools/extract_request_timings.py` writes it from
+the run's reports, and its `tier2_execution.md` section 7.15.8 gives the
+format and the cases. **A run's file is written once and never rewritten**,
+and each is named by its run, so two branches merged never hold different
+contents at the same path and main's copy stands.
+
+**Backfilled 2026-12-03** from the 35 live runs since wire capture began on
+2026-11-20: 5,843 successful requests. The six runs before that hold no
+attempts.
+
 ### 4.14 Confirming a quarantine entry, which is the only thing that can
 
 Added 2026-10-02. Harness `cmn_verdict_and_cli.md` sections 4.6.5 and 4.6.10

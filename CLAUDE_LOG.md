@@ -10972,3 +10972,20 @@ installed: they hold the judge path and the default against a later change.
 `evaluate-engine.yml` uploads reports and no recordings, so even a green run
 would have left the gemini gate red. Only `debug-cases-on-demand.yml` keeps
 what it records, as an artifact. The owner chose to record through it.
+
+## 2026-12-03: each live run's request timings are committed
+
+**What was found.** 21 runs' reports, tallied without a new run, showed the
+60-second timeout too short: gemini-4-carbon's slowest candidate reply took
+220.4 s and 7 of 165 ran past 60 s; grok had 11 of 874 past 60 s; one argon
+judgement took 146.4 s.
+
+**The owner's rulings.** Candidate and judge timeouts are separate and set per
+engine from the data. The artifacts expire after 90 days, so the data is kept
+in git, "in the current branch. And in case of merges keep the one in the
+main branch", and the existing runs are backfilled.
+
+**The backfill.** `records/timings/` now holds 35 runs since 2026-11-20,
+5,843 successful requests, written by the harness's
+`tools/extract_request_timings.py`. Six earlier runs predate wire capture.
+Each file is named by its run and never rewritten, so a merge keeps main's.

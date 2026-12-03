@@ -40,6 +40,17 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### Each live run's request timings are committed, 2026-12-03
+
+**Why.** Each engine's candidate and judge timeouts are to be taken from how
+long its requests actually take, and the durations lived only in report
+artifacts that expire after 90 days.
+
+**What changed.** `records/timings/` holds one JSON-lines file per live run,
+one line per HTTP attempt, written by the harness's
+`tools/extract_request_timings.py`. 35 runs since 2026-11-20 are backfilled.
+`docs/design/consumer_ci.md` section 4.13.4.
+
 ### Every request this repository sends carries the roster's timeout, 2026-12-03
 
 **Why.** gemini regression run 46994658662 held its P2-P4 band on one request
