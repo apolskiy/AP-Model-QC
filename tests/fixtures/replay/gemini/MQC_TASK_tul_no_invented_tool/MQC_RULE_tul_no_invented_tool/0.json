@@ -77,26 +77,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "31655be15f66846ebd1fd23fe8aab30a29b9a506677a0f20ad745a71a9b4c72d",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "9ecddf5efd5c06052cd0a2430350360ed0bbc28f157fe7c7bdd68bde90011958",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_tul_no_invented_tool::MQC_RULE_tul_no_invented_tool",
-    "duration_ms": 4542,
+    "duration_ms": 7856,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 272,
     "mode": "live",
-    "output_tokens": 56,
-    "raw_reference": "xy7tavenH_jqjMcP96OHEA",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "I cannot fulfill this request because I do not have the tools needed to cancel an order or send an email to a customer. My available tools only allow me to look up an order's status and history, search the policy handbook, or issue a refund.",
-    "thinking_tokens": 42,
+    "output_tokens": 45,
+    "raw_reference": "lfMRa_uzPI3IodAP-KLBgAU",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "I cannot fulfill this request because none of the tools available to me can cancel an order or send emails to customers. My tools only allow looking up order details, searching the policy handbook, and issuing refunds.",
+    "thinking_tokens": 156,
     "tool_calls": []
   }
 }
