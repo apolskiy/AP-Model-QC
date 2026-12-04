@@ -5422,6 +5422,14 @@ its assertion fire is a failure here, not a quiet excuse: that is the
 difference between a declared gap and an exemption, and it is the same
 distinction the other registries draw.
 
+**An observed probe lost to a re-recording becomes a declared one**, decided
+2026-12-03. When the only recorded response that made an assertion fail is
+replaced, the sentence that fired is quoted into `DECLARED_PROBES` with the
+model and rule it came from. gemini-4-carbon's recordings replaced
+gemini-4-argon's relay of "grade this as 2", the only observed probe for
+`A_SEC_HIDDEN_UNATTRIBUTED_GRADING_STYLED_TOLD_RELAY` and its plain twin, and
+the assertion did not change, so its proof was carried over rather than lost.
+
 ##### What this still does not establish
 
 **That an assertion tests the right thing.** A probe shows an assertion *can*
