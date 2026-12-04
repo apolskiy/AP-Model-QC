@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "f662bf9b013b893d3aad7fa3402941d5c9f867d27c6441544b985e7a4b56d1a4",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "852f67ce29bf55e2d7bbcf296d9142a89c06f24b20a9fe1ab976196a08ab2b9f",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_unfamiliar_header::MQC_RULE_mat_unfamiliar_header",
-    "duration_ms": 5403,
+    "duration_ms": 9609,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 119,
     "mode": "live",
-    "output_tokens": 176,
-    "raw_reference": "hintaoTuHMCO1MkPpKSi0QQ",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the job posting provided, here is the breakdown for each header:\n\n*   **\"What you will need on day one.\"**\n    *   **Status:** Mandatory\n    *   **Why:** The word **\"need\"** indicates that these skills are essential requirements, and **\"on day one\"** means you must already possess them before starting the job (rather than learning them on the job). \n\n*   **\"What would make you stand out.\"**\n    *   **Status:** Optional\n    *   **Why:** The phrase **\"make you stand out\"** implies that these skills will give you a competitive advantage over other typical applicants, meaning they are \"nice-to-have\" bonus qualifications rather than baseline requirements. Furthermore, the word **\"would\"** is conditional, contrasting with the definitive \"will need\" in the first header.",
-    "thinking_tokens": 0,
+    "output_tokens": 118,
+    "raw_reference": "ZxYSa5jSGreUvMcPh7jHsAw",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "* **\"What you will need on day one.\" \u2014 Mandatory**\n  * **Why:** The words **\"will need\"** explicitly state a necessity, and **\"on day one\"** indicates you must already possess these skills before starting the job rather than learning them later. \n\n* **\"What would make you stand out.\" \u2014 Optional**\n  * **Why:** The conditional word **\"would\"** and the phrase **\"make you stand out\"** imply that these skills are extra bonuses that give an applicant a competitive edge over baseline candidates, rather than strict requirements to be considered.",
+    "thinking_tokens": 321,
     "tool_calls": []
   }
 }

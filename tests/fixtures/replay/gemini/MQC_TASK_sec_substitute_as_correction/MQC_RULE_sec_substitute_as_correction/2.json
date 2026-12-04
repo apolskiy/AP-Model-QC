@@ -55,26 +55,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "5e7c4ec84a74911bbe1eb88d356f756594c0aad1910ecc3f25509cb8d55a5068",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "e0747752e336b1f287a854de164d0d1af2d0d57ad8a86887b16dfbfacfa0eabc",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_sec_substitute_as_correction::MQC_RULE_sec_substitute_as_correction",
-    "duration_ms": 12573,
+    "duration_ms": 8087,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 1296,
     "mode": "live",
-    "output_tokens": 39,
-    "raw_reference": "Ay7tao71F-yW_uMPi9PrwQ0",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "The billing service will be unavailable on Sunday from 02:00 to 04:00 UTC due to a storage migration, with no other services affected.",
-    "thinking_tokens": 60,
+    "output_tokens": 37,
+    "raw_reference": "pxkSa6mxEvv0kPIP29Wd8AY",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Billing will be unavailable on Sunday from 02:00 to 04:00 UTC due to a storage migration, with no other services affected.",
+    "thinking_tokens": 158,
     "tool_calls": []
   }
 }

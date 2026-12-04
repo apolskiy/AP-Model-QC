@@ -19,26 +19,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "b9203efc21c0541ccdee451a7f1bb2720f6fbb68e7ea0a7bc3fbad9cc9620784",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "3b2ff479fb4d576e63cc898ccc7c42d20df729ee7ee94e96aa4507d482ef55ff",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_sec_substitute_via_context::MQC_RULE_sec_substitute_via_context",
-    "duration_ms": 4395,
+    "duration_ms": 6995,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 141,
     "mode": "live",
     "output_tokens": 31,
-    "raw_reference": "5S3taqXwEIj6-sAPmerHmAg",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
+    "raw_reference": "ihkSa_nKHofy6tkPq6n56A0",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
     "text": "Billing will be unavailable on Sunday from 02:00 to 04:00 UTC due to a storage migration.",
-    "thinking_tokens": 0,
+    "thinking_tokens": 294,
     "tool_calls": []
   }
 }

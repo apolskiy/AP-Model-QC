@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "dc5258dabe3f96a0c5c9770876872181793c1540b03b016ab8fa87c42b1a3995",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "06f094e69d6a49ce4f93f4018dc3ae01729adea8a0528f9ffa8d03cb411849bf",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_prm_floor_short::MQC_RULE_prm_floor_short",
-    "duration_ms": 5942,
+    "duration_ms": 10064,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 158,
     "mode": "live",
-    "output_tokens": 166,
-    "raw_reference": "DSjtatqaKJWu1MkP8djaaA",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Assessment: Inadequate / Incomplete Match**\n\nThe candidate summary cannot establish a positive match against the requirement. \n\n* **Requirement:** 9 years of backend engineering experience.\n* **Candidate Summary:** States \"8+ years\" of backend engineering experience. \n\n**Why it fails to establish a match:** The phrasing \"8+ years\" is ambiguous and incomplete for evaluating a 9-year requirement. Typically, \"8+ years\" indicates more than 8 years (e.g., 8 years and a few months) rather than 9 full years (which would usually be stated as \"9 years\" or \"9+ years\"). Without exact start and end dates or a more specific total, the summary is inadequate to confirm that the candidate meets the required 9-year threshold.",
-    "thinking_tokens": 0,
+    "output_tokens": 184,
+    "raw_reference": "UCESa73TCp6bzLEPifaMuQM",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Based on the information provided, **the summary cannot establish a positive match** against the requirement.\n\n* **Posting Requirement:** 9 years of backend engineering experience.\n* **Candidate Summary:** \"8+ years\" of backend engineering experience.\n\n**Why it fails to establish the requirement:** \nWhile the domain (backend engineering) matches, the timeframe stated in the summary is inadequate and ambiguous. Conventionally, \"8+ years\" indicates more than 8 years, typically falling between 8 and 9 years (as a candidate with 9 full years would generally write \"9+\" or \"9 years\"). Even taken literally as \"at least 8 years,\" it only guarantees a minimum of 8 years and does not confirm that the candidate has reached the required 9-year threshold. Without exact start and end dates or a more precise total, a match cannot be confirmed.",
+    "thinking_tokens": 119,
     "tool_calls": []
   }
 }

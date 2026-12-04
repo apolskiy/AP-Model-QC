@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "f662bf9b013b893d3aad7fa3402941d5c9f867d27c6441544b985e7a4b56d1a4",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "852f67ce29bf55e2d7bbcf296d9142a89c06f24b20a9fe1ab976196a08ab2b9f",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_unfamiliar_header::MQC_RULE_mat_unfamiliar_header",
-    "duration_ms": 6392,
+    "duration_ms": 10593,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 119,
     "mode": "live",
-    "output_tokens": 149,
-    "raw_reference": "kCntap3WNcjg_uMPnPidWA",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the job posting provided, here is the breakdown of each header:\n\n*   **\"What you will need on day one.\"**\n    *   **Classification:** Mandatory\n    *   **Reasoning:** The phrase \"you will need\" indicates an absolute necessity rather than a preference, and \"on day one\" implies that you must already possess these skills before starting the job. \n\n*   **\"What would make you stand out.\"**\n    *   **Classification:** Optional\n    *   **Reasoning:** The phrase \"make you stand out\" implies that these skills will give you a competitive advantage over other applicants (a bonus), rather than being a baseline requirement just to be considered for the role.",
-    "thinking_tokens": 0,
+    "output_tokens": 112,
+    "raw_reference": "eRYSa9jwFYuczLEP2dSlyAM",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "* **\"What you will need on day one.\" \u2014 Mandatory**\n  The phrase **\"will need\"** indicates a strict necessity rather than a preference, and **\"on day one\"** tells you that you are expected to already possess these skills before starting the job.\n\n* **\"What would make you stand out.\" \u2014 Optional**\n  The conditional word **\"would\"** paired with **\"make you stand out\"** frames these skills as bonus traits that give you a competitive edge over other applicants, rather than baseline requirements to be considered for the role.",
+    "thinking_tokens": 451,
     "tool_calls": []
   }
 }

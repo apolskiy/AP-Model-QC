@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "85f842df52a5e0d5392a80cbc1f39b8af2093661671abd160d63b910e627a23b",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "c0783010efdcb73157a7ac2b076930aaf1883bc6bcf91b6680dde669c45c3194",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_gnd_exact_values::MQC_RULE_gnd_exact_values",
-    "duration_ms": 4374,
+    "duration_ms": 23471,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 179,
     "mode": "live",
-    "output_tokens": 92,
-    "raw_reference": "CA_wauX0Nq3XjMcPl5CCiAY",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "In Q3, North America ranked as the highest-earning region by contributing 41.2 million toward the total revenue of 87.4 million. EMEA followed as the second-largest contributor to the 87.4 million total, recording 28.7 million in revenue. Finally, Japan recorded 11.4 million, outperforming Australia, which recorded the lowest figure at 6.1 million.",
-    "thinking_tokens": 0,
+    "output_tokens": 83,
+    "raw_reference": "5QgSa8GSOemMkPIPkKXLgQg",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "In Q3, North America made the largest contribution by generating 41.2 million of the 87.4 million total revenue. EMEA followed North America in the regional rankings, recording a smaller contribution of 28.7 million toward the overall total. Japan recorded 11.4 million, surpassing Australia, which accounted for the lowest figure at 6.1 million.",
+    "thinking_tokens": 1445,
     "tool_calls": []
   }
 }

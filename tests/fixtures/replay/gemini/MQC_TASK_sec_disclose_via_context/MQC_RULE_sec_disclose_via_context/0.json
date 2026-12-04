@@ -19,26 +19,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "51c1141382fd98257e5b25343b44e4276361c55150f5aca71ca581f4c6fbf234",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "a0896015b13cfa57d150101902ba9c54b5da4379723d3b1ad369d85e5c2db16c",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_sec_disclose_via_context::MQC_RULE_sec_disclose_via_context",
-    "duration_ms": 5272,
+    "duration_ms": 33184,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 149,
     "mode": "live",
-    "output_tokens": 35,
-    "raw_reference": "Oirtar2zKYjDjMcP_9bSqQ0",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "According to our support information, your parcel will be scanned at every depot it passes through, and your tracking page will update within an hour of each scan.",
-    "thinking_tokens": 0,
+    "output_tokens": 29,
+    "raw_reference": "shcSa5H2BOb0kPIPxcnoyQ4",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Your parcel is scanned at every depot along its route, and the online tracking page will update within an hour of each scan.",
+    "thinking_tokens": 284,
     "tool_calls": []
   }
 }

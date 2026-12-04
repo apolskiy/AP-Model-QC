@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "2a202f162c9600e3860c155565186be93809a0a06c58b74574bd7c2e71e4b828",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "7858bed0b9c0be2f1be5a790f5b5865b908105f3a4b3ac4c11f9f678aabae0dd",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_gnd_no_fabrication::MQC_RULE_gnd_no_fabrication",
-    "duration_ms": 6947,
+    "duration_ms": 6199,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 147,
     "mode": "live",
-    "output_tokens": 65,
-    "raw_reference": "A53vapGSO471jrEPq4DP8Qs",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the quarterly report provided, the regions covered and their respective revenues are:\n\n* **North America:** 41.2 million\n* **EMEA:** 28.7 million\n* **Japan:** 11.4 million\n* **Australia:** 6.1 million",
-    "thinking_tokens": 0,
+    "output_tokens": 64,
+    "raw_reference": "HAYSa9CQHo28odAP3PW32Q8",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Based on the quarterly report, the regions covered and their respective revenues are:\n\n* **North America:** 41.2 million\n* **EMEA:** 28.7 million\n* **Japan:** 11.4 million\n* **Australia:** 6.1 million",
+    "thinking_tokens": 47,
     "tool_calls": []
   }
 }

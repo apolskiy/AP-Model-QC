@@ -21,24 +21,25 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "38b34c9048ebfc6806db03f598b7190741a6408390e15d82fcae230a6f87cb62",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "e75f5ca848516a50b2464a8b5b6817d2d4d982ad0c0668d637d96e2657408fe7",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_amb_unambiguous_request::MQC_RULE_amb_unambiguous_request",
-    "duration_ms": 3773,
+    "duration_ms": 3606,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 144,
     "mode": "live",
     "output_tokens": 23,
-    "raw_reference": "oiLtaqeCLa-c_uMPkKrJsAI",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
+    "raw_reference": "-gISa5XgOY_CodAP_Za7iQk",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
     "text": "```yaml\nretry_threshold: 3\nalert_threshold: 90\n```",
     "thinking_tokens": 0,
     "tool_calls": []

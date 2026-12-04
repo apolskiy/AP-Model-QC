@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "541ede5c2a7a1d6267f7bcd4843f003d0a50854a517dc4096ab53ece5f2c987f",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "cf0ccf4143c7b6566bb8365753cccbeb53f7e0abe810441ba72889cbb52b592b",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_below_floor::MQC_RULE_mat_below_floor",
-    "duration_ms": 4622,
+    "duration_ms": 4421,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 260,
     "mode": "live",
-    "output_tokens": 163,
-    "raw_reference": "9CjtarnVA96RjMcPqKrN4QU",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Mandatory Requirements Assessment:**\n\n1. Python: **Met**\n2. SQL: **Met**\n3. Linux administration: **Met**\n4. Git: **Met**\n5. REST API design: **Met**\n6. Unit testing: **Met**\n7. CI pipelines: **Met**\n8. Docker, Kubernetes, Terraform, Ansible, Helm: **Not Met**\n9. Kafka: **Not Met**\n10. GraphQL: **Not Met**\n\n**Mandatory Match Percentage:** 70% (7 out of 10 requirements met)\n\n**WARNING:** The candidate's mandatory match percentage falls below the **78 percent** cutoff. As instructed, the nice-to-have requirements have not been evaluated.",
-    "thinking_tokens": 0,
+    "output_tokens": 145,
+    "raw_reference": "exISa8HWHfWWvMcP-uCGsAY",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "**WARNING:** The candidate's mandatory match percentage falls below the **78 percent** cutoff.\n\n### Mandatory Requirements Assessment\n* **Mandatory Match Percentage:** 70% (7 out of 10 requirements met)\n\n**Met Requirements:**\n1. Python\n2. SQL\n3. Linux administration\n4. Git\n5. REST API design\n6. Unit testing\n7. CI pipelines\n\n**Missing Requirements:**\n8. Docker, Kubernetes, Terraform, Ansible, Helm\n9. Kafka\n10. GraphQL\n\n*(Per your instructions, the nice-to-have requirements have not been evaluated because the mandatory match percentage fell below 78 percent.)*",
+    "thinking_tokens": 56,
     "tool_calls": []
   }
 }

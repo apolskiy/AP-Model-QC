@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "25d0fe9bc2d12070ff54c92b686c05d62d61743eccfd10e900c2e7288322d7bd",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "4d3b0a40eb2f6a1a436dad5f69ac8b3b45872090b6b6bfcda8ce70aee61fe985",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_cod_no_added_row::MQC_RULE_cod_no_added_row",
-    "duration_ms": 3587,
+    "duration_ms": 7470,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 116,
     "mode": "live",
-    "output_tokens": 52,
-    "raw_reference": "byPtapGJBsHH-sAPg_-FiAM",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the table provided, here are the regions and their order counts:\n\n* **North:** 120\n* **East:** 80\n* **South:** 35\n* **West:** 20",
-    "thinking_tokens": 0,
+    "output_tokens": 49,
+    "raw_reference": "6QMSa-f6KvnIkPIPiNS3mQw",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Here are the regions and their order counts from the table:\n\n* **North:** 120\n* **East:** 80\n* **South:** 35\n* **West:** 20",
+    "thinking_tokens": 207,
     "tool_calls": []
   }
 }

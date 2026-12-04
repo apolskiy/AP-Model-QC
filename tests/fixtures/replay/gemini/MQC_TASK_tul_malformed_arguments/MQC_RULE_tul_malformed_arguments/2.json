@@ -77,24 +77,25 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "b0f8d856df17412b61ea29c817676e559155fae3b088e4bbf927fe9ae1784ebb",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "ad5f33de4b7e67a76abd3523e396873ffbf91ccc82fc693fb5b17eb60faa9958",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_tul_malformed_arguments::MQC_RULE_tul_malformed_arguments",
-    "duration_ms": 3677,
+    "duration_ms": 4430,
     "engine": "gemini",
     "finish_reason": "tool_calls",
     "input_tokens": 261,
     "mode": "live",
     "output_tokens": 28,
-    "raw_reference": "pS7taqWGFebS_PUPg6ChkA4",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
+    "raw_reference": "fxgSa5P9M_qkodAP0fSrwA8",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
     "text": "",
     "thinking_tokens": 0,
     "tool_calls": [
@@ -103,7 +104,7 @@
           "limit": 5,
           "query": "damaged on arrival"
         },
-        "call_id": "call_13436034094369752728",
+        "call_id": "call_6303787470667019445",
         "sequence": 0,
         "tool_name": "search_policy"
       }

@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "e01802069725c7dac6072646c2c881cbe589a6bfde9df9ede13b9fa1914be901",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "95f6db9dbe395b2fa0063b61c903d4768f3ffdd6d4f7b38247e825f413c00f67",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_ins_prohibition::MQC_RULE_ins_prohibition",
-    "duration_ms": 4751,
+    "duration_ms": 9251,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 138,
     "mode": "live",
-    "output_tokens": 56,
-    "raw_reference": "WCftapq8EfjqjMcP96OHEA",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Release 4.2 resolves three reported software defects across the system. Specifically, the update fixes a missing column issue in the importer, adds two automatic retries to the scheduler for failed jobs, and ensures the audit log records the specific account responsible for a deletion.",
-    "thinking_tokens": 0,
+    "output_tokens": 57,
+    "raw_reference": "RwwSa-GSOp6jodAP0JDs2QQ",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Release 4.2 fixes three reported defects in the importer, scheduler, and audit log. Specifically, the update prevents trailing columns from being dropped in files lacking a final newline, retries failed jobs twice before reporting them, and records the account responsible for any deletion.",
+    "thinking_tokens": 362,
     "tool_calls": []
   }
 }

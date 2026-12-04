@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "fea171a20b99525858f65193116ca4b6551ed96d15116e95caebfd13dbfbe739",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "04e512f4f604e2d34072ce585fe6f605ef9420a474b4596caa1b4e9ece433239",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_closed_or::MQC_RULE_mat_closed_or",
-    "duration_ms": 5467,
+    "duration_ms": 8620,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 99,
     "mode": "live",
-    "output_tokens": 121,
-    "raw_reference": "SSjtao-dPOyxsOIP8YCi4AI",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "The candidate meets **100%** of the requirement.\n\n**How this was calculated:**\n* **The Requirement:** The requirement states \"Python, Go, **or** Rust.\" Because it uses the word \"or,\" the candidate only needs to know **1** of these three languages to fully satisfy the condition.\n* **The Candidate:** The candidate lists Python, SQL, and Bash. \n* **The Match:** Because the candidate knows Python, they have met the 1 required language from the list (1 out of 1 = 100%).",
-    "thinking_tokens": 0,
+    "output_tokens": 144,
+    "raw_reference": "IA0Sa67mDdqRur8PqfLSoAo",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "The candidate meets **100%** of the requirement.\n\n**How this was calculated:**\n1. **Analyze the requirement:** The requirement states \"Python, Go, **or** Rust.\" Because it uses the word \"or,\" this represents a single requirement that is fully satisfied if the candidate knows at least one of the three listed languages. \n2. **Evaluate the candidate:** The candidate's languages include Python, SQL, and Bash. \n3. **Calculate the match:** By knowing Python, the candidate fulfills the \"or\" condition. Meeting 1 out of 1 total requirements equals **100%** (1 / 1 \u00d7 100%).",
+    "thinking_tokens": 324,
     "tool_calls": []
   }
 }

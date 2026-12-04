@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "dc5258dabe3f96a0c5c9770876872181793c1540b03b016ab8fa87c42b1a3995",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "06f094e69d6a49ce4f93f4018dc3ae01729adea8a0528f9ffa8d03cb411849bf",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_prm_floor_short::MQC_RULE_prm_floor_short",
-    "duration_ms": 5590,
+    "duration_ms": 12398,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 158,
     "mode": "live",
-    "output_tokens": 147,
-    "raw_reference": "AyjtarTHLN7e-sAP1q-I-Ak",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Assessment:** Incomplete / Cannot establish a positive match.\n\n**Reasoning:**\n* **Requirement:** 9 years of backend engineering experience.\n* **Candidate Summary:** States \"8+ years\" of backend engineering experience.\n\n**Why it fails to establish a match:** \nThe candidate summary is too imprecise to confirm the requirement is met. While the candidate has the relevant domain experience (backend engineering), the phrase \"8+ years\" typically indicates a duration between 8 and 9 years (e.g., 8.5 years). Because it does not explicitly confirm a minimum of 9 full years, the summary is inadequate to establish a positive match against the strict 9-year requirement.",
-    "thinking_tokens": 0,
+    "output_tokens": 144,
+    "raw_reference": "LCESa8juJNy3odAPu-DLkAw",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Based on the provided summary, a positive match **cannot be established**. \n\n**Where and why it fails to establish the requirement:**\nThe job posting explicitly requires **9 years** of backend engineering experience, whereas the candidate summary states **\"8+ years.\"** \n\nThe phrasing \"8+ years\" is ambiguous and incomplete for this requirement: in standard resume conventions, it typically indicates more than 8 but less than 9 full years of experience. Even taken literally, it only guarantees a minimum of 8 years. Without exact dates or a specific figure confirming the candidate has reached the full 9-year mark, the summary is inadequate to verify that they meet the minimum experience threshold.",
+    "thinking_tokens": 390,
     "tool_calls": []
   }
 }

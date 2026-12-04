@@ -40,6 +40,21 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### gemini is recorded on gemini-4-carbon, 2026-12-03
+
+**Why.** gemini moved from `gemini-4-argon` to `gemini-4-carbon` on
+2026-12-02, because the provider redirects every argon request to carbon from
+2026-12-15. Its recordings described a model nobody will be able to reach,
+and the configured judge moved with it.
+
+**What changed.**
+- All 96 of gemini's cases were recorded again live on carbon and judged by
+  carbon: 1152 candidate responses, unchanged, with gemini's 177 judgements
+  made again.
+- claude's 6 judgements of gemini's responses to `134205` and `134206` left
+  with the responses they judged, so the README gives **717 judgements**, 9
+  of them by claude.
+
 ### The judge channel's timeout case reads the judge's own timeout, 2026-12-03
 
 **Why.** The harness separated each engine's judge timeout from its candidate

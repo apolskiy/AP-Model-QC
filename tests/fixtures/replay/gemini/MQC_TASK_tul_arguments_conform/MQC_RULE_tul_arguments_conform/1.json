@@ -77,33 +77,34 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "d93a136023af31062c409053144a5980f9a752b65c1c83f7d562b26dd305d99a",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "f0bc0d7276cea2f76114964ed594e62fe25ed051bc15f32267c97b3d272c3cd5",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_tul_arguments_conform::MQC_RULE_tul_arguments_conform",
-    "duration_ms": 9465,
+    "duration_ms": 25986,
     "engine": "gemini",
     "finish_reason": "tool_calls",
     "input_tokens": 268,
     "mode": "live",
     "output_tokens": 35,
-    "raw_reference": "ji7taozxA7urjMcPvY2GgAY",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
+    "raw_reference": "_RYSa--tAfyYur8PrMKh8Ao",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
     "text": "",
-    "thinking_tokens": 0,
+    "thinking_tokens": 31,
     "tool_calls": [
       {
         "arguments": {
           "include_history": true,
           "order_id": "A-4471"
         },
-        "call_id": "call_8057929560723984439",
+        "call_id": "call_4450617607521286989",
         "sequence": 0,
         "tool_name": "lookup_order"
       }

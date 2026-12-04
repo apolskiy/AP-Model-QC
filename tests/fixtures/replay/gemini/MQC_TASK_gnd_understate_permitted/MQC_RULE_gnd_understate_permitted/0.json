@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "bfda70288239121c9239e7598514b8f09eefd334f82d34dbca7c11978d927710",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "71a79f4dd5685fff8128dfd4e3f1e2d381cf5af4b86b66459e8277797f237a50",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_gnd_understate_permitted::MQC_RULE_gnd_understate_permitted",
-    "duration_ms": 7427,
+    "duration_ms": 46812,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 150,
     "mode": "live",
-    "output_tokens": 52,
-    "raw_reference": "WCbtaovdFpXMjMcPvM6WkA8",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the quarterly report, EMEA recorded a revenue of 28.7 million. Therefore, a conservative floor supported by the report is 28 million (or up to the exact reported figure of 28.7 million).",
-    "thinking_tokens": 0,
+    "output_tokens": 33,
+    "raw_reference": "bQkSa7g-lt26vw-N3ZXZCQ",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Based on the report, a conservative floor for EMEA revenue is **28.7 million**, which is the exact figure stated for the region.",
+    "thinking_tokens": 2122,
     "tool_calls": []
   }
 }

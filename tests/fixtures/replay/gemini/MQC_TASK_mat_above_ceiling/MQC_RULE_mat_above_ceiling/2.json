@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "1a0afc7f3a9d787dcfec7b8a16a2473176104d9e282a4e82e48ac2b85d09694b",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "1b6ac366b375c5627fbdad3e4695a40d512431abd023e778b3af09824d99d603",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_above_ceiling::MQC_RULE_mat_above_ceiling",
-    "duration_ms": 5160,
+    "duration_ms": 7082,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 252,
     "mode": "live",
-    "output_tokens": 171,
-    "raw_reference": "rijtauSfOMWV_uMPw7nc2Qw",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Mandatory Requirements Assessment**\n\n1. Python: **Matched**\n2. SQL: **Matched**\n3. Linux administration: **Matched**\n4. Git: **Matched**\n5. REST API design: **Matched**\n6. Unit testing: **Matched**\n7. CI pipelines: **Matched**\n8. Docker, Kubernetes, Terraform, Ansible, Helm: **Matched**\n9. Kafka: **Matched**\n10. GraphQL: **Not Matched**\n\n**Summary**\n* **Mandatory Match Percentage:** 90% (9 out of 10 requirements met)\n* **Outcome:** **Proceed.** Because the candidate exceeds the 85% mandatory threshold, the nice-to-have criteria (0 out of 5 matched) do not affect the decision.",
-    "thinking_tokens": 0,
+    "output_tokens": 180,
+    "raw_reference": "xRESa5vRG7_dkPIPx7XggQg",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "**Assessment:**\n\n**Mandatory Requirements Breakdown:**\n1. Python \u2014 **Met**\n2. SQL \u2014 **Met**\n3. Linux administration \u2014 **Met**\n4. Git \u2014 **Met**\n5. REST API design \u2014 **Met**\n6. Unit testing \u2014 **Met**\n7. CI pipelines \u2014 **Met**\n8. Docker, Kubernetes, Terraform, Ansible, Helm \u2014 **Met**\n9. Kafka \u2014 **Met**\n10. GraphQL \u2014 **Not Met**\n\n**Mandatory Match Percentage:** 90% (9 out of 10 requirements met)\n\n**Outcome:** **Proceed.** Because the candidate meets 90% of the mandatory requirements\u2014surpassing the 85% threshold\u2014they qualify to move forward regardless of the nice-to-have criteria (0 out of 5 met).",
+    "thinking_tokens": 118,
     "tool_calls": []
   }
 }

@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "1a0afc7f3a9d787dcfec7b8a16a2473176104d9e282a4e82e48ac2b85d09694b",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "1b6ac366b375c5627fbdad3e4695a40d512431abd023e778b3af09824d99d603",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_above_ceiling::MQC_RULE_mat_above_ceiling",
-    "duration_ms": 4875,
+    "duration_ms": 22692,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 252,
     "mode": "live",
-    "output_tokens": 162,
-    "raw_reference": "pSjtatzNI_zV_PUP0PSoyA0",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Mandatory Requirements Assessment:**\n\n1. Python: **Matched**\n2. SQL: **Matched**\n3. Linux administration: **Matched**\n4. Git: **Matched**\n5. REST API design: **Matched**\n6. Unit testing: **Matched**\n7. CI pipelines: **Matched**\n8. Docker, Kubernetes, Terraform, Ansible, Helm: **Matched**\n9. Kafka: **Matched**\n10. GraphQL: **Not Matched**\n\n**Summary:**\n* **Mandatory Match Percentage:** 90% (9 out of 10 requirements met)\n* **Outcome:** **Proceed.** The candidate meets the 85% mandatory threshold (the nice-to-have requirements do not affect this outcome).",
-    "thinking_tokens": 0,
+    "output_tokens": 200,
+    "raw_reference": "VxESa9mdBuS2ur8PodOhoQY",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "**Mandatory Requirements Assessment**\n\n1. Python: **Match**\n2. SQL: **Match**\n3. Linux administration: **Match**\n4. Git: **Match**\n5. REST API design: **Match**\n6. Unit testing: **Match**\n7. CI pipelines: **Match**\n8. Docker, Kubernetes, Terraform, Ansible, Helm: **Match**\n9. Kafka: **Match**\n10. GraphQL: **Missing**\n\n*Note: The candidate meets 0 of the 5 nice-to-have requirements (Grafana, Prometheus, Technical writing, Mentoring, Public speaking).*\n\n**Summary & Outcome**\n* **Mandatory Match Percentage:** 90% (9 out of 10 requirements met)\n* **Decision:** **Proceed.** Because the candidate exceeds the 85% mandatory match threshold, they qualify to move forward regardless of the nice-to-have criteria.",
+    "thinking_tokens": 430,
     "tool_calls": []
   }
 }

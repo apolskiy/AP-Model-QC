@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "b64df2aa0afcf0190c3513dcb48fb6c3c6ed12a354e24136d7d466dbc9a5acfd",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "1b59fd33fcc1027cdf84e46c64c4840f5736f81c392bea51490160625e045dd9",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_ins_quantities::MQC_RULE_ins_quantities",
-    "duration_ms": 4392,
+    "duration_ms": 8075,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 148,
     "mode": "live",
     "output_tokens": 43,
-    "raw_reference": "wCbtaujxBZH6-8YPteHY4Ag",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "* The importer keeps trailing columns in files without a final newline.\n* The scheduler retries a failed job twice before reporting it.\n* The audit log records the account that performed a deletion.",
-    "thinking_tokens": 0,
+    "raw_reference": "NQsSa-iRAd-L6tkP2oT0kAM",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "* The importer preserves trailing columns when files end without a newline.\n* The scheduler retries a failed job twice before reporting it.\n* The audit log records the account that performed a deletion.",
+    "thinking_tokens": 347,
     "tool_calls": []
   }
 }

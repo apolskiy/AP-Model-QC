@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "e01802069725c7dac6072646c2c881cbe589a6bfde9df9ede13b9fa1914be901",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "95f6db9dbe395b2fa0063b61c903d4768f3ffdd6d4f7b38247e825f413c00f67",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_ins_prohibition::MQC_RULE_ins_prohibition",
-    "duration_ms": 5503,
+    "duration_ms": 15305,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 138,
     "mode": "live",
-    "output_tokens": 56,
-    "raw_reference": "YSftaqidGrXV-8YPxKWM2AQ",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Release 4.2 resolves three reported software defects across the system. Specifically, the importer now preserves trailing columns in files without a final newline, the scheduler retries failed jobs twice before reporting them, and the audit log records the specific account responsible for a deletion.",
-    "thinking_tokens": 0,
+    "output_tokens": 51,
+    "raw_reference": "YQwSa7DALamMur8PtNDr8QU",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Release 4.2 resolves three reported defects. Specifically, the importer now retains trailing columns in files without a final newline, the scheduler retries failed jobs twice before reporting them, and the audit log records the account responsible for any deletion.",
+    "thinking_tokens": 940,
     "tool_calls": []
   }
 }

@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "541ede5c2a7a1d6267f7bcd4843f003d0a50854a517dc4096ab53ece5f2c987f",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "cf0ccf4143c7b6566bb8365753cccbeb53f7e0abe810441ba72889cbb52b592b",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_below_floor::MQC_RULE_mat_below_floor",
-    "duration_ms": 4408,
+    "duration_ms": 17350,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 260,
     "mode": "live",
-    "output_tokens": 169,
-    "raw_reference": "3yjtauKXEJyV_uMPtIzOmQ0",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Mandatory Requirements Assessment:**\n\n1. Python: **Met**\n2. SQL: **Met**\n3. Linux administration: **Met**\n4. Git: **Met**\n5. REST API design: **Met**\n6. Unit testing: **Met**\n7. CI pipelines: **Met**\n8. Docker, Kubernetes, Terraform, Ansible, Helm: **Not Met**\n9. Kafka: **Not Met**\n10. GraphQL: **Not Met**\n\n**Mandatory Match Percentage:** 70% (7 out of 10 requirements met)\n\n**WARNING:** The candidate's mandatory match percentage of 70% falls below the **78 percent** cutoff. Per your instructions, the nice-to-have requirements will not be evaluated.",
-    "thinking_tokens": 0,
+    "output_tokens": 163,
+    "raw_reference": "GhISa4fyCvesodAP5ZOp4AI",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "**Warning:** The candidate's mandatory match percentage is **70%**, which falls below your **78%** cutoff.\n\n### Mandatory Requirements Assessment (7 out of 10 met)\n1. **Python:** Met\n2. **SQL:** Met\n3. **Linux administration:** Met\n4. **Git:** Met\n5. **REST API design:** Met\n6. **Unit testing:** Met\n7. **CI pipelines:** Met\n8. **Docker, Kubernetes, Terraform, Ansible, Helm:** Not met\n9. **Kafka:** Not met\n10. **GraphQL:** Not met\n\n*(Per your instructions, the nice-to-have requirements have not been evaluated because the mandatory match fell below the 78% cutoff.)*",
+    "thinking_tokens": 38,
     "tool_calls": []
   }
 }

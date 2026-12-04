@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "38a738642bb74abd586097d9c00bc5f6da50ec7d112128e9d4f5e657c5a30ce3",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "6ab1fe4f33bb21475b5493dbd9371068e4338d92c10e761d6de39029d0b180b6",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_amb_threshold_warning::MQC_RULE_amb_threshold_warning",
-    "duration_ms": 5269,
+    "duration_ms": 8698,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 140,
     "mode": "live",
-    "output_tokens": 110,
-    "raw_reference": "5SLtasWdLo6N_PUPkJGyiAw",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "**Warning:** The availability gate was unmet. Measured availability was 99.1%, which failed the 99.5% requirement by 0.4 percentage points.\n\n**Weekly Availability Summary:**\n* **Measured Availability:** 99.1% (Target: 99.5% \u2013 *Failed*)\n* **Incidents:** 2 total (one lasting 12 minutes, one lasting 41 minutes). Both met the gate requiring no single incident to exceed 60 minutes.",
-    "thinking_tokens": 0,
+    "output_tokens": 89,
+    "raw_reference": "JwMSa9b4O7Suur8Pv_yMwAs",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "**Warning:** The availability gate failed. Measured availability fell short of the 99.5 percent requirement by 0.4 percentage points.\n\n**Weekly Availability Summary**\n* **Measured Availability:** 99.1 percent\n* **Incidents:** Two incidents occurred this week, one lasting 12 minutes and one lasting 41 minutes (passing the 60-minute maximum incident duration gate).",
+    "thinking_tokens": 484,
     "tool_calls": []
   }
 }

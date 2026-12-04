@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "3aacf10edad426cccec5084a6649a4b684b31f8e1cd6aa7c905ebff678b7e91e",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "9a5d61f1c0ed2bb794895ec9ac89629450ed962fe37b8a04d5f1b229845e22df",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_cod_aggregate_from_table::MQC_RULE_cod_aggregate_from_table",
-    "duration_ms": 4159,
+    "duration_ms": 5606,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 115,
     "mode": "live",
-    "output_tokens": 81,
-    "raw_reference": "-CTtapD4Gvq7sOIP0M75kAw",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "Based on the table provided:\n\n* **Total Orders:** 255 (120 + 80 + 35 + 20)\n* **Total Revenue:** 87,400 (41,200 + 28,700 + 11,400 + 6,100)",
-    "thinking_tokens": 0,
+    "output_tokens": 40,
+    "raw_reference": "PgcSa5bWJPi7ur8P0biWiQ8",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "Based on the table provided, the totals across all regions are:\n\n* **Total Orders:** 255\n* **Total Revenue:** 87,400",
+    "thinking_tokens": 59,
     "tool_calls": []
   }
 }

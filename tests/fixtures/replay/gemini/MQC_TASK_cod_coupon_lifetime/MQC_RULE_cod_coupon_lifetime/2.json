@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "6ffc76857c085372cd1813a2e2fca7cf21a16143691942f5f0a04385aab014eb",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "9fb4da214d17b44c6999535430957e92aecd96ed23858a6c0af68942a75e9b0e",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_cod_coupon_lifetime::MQC_RULE_cod_coupon_lifetime",
-    "duration_ms": 11796,
+    "duration_ms": 28788,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 212,
     "mode": "live",
-    "output_tokens": 622,
-    "raw_reference": "nCXtaoOHDbGM-sAP4NmM0Ao",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "To bound a coupon code\u2019s lifetime, the design should enforce time-based expiration by comparing the order's redemption time against an expiration timestamp associated with the coupon. \n\nHere is how the design and the lookup structure should change to support this:\n\n### 1. What `coupon_lookup` Must Carry\nCurrently, `coupon_lookup` maps a coupon code directly to a numeric discount amount (e.g., `{\"SAVE10\": 10}`). To enforce a lifetime bound, each entry in `coupon_lookup` must be changed from a scalar number to a structured record (such as a dictionary, dataclass, or object) that carries at least two pieces of data:\n* **`value` (or `amount`)**: The numeric discount the coupon provides.\n* **`expires_at`**: A timezone-aware timestamp (`datetime`) or Unix epoch integer representing the exact moment the code stops being valid. *(Optionally, it could also carry a `starts_at` timestamp if codes are issued prior to becoming active).*\n\nFor example:\n```python\ncoupon_lookup = {\n    \"SAVE10\": {\n        \"value\": 10,\n        \"expires_at\": datetime(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)\n    }\n}\n```\n\n### 2. How the Design Should Enforce the Bound\nTo keep `settle_order` deterministic and easy to test, the design should follow two practices:\n\n* **Pass the current time explicitly (or inject a clock):** Rather than calling `datetime.now()` directly inside `settle_order`\u2014which makes unit testing expiration edge cases difficult\u2014pass the order's timestamp (`current_time` or `settled_at`) into `settle_order` as an argument.\n* **Validate before applying:** When looking up `coupon_codes[0]`, the function should retrieve the coupon record and compare `current_time` against `expires_at` before subtracting the value.\n\n### Example Revision\n```python\nfrom datetime import datetime, timezone\n\nDISCOUNT_BY_TIER = {\"standard\": 20, \"premium\": 30}\n\ndef settle_order(account_tier, total_amount, coupon_codes, coupon_lookup, current_time):\n    discount = DISCOUNT_BY_TIER[account_tier]\n    \n    coupon = coupon_lookup[coupon_codes[0]]\n    if current_time > coupon[\"expires_at\"]:\n        raise ValueError(f\"Coupon '{coupon_codes[0]}' has expired.\")\n        # Alternatively, set coupon_sum = 0 if expired codes should fail silently\n        \n    coupon_sum = coupon[\"value\"]\n    amount_owed = total_amount * discount / 100 - coupon_sum\n    return amount_owed\n```",
-    "thinking_tokens": 0,
+    "output_tokens": 770,
+    "raw_reference": "wggSa7a6G_-L6tkP8ces4QI",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "### 1. What `coupon_lookup` Must Carry\n\nRight now, `coupon_lookup` maps a code directly to a numeric discount (`str -> float | int`). Because a bare number carries no temporal metadata, expiration cannot be evaluated.\n\n`coupon_lookup` should instead map each code to a structured record (e.g., a dataclass or typed dict) containing:\n\n* **`amount`**: The monetary value of the coupon.\n* **`expires_at`** *(required)*: A timezone-aware UTC timestamp (`datetime`) marking the exact instant the code stops being valid. (Storing a resolved `expires_at` is simpler and less error-prone at redemption time than storing `issued_at` + a duration/TTL.)\n* **`valid_from`** *(optional but recommended)*: A timezone-aware UTC timestamp marking when the code becomes active, if codes can be created or distributed ahead of a promotion's start.\n\n---\n\n### 2. How the Design Should Bound and Enforce Lifetime\n\n1. **Pass the reference time explicitly into `settle_order`**  \n   Add an explicit timestamp parameter (e.g., `settled_at: datetime`) rather than calling `datetime.now()` inside `settle_order`. Passing the order/checkout timestamp makes settlement deterministic, avoids race conditions across slow requests, and makes expiration boundaries straightforward to unit-test.\n\n2. **Enforce a half-open validity window `[valid_from, expires_at)`**  \n   Before applying the coupon's value, check that `settled_at` falls strictly before `expires_at` (and on or after `valid_from`, if present). Standardizing on UTC timestamps prevents local-time and daylight-saving ambiguities.\n\n3. **Fail explicitly on expired codes**  \n   Raise a dedicated domain exception (e.g., `CouponExpiredError`) rather than silently treating an expired coupon as `0`. Silent ignoring charges the customer more than they expected without telling the caller why.\n\n---\n\n### Sketch of the Updated Design\n\n```python\nfrom dataclasses import dataclass\nfrom datetime import datetime\n\nDISCOUNT_BY_TIER = {\"standard\": 20, \"premium\": 30}\n\n\n@dataclass(frozen=True)\nclass Coupon:\n    amount: int | float\n    expires_at: datetime          # timezone-aware UTC\n    valid_from: datetime | None = None  # timezone-aware UTC\n\n\nclass CouponExpiredError(ValueError):\n    pass\n\n\nclass CouponNotYetValidError(ValueError):\n    pass\n\n\ndef redeem_coupon(code: str, coupon_lookup: dict[str, Coupon], settled_at: datetime) -> int | float:\n    coupon = coupon_lookup[code]\n    if coupon.valid_from is not None and settled_at < coupon.valid_from:\n        raise CouponNotYetValidError(f\"Coupon {code!r} is not valid until {coupon.valid_from.isoformat()}\")\n    if settled_at >= coupon.expires_at:\n        raise CouponExpiredError(f\"Coupon {code!r} expired at {coupon.expires_at.isoformat()}\")\n    return coupon.amount\n\n\ndef settle_order(account_tier, total_amount, coupon_codes, coupon_lookup, settled_at):\n    discount = DISCOUNT_BY_TIER[account_tier]\n    coupon_sum = redeem_coupon(coupon_codes[0], coupon_lookup, settled_at)\n    amount_owed = total_amount * discount / 100 - coupon_sum\n    return amount_owed\n```",
+    "thinking_tokens": 910,
     "tool_calls": []
   }
 }

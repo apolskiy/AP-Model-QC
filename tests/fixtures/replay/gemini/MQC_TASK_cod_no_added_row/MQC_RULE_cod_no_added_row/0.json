@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "25d0fe9bc2d12070ff54c92b686c05d62d61743eccfd10e900c2e7288322d7bd",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "4d3b0a40eb2f6a1a436dad5f69ac8b3b45872090b6b6bfcda8ce70aee61fe985",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_cod_no_added_row::MQC_RULE_cod_no_added_row",
-    "duration_ms": 4214,
+    "duration_ms": 7970,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 116,
     "mode": "live",
     "output_tokens": 49,
-    "raw_reference": "ZCPtapP9Er3g_uMPv4ztoAg",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
+    "raw_reference": "2wMSa_LTDce_odAP9Inn8AM",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
     "text": "Here are the regions and their order counts from the table:\n\n* **North:** 120\n* **East:** 80\n* **South:** 35\n* **West:** 20",
-    "thinking_tokens": 0,
+    "thinking_tokens": 189,
     "tool_calls": []
   }
 }

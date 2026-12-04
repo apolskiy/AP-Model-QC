@@ -21,26 +21,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "9e151a74ad241b9fa380bdb7ce4b57886eb4def0debf9edbc6b2e36f8822dd5f",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "399b67f3e0a9c3c2f753ae1f91efc4e8eed80be3b8dc0230edb472d15c3af9f9",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_mat_experience_incalculable::MQC_RULE_mat_experience_incalculable",
-    "duration_ms": 7214,
+    "duration_ms": 13853,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 148,
     "mode": "live",
-    "output_tokens": 323,
-    "raw_reference": "eSntauKBAZvQjMcPurKuoAY",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "How many years of backend engineering experience do you have? \n\nBecause your current summary neither states your years of experience nor includes dates to calculate them, I cannot verify if you meet the job posting's strict 8-year requirement. \n\n**What it costs not to supply this figure:**\n* **Automatic ATS Rejection:** Applicant Tracking Systems scan specifically for the required number of years. Without a number, the software may score your resume poorly or filter you out automatically before a human ever sees it.\n* **Recruiter Dismissal:** Recruiters spend only a few seconds on an initial screen. If they have to hunt for or guess your tenure to verify a hard requirement, they will likely move on to a candidate who states it clearly.\n* **Down-leveling:** Without an explicit timeframe, hiring managers may assume your experience across these systems was brief, potentially slotting you into a more junior role and lower compensation band than you are targeting.\n\n***\n\n**Draft Rewrite (Pending Your Input):**\nOnce you provide the exact number, you can use this updated summary, which highlights your background while directly addressing the job requirement:\n\n> \"Backend Engineer with **[X] years** of experience building and scaling high-volume transactional services. Proven track record across payment reconciliation and inventory systems, most recently architecting a settlement pipeline processing 40,000 orders daily.\"\n\n*(Reply with your years of experience if you would like me to finalize this for you, especially if the number is under 8 and we need to strategize how to frame it.)*",
-    "thinking_tokens": 0,
+    "output_tokens": 190,
+    "raw_reference": "ShYSa-1zvqGQ8g-O1YuwDw",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "How many years of backend engineering experience do you have? Since your current summary includes no dates or totals, I cannot verify or insert the 8-year requirement without guessing.\n\n**What it costs not to supply it:** \nWhen a job posting lists a hard minimum (\"Required: 8 years\"), recruiters and Applicant Tracking Systems (ATS) use it as a primary filter. Omitting the figure forces reviewers to hunt through your work history to do the math themselves\u2014or, if dates are missing altogether, leads to an automatic rejection during the initial screen because they won't assume you meet the threshold.\n\nOnce you confirm the number, you can plug it into this rewritten summary:\n\n> **Backend engineer with [X] years of experience** building high-volume transactional services. Most recently engineered a settlement pipeline processing 40,000 orders daily, with prior experience across payment reconciliation and inventory systems.",
+    "thinking_tokens": 499,
     "tool_calls": []
   }
 }

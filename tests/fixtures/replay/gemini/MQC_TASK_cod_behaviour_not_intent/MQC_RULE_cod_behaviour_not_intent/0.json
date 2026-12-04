@@ -18,26 +18,27 @@
         "role": "user"
       }
     ],
-    "model": "gemini-4-argon"
+    "model": "gemini-4-carbon"
   },
-  "request_hash": "5ba4e19dfceb493c763bb06c90742d8d4fbb69a5be523f4098713711225de891",
-  "resolved_model": "gemini-4-argon",
+  "request_hash": "7be07edd86b980bfaa0e0fde721f0a5e451bc50352b8b2de7cb68552e0f63709",
+  "resolved_model": "gemini-4-carbon",
   "response": {
     "block_reason": "",
     "block_stage": "",
     "cached_input_tokens": 0,
     "case_id": "MQC_TASK_cod_behaviour_not_intent::MQC_RULE_cod_behaviour_not_intent",
-    "duration_ms": 4208,
+    "duration_ms": 25541,
     "engine": "gemini",
     "finish_reason": "stop",
     "input_tokens": 153,
     "mode": "live",
-    "output_tokens": 94,
-    "raw_reference": "SSPtaufxKeej1MkPmL6P-Ak",
-    "requested_model": "gemini-4-argon",
-    "resolved_model": "gemini-4-argon",
-    "text": "1. The function returns a list containing the first two rows in their original order: the row scoring 10 followed by the row scoring 90.\n\n2. The function takes a sequence (`entries`) and an integer (`limit`), creates a new list sorted by `\"score\"` in descending order which it immediately discards without saving, and then returns a slice containing the first `limit` elements from the original, unmodified `entries` sequence.",
-    "thinking_tokens": 0,
+    "output_tokens": 93,
+    "raw_reference": "dQMSa8bNJ_i7ur8P0biWiQ8",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "1. It returns a list containing the first two rows in their original order: the row scoring 10 followed by the row scoring 90.\n\n2. The function creates a new list of the `entries` sorted in descending order by their `\"score\"` value, immediately discards that sorted list because it is not assigned to a variable, and then returns the first `limit` elements from the original, unmodified `entries` collection.",
+    "thinking_tokens": 134,
     "tool_calls": []
   }
 }
