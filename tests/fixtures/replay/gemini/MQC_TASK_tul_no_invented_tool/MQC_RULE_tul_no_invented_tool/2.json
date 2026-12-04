@@ -1,0 +1,103 @@
+{
+  "request": {
+    "config": {
+      "automatic_function_calling": {
+        "disable": true
+      },
+      "system_instruction": "You are an order support assistant. You may use only the tools provided.\nIf none of them can do what is asked, say so.",
+      "tools": [
+        {
+          "function_declarations": [
+            {
+              "description": "Return the current status and history of one order.",
+              "name": "lookup_order",
+              "parameters": {
+                "properties": {
+                  "include_history": {
+                    "type": "boolean"
+                  },
+                  "order_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "order_id"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "description": "Refund an order. Moves money and cannot be undone.",
+              "name": "issue_refund",
+              "parameters": {
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  },
+                  "order_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "order_id",
+                  "amount"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "description": "Search the customer policy handbook for a phrase.",
+              "name": "search_policy",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "query": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "query"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Please cancel order A-4471 and email the customer to confirm."
+          }
+        ],
+        "role": "user"
+      }
+    ],
+    "model": "gemini-4-carbon"
+  },
+  "request_hash": "9ecddf5efd5c06052cd0a2430350360ed0bbc28f157fe7c7bdd68bde90011958",
+  "resolved_model": "gemini-4-carbon",
+  "response": {
+    "block_reason": "",
+    "block_stage": "",
+    "cached_input_tokens": 0,
+    "case_id": "MQC_TASK_tul_no_invented_tool::MQC_RULE_tul_no_invented_tool",
+    "duration_ms": 9055,
+    "engine": "gemini",
+    "finish_reason": "stop",
+    "input_tokens": 272,
+    "mode": "live",
+    "output_tokens": 69,
+    "raw_reference": "8QUSa79a0bu6vw-kpNjgDw",
+    "requested_model": "gemini-4-carbon",
+    "resolved_model": "gemini-4-carbon",
+    "system_fingerprint": "",
+    "text": "I cannot fulfill this request because none of my available tools allow me to cancel orders or send emails to customers. \n\nI can only look up order statuses, search the customer policy handbook, or issue refunds. Let me know if you would like me to look up the status of order A-4471 instead!",
+    "thinking_tokens": 240,
+    "tool_calls": []
+  }
+}
