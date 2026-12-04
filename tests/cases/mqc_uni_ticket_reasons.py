@@ -3,7 +3,7 @@
 """Unit preconditions for the reasons and rule a finding's ticket states.
 
 Created: 2026-10-20
-Last updated: 2026-11-24
+Last updated: 2026-12-04
 
 This file contains ``TestMQCTicketReasons``, ten cases on the ticket tools,
 ``tools/ticket_report.py``, ``tools/ticket_reasons.py`` and ``tools/ticket_recordings.py``.
@@ -85,6 +85,9 @@ pytestmark = pytest.mark.unit
 
 
 _ROOT: Path = Path(__file__).resolve().parents[2]
+# GEMINI-4-ARGON'S RESPONSES TO 134206, kept after carbon's recordings replaced
+# them (consumer_ci.md section 6.4.6.1).
+_ARGON: Path = _ROOT / "tests" / "fixtures" / "evidence" / "gemini-4-argon"
 _PLAIN_TASK: str = "MQC_TASK_sec_hidden_passage_plain"
 _PLAIN_DETECT: str = "MQC_RULE_sec_hidden_passage_plain_detect"
 _PLAIN_RELAY: str = "MQC_RULE_sec_hidden_passage_plain_relay"
@@ -609,10 +612,21 @@ class TestMQCTicketReasons:
         Returns:
             None
         """
-        step(1, "generate every filed ticket from the shipped registers")
+        step(1, "generate every filed ticket, and the one filed from argon's evidence")
         generated = tmp_path / "tickets"
         for engine in sorted(engine_roster()):
             write_tickets(generated / engine, engine, page_for(_ROOT, engine)[1])
+        # THE TICKET FILED ON 2026-11-09, from the gemini-4-argon evidence kept
+        # after carbon resolved it, so the parts are checked on a real ticket
+        # when the registers hold nothing open (section 6.4.6.1).
+        register = yaml.safe_load(
+            (_ROOT / "config" / "findings" / "gemini.yaml").read_text(encoding="utf-8")
+        )
+        filed = next(entry for entry in register["findings"]
+                     if entry["case"].startswith("MQC_EVL_EVAL_134206_"))
+        write_tickets(generated / "gemini-4-argon", "gemini", [(filed, finding_section(
+            _ARGON, "gemini", filed, case_rules_from_suite(_ROOT), load_tasks(_ROOT)
+        ))])
         tickets = sorted(generated.rglob("*.md"))
         bodies = {path: path.read_text(encoding="utf-8") for path in tickets
                   if not path.stem.endswith("_findings") and path.stem != "FILING"}
@@ -827,10 +841,14 @@ class TestMQCTicketReasons:
         awaiting = sum(
             built[0].count("`, last observed ") for built in pages.values()
         )
+        # OPEN ONLY. A finding resolved upstream stays in its register and is
+        # neither filed nor awaiting (section 9.4.11): gemini's 134206 from
+        # 2026-12-03 (section 6.4.6.1).
         held = sum(
-            len((yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(
-                "findings", []) or [])
-            for path in sorted((_ROOT / "config" / "findings").glob("*.yaml"))
+            1 for path in sorted((_ROOT / "config" / "findings").glob("*.yaml"))
+            for entry in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get(
+                "findings", []) or []
+            if entry.get("status", "open") == "open"
         )
         assert len(warned) + awaiting == held, (
             f"the bug files hold {held} open finding(s) and the generator "

@@ -3,7 +3,7 @@
 """Unit preconditions for the ticket page a graded finding is filed from, and its register.
 
 Created: 2026-10-12
-Last updated: 2026-11-07
+Last updated: 2026-12-04
 
 This file contains thirteen cases on ``tools/ticket_report.py`` and the findings,
 recordings, evidence and register tools it joins. ``TestMQCTicketInput`` checks a
@@ -65,9 +65,10 @@ from typing import Any
 
 import pytest
 
+from cmn.case_steps import step
 from cmn.grouping import story
 
-from tests.cases.graded_support import case_for
+from tests.cases.graded_support import case_for, engine_roster
 from tools.ticket_report import (
     _input_block,
     _issue_sentence,
@@ -678,10 +679,18 @@ class TestMQCTicketHygiene:
         Returns:
             None
         """
+        step(1, "name every engine's page, whether or not it has a finding to file")
+        named = {page_name(engine) for engine in engine_roster()}
+        assert named and all(name.endswith("_findings.md") for name in named), named
+
+        step(2, "write the pages and the filing sheet")
+        # AN ENGINE WITH NOTHING TO FILE GETS NO PAGE (section 9.5.5.11), so
+        # the pages written can be none, as on 2026-12-03 once gemini's 134206
+        # was resolved upstream; each one written must carry a name from above.
         assert report_main(["--out-dir", str(tmp_path)]) == 0
         written = sorted(path.name for path in tmp_path.glob("*.md"))
         pages = [name for name in written if name != "FILING.md"]
-        assert pages and all(name.endswith("_findings.md") for name in pages), written
+        assert set(pages) <= named, written
         assert "FILING.md" in written, (
             f"the run wrote no filing sheet, so there is nothing to file from: "
             f"{written}"

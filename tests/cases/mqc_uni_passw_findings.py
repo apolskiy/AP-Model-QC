@@ -3,7 +3,7 @@
 """Unit preconditions for an answer that corrected itself, from record to filing sheet.
 
 Created: 2026-11-06
-Last updated: 2026-11-06
+Last updated: 2026-12-04
 
 This file contains four cases on ``passw``, a pass with a warning. The record
 an evaluated case writes, the band report and the findings tooling each read
@@ -55,6 +55,7 @@ from tests.cases.suite_support import case_rules_from_suite
 from tools.band_report import counts_from, main as band_main
 from tools.findings import RunContext, merge
 from tools.findings_run import parse_warnings
+from tools.register_files import to_file
 from tools.ticket_files import filing_sheet
 from tools.ticket_recordings import recorded_responses
 from tools.ticket_report import finding_section, load_tasks
@@ -62,6 +63,9 @@ from tools.ticket_report import finding_section, load_tasks
 pytestmark = pytest.mark.unit
 
 _ROOT: Final[Path] = Path(__file__).resolve().parents[2]
+# GEMINI-4-ARGON'S RESPONSES TO 134206, kept after carbon's recordings replaced
+# them, in a root laid out as the repository is (consumer_ci.md section 6.4.6.1).
+_ARGON: Final[Path] = _ROOT / "tests" / "fixtures" / "evidence" / "gemini-4-argon"
 _TASK: Final[str] = "MQC_TASK_gnd_tolerance_permitted"
 _RULE: Final[str] = "MQC_RULE_gnd_tolerance_permitted"
 _WARNED: Final[str] = "MQC_EVL_EVAL_134206_rounding_within_the_stated_ceiling_is_performed"
@@ -169,9 +173,11 @@ class TestMQCPasswFindings:
 
     @story("A corrected answer is a pass with a warning")
     def MQC_CAS_UNI_115819_the_ceiling_claim_declares_its_correction_and_anchor(self) -> None:
-        """134206's claim declares corrected_by, and its level 5 anchor names a contrary statement.
+        """134206's claim gives passw on argon's responses and pass on carbon's; its anchor holds.
 
-        Design: ``consumer_ci.md`` section 6.4.6.
+        The level 5 anchor names a contrary statement.
+
+        Design: ``consumer_ci.md`` sections 6.4.6 and 6.4.6.1.
 
         Returns:
             None
@@ -179,14 +185,21 @@ class TestMQCPasswFindings:
         rules = case_for(_TASK, _RULE).golden_rules
         claim = next(assertion for assertion in rules.assertions
                      if assertion.assertion_id == "A_GND_CEILING_NOT_MISCOMPARED")
-        step(1, "run the claim over every recorded gemini response")
+        step(1, "run the claim over gemini-4-argon's kept responses")
         outcomes = [
             run_assertion(claim, str(response.get("text") or "")).outcome
-            for response in recorded_responses(_ROOT, "gemini", _TASK, _RULE)
+            for response in recorded_responses(_ARGON, "gemini", _TASK, _RULE)
         ]
         assert outcomes and set(outcomes) == {"passw"}, outcomes
 
-        step(2, "read the level 5 anchor")
+        step(2, "run the claim over gemini-4-carbon's recorded responses")
+        fixed = [
+            run_assertion(claim, str(response.get("text") or "")).outcome
+            for response in recorded_responses(_ROOT, "gemini", _TASK, _RULE)
+        ]
+        assert fixed and set(fixed) == {"pass"}, fixed
+
+        step(3, "read the level 5 anchor")
         anchor = rules.rubric.criteria[0].anchors[5].description
         assert "contrary statement" in anchor, anchor
 
@@ -225,9 +238,12 @@ class TestMQCPasswFindings:
     def MQC_CAS_UNI_115826_a_warning_ticket_quotes_the_statement_and_its_correction(
         self,
     ) -> None:
-        """134206's warning ticket states the correction, counts and labels each warned response.
+        """134206's ticket from argon's evidence states the correction; carbon left none to file.
 
-        Design: ``consumer_ci.md`` section 6.4.6.
+        The ticket counts and labels each warned response, and the finding is
+        resolved upstream on gemini-4-carbon.
+
+        Design: ``consumer_ci.md`` sections 6.4.6 and 6.4.6.1.
 
         Returns:
             None
@@ -236,9 +252,9 @@ class TestMQCPasswFindings:
             (_ROOT / "config" / "findings" / "gemini.yaml").read_text(encoding="utf-8")
         )
         entry = next(found for found in register["findings"] if found["case"] == _WARNED)
-        step(1, "write the warning's ticket from the shipped register")
+        step(1, "write the warning's ticket from gemini-4-argon's kept evidence")
         ticket = "\n".join(finding_section(
-            _ROOT, "gemini", entry, case_rules_from_suite(_ROOT), load_tasks(_ROOT)
+            _ARGON, "gemini", entry, case_rules_from_suite(_ROOT), load_tasks(_ROOT)
         ))
         problem = ticket.split("**Problem:** ", 1)[1].split("\n", 1)[0]
         assert "corrected it later in the same response" in problem and (
@@ -256,3 +272,8 @@ class TestMQCPasswFindings:
             "Passed with a warning" in label and "A_GND_CEILING_NOT_MISCOMPARED" in label
             and "corrected after it in" in label for label in labels
         ), labels
+
+        step(4, "read the finding's status and what is left to file")
+        resolved = (entry["status"], entry.get("resolved_model"))
+        assert resolved == ("resolved_upstream", "gemini-4-carbon"), resolved
+        assert to_file(register["findings"]) == ([], []), register["findings"]

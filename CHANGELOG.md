@@ -40,6 +40,31 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### gemini's 134206 finding is resolved upstream by gemini-4-carbon, 2026-12-03
+
+**Why.** The warning filed against `gemini-4-argon` on 2026-11-09, a ceiling
+comparison stated wrongly and corrected later in the same response, did not
+reproduce on `gemini-4-carbon`: its live recordings of 2026-12-03 pass
+`134206` on all three observations. The finding is the record that the harness
+found a model defect, the vendor received it, and a later model fixed it, so
+it stays; its ticket is no longer filed.
+
+**What changed.**
+- `config/findings/gemini.yaml`: `134206` is `resolved_upstream`, resolved on
+  2026-12-03 on `gemini-4-carbon`, written by `tools/findings.py`'s live
+  resolution from that run's report. 0 open, 1 resolved upstream.
+- `tests/fixtures/evidence/gemini-4-argon/`: argon's three responses to
+  `134206` and their judgements by gemini and claude, copied from `ac38430e`,
+  so the filed ticket can still be written from its evidence.
+- `115819` runs the ceiling claim over argon's responses, `passw`, and
+  carbon's, `pass`; `115826` writes the ticket from argon's evidence and reads
+  the finding resolved with nothing left to file; `115797` checks the four
+  parts on that ticket too. `115781` counts only open findings against the
+  filing sheet, and `115759` checks every engine's page name, an engine with
+  nothing to file getting no page (`consumer_ci.md` section 6.4.6.1).
+- `README.md`: 0 findings open and 1 resolved upstream, the gate table and the
+  `134206` paragraph.
+
 ### gemini is recorded on gemini-4-carbon, 2026-12-03
 
 **Why.** gemini moved from `gemini-4-argon` to `gemini-4-carbon` on

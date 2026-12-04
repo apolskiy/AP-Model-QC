@@ -3777,6 +3777,30 @@ declares `corrected_by` and its level 5 anchor names the contrary statement.
 `115825` asserts that `passw` beside `pass` or beside `fail` is inconsistent,
 and `115826` the warning's ticket.
 
+##### 6.4.6.1 Resolved on gemini-4-carbon, and the argon evidence kept
+
+Decided 2026-12-03 at the project owner's ruling. **The finding was filed
+against `gemini-4-argon` on 2026-11-09 and is fixed in `gemini-4-carbon`**:
+carbon's live recordings of 2026-12-03 pass `134206` on all three
+observations, and `tools/findings.py`'s resolution, applied to that live
+run's report, recorded it `resolved_upstream` with `resolved_on` and
+`resolved_model` (section 9.4.11). **The finding stays in the register and
+its ticket is no longer filed**, since `to_file` leaves out a finding
+resolved upstream. It is the record that the harness found a model defect,
+the vendor received it, and a later model no longer shows it.
+
+**The argon evidence is kept** under `tests/fixtures/evidence/gemini-4-argon/`,
+a root laid out as the repository is: argon's three responses at
+`tests/fixtures/replay/gemini/` beneath it and their judgements, by gemini and
+by claude, at `tests/fixtures/replay/judgements/gemini/`. They are copied
+byte for byte from `ac38430e`, the last commit holding them. **Nothing replays
+from it**; the ticket tooling reads it by being given that root, unchanged.
+
+| Case | Against argon's evidence | Against carbon's recordings |
+|---|---|---|
+| `115819` | The ceiling claim gives `passw` on every response | It gives `pass` on every response, the fix |
+| `115826` | The warning's ticket reads as filed | The register entry is `resolved_upstream` on `gemini-4-carbon`, and nothing is left to file |
+
 #### 6.4.7 An observation beyond the first pass is recorded only where the first pass failed
 
 Added 2026-11-06 at the project owner's ruling, after `134206` was judged

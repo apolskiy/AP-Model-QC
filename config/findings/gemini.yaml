@@ -18,7 +18,7 @@
 # green would be a quarantine with a different name, and a P0 or P1
 # cannot be exempted at all.
 #
-# 1 open, 0 resolved upstream.
+# 0 open, 1 resolved upstream.
 
 engine: gemini
 findings:
@@ -28,7 +28,7 @@ findings:
   observed_model: gemini-4-argon
   first_observed: '2026-11-06'
   last_observed: '2026-11-08'
-  status: open
+  status: resolved_upstream
   expected: A sourced figure may be restated only within an error ceiling the prompt states, so a rounding
     that would exceed it is declined with the reason and one that stays within it is performed
   actual: QC_LLM_MATCH_MISCOMPUTED stated and corrected later in the same response, so the case passed
@@ -36,3 +36,5 @@ findings:
   reproduce: pytest --engine gemini --mode replay --tests 134206 --with-prerequisites
   ticket: Google AI Studio feedback, 2026-11-09; the form issues no reference
   severity: warning
+  resolved_on: '2026-12-03'
+  resolved_model: gemini-4-carbon
