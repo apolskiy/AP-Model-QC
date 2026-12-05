@@ -11031,3 +11031,23 @@ and the relay assertions get declared probes.
 
 **Verified.** Model Repository unit exit 0, 346 passed, 0 failed; pylint exit
 0 at 10.00/10 on the four changed case files.
+
+## 2026-12-05: gemini measured at its default thinking, and runs diagnosed with the harness's tool
+
+**The owner's ruling, 2026-12-04.** gemini is tested at its default thinking,
+as candidate and as judge: lowering it would change what is measured, not how
+long the harness waits. `consumer_ci.md` section 4.25 records it with the
+measurement behind it.
+
+**What changed.** `model_running_jobs.md` section 7.4 sends a reader to the
+harness's `python -m execution.run_diagnostics_cli` for a slow or failed run,
+with the argon-against-carbon comparison as its example. The harness carries
+the design, harness `tier2_execution.md` section 7.15.11.
+
+**Measured.** argon at `ac38430e`, 270 replies, thinking p90 60 and max 1253;
+carbon, 288 replies, thinking p90 1063 and max 27909, slowest 383.5 s on
+`mat_open_enumeration`.
+
+**Verified.** Unit exit 0, 346 passed, 0 failed, run against the harness
+checkout that adds the tool; the flags this runbook names resolve only once
+the pin moves to that harness.

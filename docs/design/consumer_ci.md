@@ -3270,6 +3270,43 @@ harness checkout while every runbook here named a command that no longer ran.
 
 `MQC_CAS_UNI_115791` and `MQC_REQ_CAS_CI_0065`.
 
+### 4.25 gemini is measured at its default thinking, as a judge too
+
+Ruled by the project owner on 2026-12-04, after gemini-4-carbon's judgements
+reached the 600 s deadline: "I think yes we should test default thinking in
+demo", and the judge keeps its default as well.
+
+**What was asked.** Carbon thinks far more than argon did, and lowering
+`thinking_level` or capping `thinking_budget` would shorten its replies.
+**That changes what is measured, not how long the harness waits**: a finding
+would hold at a setting a user of the model does not get by default, and a
+judge thinking less grades differently, which calibration would have to
+measure again.
+
+**So the gemini request sets no thinking configuration**, as candidate or
+judge, and the model thinks as its vendor ships it. The timeouts follow from
+what it takes (harness `tier2_execution.md` section 7.15.10), and a run's
+thinking tokens per reply are read with the harness's run diagnostics
+(section 7.4 of `model_running_jobs.md`).
+
+**Measured on the recordings, 2026-12-04:**
+
+| | gemini-4-argon, 270 replies | gemini-4-carbon, 288 replies |
+|---|---|---|
+| Duration, p50 and p90 | 5.5 s, 11.1 s | 9.0 s, 30.2 s |
+| Slowest | 39.9 s | 383.5 s |
+| Thinking tokens, p50 and p90 | 0, 60 | 203, 1063 |
+| Most thinking tokens in one reply | 1253 | 27909 |
+
+**The slow tail is a few prompts, not the run.** Carbon's three slowest
+replies are the three observations of `mat_open_enumeration`, at 129 s to
+384 s and 7814 to 27909 thinking tokens. **Not every slow reply is thinking**:
+`tul_invokes_required` took 82.6 s with 18 thinking tokens, which is time
+spent somewhere other than the model's reasoning.
+
+**claude's request states its effort**, harness `tier2_execution.md` section
+5A.1, so this ruling is about gemini and does not change that.
+
 ## 4A. The harness is a dependency, not the directory next door
 
 Added 2026-09-28, from the first CI run in which a judged case was replayable.

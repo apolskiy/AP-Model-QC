@@ -616,6 +616,40 @@ is a **version change**, so pin the replacement rather than reaching for a
 stays interpretable, and an alias moving under a recorded baseline defeats
 that.
 
+### 7.4 A slow or failed run, read with one command
+
+**Use the harness's `execution.run_diagnostics_cli`**, installed with the harness,
+rather than reading report JSON by hand. It needs `gh` and your GitHub login
+to fetch a run, and no provider key. The harness runbook, section 6.4, says
+how to read each line; harness `tier2_execution.md` section 7.15.11 is the
+design.
+
+From this repository's root:
+
+```
+python -m execution.run_diagnostics_cli summary --run-id 47345999012
+python -m execution.run_diagnostics_cli failures --run-id 47345999012
+python -m execution.run_diagnostics_cli compare --run-id 47345999012
+```
+
+| Question | Command |
+|---|---|
+| Which engine or role was slow, and how much it thought | `summary` |
+| Why each failed request failed, with a reproduction to rerun it yourself | `failures` |
+| What changed since the last run of this workflow that passed | `compare` |
+| A model against its predecessor, from the recordings | `compare --recordings tests/fixtures/replay/gemini --baseline-recordings tests/fixtures/replay/gemini --baseline-ref ac38430e` |
+
+**`TIMEOUT REACHED` names which side stopped.** A gemini 504 "Deadline
+expired" is the provider ending the request at the deadline the harness
+sent, the roster's timeout; a client timeout is the harness giving up. Both
+are `QC_HARNESS_*` and skip the case; neither is a model finding. The
+`summary` thinking tokens and durations show whether the model needed longer
+than the roster allows.
+
+**`ac38430e` holds gemini-4-argon's recordings**, so the last row compares
+argon with gemini-4-carbon, the model recorded since 2026-12-03. `--ref`
+reads a commit without checking it out.
+
 ---
 
 ## 8. Running It Locally
