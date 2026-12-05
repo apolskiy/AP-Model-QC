@@ -3,7 +3,7 @@
 """pytest configuration for the case repository.
 
 Created: 2026-09-22
-Last updated: 2026-11-21
+Last updated: 2026-12-05
 
 This file contains the pytest hooks for the case suite. They declare the
 execution flags, record what the run was invoked with, adopt the carried
@@ -57,7 +57,7 @@ from cmn.environments import (
 from cmn.band_summary import Alarms, Heading, result_lines, skipped_cases_from
 from cmn.calibration_runs import deselect_unrequested_calibration
 from cmn.broken import broken_count, broken_detail_lines, mark_broken, refuse_broken
-from cmn.config import load_env_file, warn_orphan_credentials
+from cmn.credential_file_loader import load_env_file, warn_orphan_credentials
 from cmn.emission import begin_case, publish_result
 from cmn.ended_job import ended_job_lines, refuse_ended_job
 from cmn.missing_artifact import (

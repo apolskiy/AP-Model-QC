@@ -11051,3 +11051,13 @@ carbon, 288 replies, thinking p90 1063 and max 27909, slowest 383.5 s on
 **Verified.** Unit exit 0, 346 passed, 0 failed, run against the harness
 checkout that adds the tool; the flags this runbook names resolve only once
 the pin moves to that harness.
+
+## 2026-12-05: conftest imports the .env loader from cmn.credential_file_loader
+
+The harness moved `load_env_file` and `warn_orphan_credentials` out of
+`cmn/config.py` into `cmn/credential_file_loader.py` (harness CLAUDE_LOG, same
+date), leaving no copy behind. `conftest.py` imports them from there, so it
+needs a harness pin at or after that commit.
+
+**Verified.** Unit exit 0, 346 passed, 0 failed, against that harness
+checkout; `conftest.py` pylint exit 0.
