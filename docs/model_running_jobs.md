@@ -786,6 +786,84 @@ dispatched debug run's do.
 
 **Neither mode yields a verdict.** It is a local run, like any in this section.
 
+### 8.3 Where the keys come from: in CI, and on your own machine
+
+**Replay needs no key**, and neither do `pytest -m unit`,
+`tools/local_replay.py` or the run diagnostics command. A key is needed only
+for a live run. The keys arrive from one of two places, depending on where the
+run happens, and **`.env` is never in a repository**: both `.gitignore` files
+exclude it and git tracks none.
+
+| | A run in GitHub Actions | A run on your own machine |
+|---|---|---|
+| Where the keys live | A GitHub Environment, set under Settings, Environments | A `.env` file you create, or variables exported in your shell |
+| Who can read them | Only a job naming that environment | Your shell and the processes it starts |
+| `.env` | **Never read.** `CI` or `GITHUB_ACTIONS` being set turns the loader off | Read once, at configuration, before any case |
+| A key set in both places | Not possible | **The exported variable wins.** The file never overwrites one |
+| Committed | Never | Never |
+
+Design: harness `cmn_verdict_and_cli.md` section 10.34.
+
+#### 8.3.1 From the repository, in GitHub Actions
+
+| Environment | Named by |
+|---|---|
+| `live` | `evaluate-engine.yml`, `calibrate-judge.yml` |
+| `debug_live` | `debug-cases-on-demand.yml`, a live debug run only after approval (section 2.3) |
+| `version_probe` | `probe-model-version.yml` |
+
+One secret per engine variable: `GEMINI_API_KEY`, `OPENAI_API_KEY`,
+`ANTHROPIC_API_KEY`, `XAI_API_KEY`. `gate-on-change.yml` names no credential
+environment, being the workflow a pull request triggers.
+
+```
+gh secret set GEMINI_API_KEY --env debug_live
+gh workflow run debug-cases-on-demand.yml --ref stabilization-10-14-2026 --field tests=115005 --field engine=gemini --field mode=replay
+gh run watch
+```
+
+**`gh secret set` reads the value from its prompt**, so it never sits in your
+shell history or in a file. Run it inside the checkout, where `gh` knows the
+repository. The run diagnostics command needs no key, only
+your GitHub login (section 7.4).
+
+#### 8.3.2 From the command line, on your own machine
+
+Create `.env` in this repository's root, holding the keys for the engines you
+will run live, one `NAME=VALUE` per line, with the names in the table above.
+The harness's `.env.example` lists them with what each one costs.
+
+```
+GEMINI_API_KEY=<key>
+```
+
+**`conftest.py` reads two files**, this repository's `.env` and then the one
+in a sibling `AP-Harness-QC` checkout, and neither overwrites a variable
+already set, so this repository's file wins where both name a key.
+
+```
+pytest --tests 115005 --mode replay
+pytest --tests 115005 --engine gemini --mode live
+python tools/local_replay.py --engine gemini
+python -m execution.run_diagnostics_cli summary --run-id 47345999012
+```
+
+**The second line dispatches to the provider and spends quota.** The others
+read recordings or a finished run and spend nothing.
+
+**Or export the variable for the session instead**, which leaves no file at
+all:
+
+```
+export GEMINI_API_KEY=<key>          # bash
+$env:GEMINI_API_KEY = "<key>"        # PowerShell
+```
+
+**A loaded file logs the names it supplied, never a value.** A
+credential-shaped name no engine reads, a typo such as `GEMNI_API_KEY`, is
+reported by name, so a key that did not load is found before an
+authentication failure far away.
+
 
 ## 9. Connections, And When To Hold One Open
 

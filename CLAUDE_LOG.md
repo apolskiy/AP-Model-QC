@@ -11061,3 +11061,22 @@ needs a harness pin at or after that commit.
 
 **Verified.** Unit exit 0, 346 passed, 0 failed, against that harness
 checkout; `conftest.py` pylint exit 0.
+
+## 2026-12-05: the runbook says where keys come from, in CI and on a local machine
+
+**What was missing.** No runbook said how a live run gets its keys from each
+place it can run. The owner asked for "separate instructions on how to run this
+from repo and from cli on a local machine", and restated that `.env` is never
+exposed to a repository.
+
+**What changed.** `model_running_jobs.md` section 8.3: a table setting a
+GitHub Environment against a local `.env` or exported variables, then 8.3.1
+naming which workflow reads `live`, `debug_live` and `version_probe`, and
+8.3.2 for a local machine, including that `conftest.py` reads this
+repository's `.env` and then a sibling harness checkout's, neither overwriting
+a variable already set.
+
+**Needs the harness commit of the same date**, which declares `--env` as the
+GitHub CLI's; without it `MQC_CAS_UNI_115779` reports the flag.
+
+**Verified.** Unit exit 0, 346 passed, 0 failed, against that harness checkout.
