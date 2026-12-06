@@ -40,6 +40,21 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The plans this repository builds carry the 504 retry's step, 2026-12-05
+
+**Why.** The harness sends a request answered `504` once more, at the roster
+timeout plus a step that `--gateway-timeout-retry-sec` sets, and reads the step
+from `DispatchPlan` and `JudgementPlan`. Both plans are built here, so without
+this the flag would reach neither the candidate nor the judge.
+
+**What changed.**
+- `tests/cases/graded_support.py`: `gateway_retry_step` reads the flag, 60
+  seconds where it is absent; `dispatch_plan` and `_channel` pass it into the
+  plans, and `_channel` keys its cache on it.
+- `115212` and `115213` check the step reaches the candidate plan and the judge
+  channel; `MQC_REQ_CAS_PRE_0027` traces them, `consumer_ci.md` section
+  4.13.3. The README's requirement count is 292.
+
 ### gemini's 134206 finding is resolved upstream by gemini-4-carbon, 2026-12-03
 
 **Why.** The warning filed against `gemini-4-argon` on 2026-11-09, a ceiling

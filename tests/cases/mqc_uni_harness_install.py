@@ -3,16 +3,17 @@
 """Unit preconditions for how this case set reaches the installed harness, never by path.
 
 Created: 2026-09-28
-Last updated: 2026-12-03
+Last updated: 2026-12-06
 
-This file contains twelve cases. ``TestMQCHarnessLocatedByInstall`` checks no file
+This file contains fourteen cases. ``TestMQCHarnessLocatedByInstall`` checks no file
 locates harness material by directory adjacency and that the engine roster resolves
 from the installed harness and names engines. ``TestMQCOptionsReachTheHarness`` checks
 the run's fill-gaps, candidate engine, spend ceiling and request for a judgement on a
 failed case reach the dispatch session, the judge channel and the pipeline call
 ``graded_support`` builds and makes, that a single disagreement dispatches two more
 observations, and that the roster's timeout reaches the candidate plan and the judge
-channel, with the harness default for an engine the roster does not name.
+channel, with the harness default for an engine the roster does not name, and that
+the 504 retry's step reaches both.
 ``TestMQCBandFloor`` checks ``tools/band_floor.py`` judges a lower band against its
 floor, drops a skip from the denominator and refuses on an error.
 
@@ -48,6 +49,8 @@ asks which harness commit may be used, this one asks where the harness is.
 #   115209  the_roster_timeout_reaches_the_candidate_plan
 #   115210  the_roster_timeout_reaches_the_judge_channel
 #   115211  an_engine_the_roster_does_not_name_still_has_a_timeout
+#   115212  the_504_retry_step_reaches_the_candidate_plan
+#   115213  the_504_retry_step_reaches_the_judge_channel
 #   115802  the_judging_flag_reaches_the_pipeline_call
 # TestMQCBandFloor
 #   115203  a_lower_band_is_judged_against_the_floor
@@ -60,8 +63,10 @@ from typing import Final
 
 import pytest
 
+from cmn.case_steps import step
 from cmn.config import DEFAULT_TIMEOUT_MS, EngineConfig
 from cmn.observations import further_observations
+from execution.gateway_timeout_retry import DEFAULT_GATEWAY_RETRY_STEP_SEC
 from tests.cases import graded_support
 from tests.cases.graded_support import (
     dispatch_plan, dispatch_session, _channel, engine_roster, judging_requested,
@@ -238,7 +243,7 @@ class TestMQCOptionsReachTheHarness:
         Returns:
             None
         """
-        built = _channel("gemini", "live", True, False, True, ("openai", 0.0))
+        built = _channel("gemini", "live", True, False, True, ("openai", 0.0, 60.0))
 
         assert built.plan.candidate_engine == "openai", (
             "the channel was built from a plan naming no candidate engine, so "
@@ -247,12 +252,12 @@ class TestMQCOptionsReachTheHarness:
 
         # AND THE TWO CONFIGURATIONS ARE DISTINCT, which the cache must respect.
         assert (
-            _channel("gemini", "live", True, False, True, ("gemini", 0.0)).plan
+            _channel("gemini", "live", True, False, True, ("gemini", 0.0, 60.0)).plan
             .candidate_engine
             == "gemini"
         )
         assert (
-            _channel("gemini", "live", True, False, True, ("openai", 0.0)).plan
+            _channel("gemini", "live", True, False, True, ("openai", 0.0, 60.0)).plan
             .candidate_engine
             == "openai"
         )
@@ -380,7 +385,7 @@ class TestMQCOptionsReachTheHarness:
         # handed to another case, and none built before is handed to this one.
         _channel.cache_clear()
         try:
-            built = _channel("gemini", "live", False, False, False, ("gemini", 0.0))
+            built = _channel("gemini", "live", False, False, False, ("gemini", 0.0, 60.0))
         finally:
             _channel.cache_clear()
         assert built.plan.timeout_ms == 4321, built.plan
@@ -404,6 +409,51 @@ class TestMQCOptionsReachTheHarness:
         assert plan.model is None, plan
         assert plan.timeout_ms == DEFAULT_TIMEOUT_MS, (
             f"an engine the roster does not name was planned with {plan.timeout_ms!r}"
+        )
+
+    def MQC_CAS_UNI_115212_the_504_retry_step_reaches_the_candidate_plan(self) -> None:
+        """The plan ``dispatch_plan`` builds carries ``--gateway-timeout-retry-sec``.
+
+        Steps:
+            1. Plan with the flag at 120. Verify the plan's step is 120.
+            2. Plan without the flag. Verify the step is the harness default, 60.
+
+        Design: ``consumer_ci.md`` section 4.13.3.
+
+        Returns:
+            None
+        """
+        step(1, "plan with the flag at 120")
+        plan = dispatch_plan(_Invocation(
+            {"--engine": "gemini", "--mode": "replay", "--gateway-timeout-retry-sec": 120.0}
+        ))
+        assert plan.gateway_retry_step_sec == 120.0, (
+            f"the candidate plan carried a step of {plan.gateway_retry_step_sec}, not 120"
+        )
+
+        step(2, "plan without the flag")
+        absent = dispatch_plan(_Invocation({"--engine": "gemini", "--mode": "replay"}))
+        assert absent.gateway_retry_step_sec == DEFAULT_GATEWAY_RETRY_STEP_SEC, absent
+
+    def MQC_CAS_UNI_115213_the_504_retry_step_reaches_the_judge_channel(self) -> None:
+        """The judge channel this repository builds carries the same step, keyed by it.
+
+        Steps:
+            1. Build a channel with a step of 120 and one with 60. Verify each
+               plan carries its own, so the cache did not hand one to the
+               other.
+
+        Design: ``consumer_ci.md`` section 4.13.3.
+
+        Returns:
+            None
+        """
+        step(1, "build a channel at 120 and one at 60")
+        longer = _channel("gemini", "live", False, False, False, ("gemini", 0.0, 120.0))
+        default = _channel("gemini", "live", False, False, False, ("gemini", 0.0, 60.0))
+        assert longer.plan.gateway_retry_step_sec == 120.0, longer.plan
+        assert default.plan.gateway_retry_step_sec == 60.0, (
+            "the channel built at 120 was handed back for a run asking 60"
         )
 
 

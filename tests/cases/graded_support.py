@@ -3,7 +3,7 @@
 """Support code that dispatches and evaluates a graded case, written once for every case.
 
 Created: 2026-09-25
-Last updated: 2026-12-03
+Last updated: 2026-12-06
 
 This file contains ``observe``, which dispatches one shipped case, evaluates the
 response with the harness's ``evaluate_observation`` and records it, and
@@ -67,6 +67,7 @@ from evaluation.isolation import UnauthoredMaterial
 from evaluation.judge import JudgeBinding
 from evaluation.pipeline import ObservationContext, evaluate_observation
 from execution.dispatch import DispatchPlan, DispatchSession, dispatch_case
+from execution.gateway_timeout_retry import DEFAULT_GATEWAY_RETRY_STEP_SEC
 from execution.judge_channel import JudgementPlan, judge_channel_from_roster
 from ingestion.cases import build_evaluation_cases
 from ingestion.loaders import load_corpus
@@ -282,7 +283,23 @@ def dispatch_plan(config: Any) -> DispatchPlan:
         # EVERY CANDIDATE REQUEST'S TIMEOUT, the roster's, and the harness
         # default for an engine it does not name (section 4.13.3).
         timeout_ms=entry.timeout_ms if entry is not None else DEFAULT_TIMEOUT_MS,
+        gateway_retry_step_sec=gateway_retry_step(config),
     )
+
+
+def gateway_retry_step(config: Any) -> float:
+    """Return the step a 504's retry adds to the timeout, ``--gateway-timeout-retry-sec``.
+
+    Design: ``consumer_ci.md`` section 4.13.3.
+
+    Args:
+        config (Any): pytest's configuration.
+
+    Returns:
+        float: The flag's value, or the harness default of 60 where it is absent.
+    """
+    value = config.getoption("--gateway-timeout-retry-sec")
+    return DEFAULT_GATEWAY_RETRY_STEP_SEC if value is None else float(value)
 
 
 def dispatch_session(config: Any) -> DispatchSession:
@@ -412,7 +429,7 @@ def _channel(
     record: bool,
     keep: bool,
     fill: bool = False,
-    run: tuple[str, float] = ("", 0.0),
+    run: tuple[str, float, float] = ("", 0.0, DEFAULT_GATEWAY_RETRY_STEP_SEC),
 ) -> Any:
     """Return one judge channel, built once per distinct configuration.
 
@@ -431,7 +448,7 @@ def _channel(
         fill (bool): Whether to replay a judgement already recorded rather
             than asking again. **Part of the cache key**, because two
             channels differing only in this are different configurations.
-        run (tuple[str, float]): The candidate engine and ``--max-spend``,
+        run (tuple[str, float, float]): The candidate engine and ``--max-spend``,
             zero for no ceiling. The candidate is which engine produced what
             is graded, **part of the cache key for the same reason**, and the
             reason is sharper here: a channel cached under one candidate and
@@ -439,12 +456,14 @@ def _channel(
             judgement files, which is the collision section 7.9.3 of the
             harness design records. The pair keys the run's session, which
             the plan carries as its budget so every judge call counts against
-            the ceiling (``consumer_ci.md`` section 7.4.3).
+            the ceiling (``consumer_ci.md`` section 7.4.3). Its third member
+            is ``--gateway-timeout-retry-sec``, what a judge 504's retry adds
+            to the judge timeout (section 4.13.3).
 
     Returns:
         Any: The :class:`JudgeChannel`.
     """
-    candidate, ceiling = run
+    candidate, ceiling, gateway_step = run
     return judge_channel_from_roster(
         packaged_roster_path(),
         engine or None,
@@ -459,6 +478,7 @@ def _channel(
             # flag only there left the channel filling nothing.
             fill_gaps=fill,
             budget=_session(candidate, ceiling),
+            gateway_retry_step_sec=gateway_step,
         ),
     )
 
@@ -501,7 +521,10 @@ def judge_binding(config: Any, candidate_engine: str) -> Any:
         plan.record,
         bool(config.getoption("--keep-connection")),
         plan.fill_gaps,
-        (candidate_engine, float(config.getoption("--max-spend") or 0.0)),
+        (
+            candidate_engine, float(config.getoption("--max-spend") or 0.0),
+            gateway_retry_step(config),
+        ),
     )
     # THE JUDGE'S HTTP ATTEMPTS, from the channel that graded, so the report
     # carries them beside the candidate's. Design `consumer_ci.md` section 4.13.2.
@@ -556,7 +579,10 @@ def judge_stop(config: Any, candidate_engine: str) -> tuple[Optional[str], str]:
         plan.record,
         bool(config.getoption("--keep-connection")),
         plan.fill_gaps,
-        (candidate_engine, float(config.getoption("--max-spend") or 0.0)),
+        (
+            candidate_engine, float(config.getoption("--max-spend") or 0.0),
+            gateway_retry_step(config),
+        ),
     )
     return getattr(channel, "stopped", None), str(getattr(channel, "stopped_detail", "") or "")
 

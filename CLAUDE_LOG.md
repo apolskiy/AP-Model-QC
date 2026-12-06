@@ -11080,3 +11080,26 @@ a variable already set.
 GitHub CLI's; without it `MQC_CAS_UNI_115779` reports the flag.
 
 **Verified.** Unit exit 0, 346 passed, 0 failed, against that harness checkout.
+
+## 2026-12-05: the plans carry the 504 retry's step
+
+The harness now sends a `504` once more at the roster timeout plus a step,
+`--gateway-timeout-retry-sec`, 60 seconds by default, and every other retry is
+the SDK's (harness CLAUDE_LOG, same date). The step is read from
+`DispatchPlan` and `JudgementPlan`, and this repository builds both.
+
+`gateway_retry_step` in `graded_support.py` reads the flag; `dispatch_plan`
+passes it, and `_channel` takes it as the third member of its run tuple, so a
+channel built at one step is never handed to a run asking another. A seventh
+positional argument failed pylint's R0913 and R0917, which is why it joined
+the tuple the channel is already keyed by.
+
+`115212` and `115213` failed first: the candidate plan carried 60 for a flag
+of 120, and `_channel` refused a seventh argument. `MQC_REQ_CAS_PRE_0027`,
+`consumer_ci.md` section 4.13.3.
+
+**Needs the harness commit of the same date**, which adds the flag, the plan
+fields and `execution/gateway_timeout_retry.py`.
+
+**Verified.** Pylint exit 0; unit exit 0, 348 passed, 0 failed, 0 skipped,
+against that harness working tree.

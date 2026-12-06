@@ -304,6 +304,7 @@ requirements exist, and that is exactly what `115600` checks.
 | `MQC_REQ_CAS_PRE_0024` | The calibration samples digest hashes every sample file by name and content with line endings normalized, so it moves when a sample changes and not when only its line endings do; a session naming --calibration-record rests its judged cases on calibration although it collects no calibration case, and a session naming neither rests nothing | consumer_ci.md section 7.4.5 |
 | `MQC_REQ_CAS_PRE_0025` | A bound judge hands the report the HTTP attempts of the channel that graded, through the binding's wire_attempts, and a withheld judge hands none | consumer_ci.md section 4.13.2 |
 | `MQC_REQ_CAS_PRE_0026` | The candidate plan carries the candidate engine's roster timeout_ms and the judge channel the judge engine's judge_timeout_ms, and an engine the roster does not name is planned with the harness default, never none | consumer_ci.md section 4.13.3 |
+| `MQC_REQ_CAS_PRE_0027` | The candidate plan and the judge channel carry --gateway-timeout-retry-sec, the step a 504's retry adds to the timeout, and 60 seconds where the flag is absent | consumer_ci.md section 4.13.3 |
 | `MQC_REQ_CAS_COR_0022` | Every security case declares every vector its payload carries and names the one it is about, so an incidental match cannot stand in for coverage |
 | `MQC_REQ_CAS_COR_0021` | Every graded case's declared foundations are exactly the ones its design inventory states, so a dependency cannot be added in code without a document approving it |
 | `MQC_REQ_CAS_COR_0020` | A recorded response that withheld content states the provider's own reason for withholding it, so a refusal is not read as a model failure |
@@ -902,6 +903,8 @@ Categories: **P** positive, **N** negative, **B** boundary.
 | `115209` | P | `the_roster_timeout_reaches_the_candidate_plan` (4.13.3) |
 | `115210` | P | `the_roster_timeout_reaches_the_judge_channel` (4.13.3) |
 | `115211` | N | `an_engine_the_roster_does_not_name_still_has_a_timeout` (4.13.3) |
+| `115212` | P | `the_504_retry_step_reaches_the_candidate_plan` (4.13.3) |
+| `115213` | P | `the_504_retry_step_reaches_the_judge_channel` (4.13.3) |
 | `115405` | N | `an_inventory_row_without_an_implementation_is_reported` |
 | `115412` | N | `a_mislabelled_derivable_family_is_reported` |
 | `115413` | N | `a_document_outside_the_register_is_reported` |

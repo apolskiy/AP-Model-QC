@@ -2054,6 +2054,20 @@ harness default, so no request goes without a timeout.
 
 Requirement: `MQC_REQ_CAS_PRE_0026`.
 
+**A 504's retry adds the run's step to that timeout.** The harness sends a
+request answered `504` once more, at the roster timeout plus the step, and
+`--gateway-timeout-retry-sec` sets the step, 60 seconds by default (harness
+`tier2_execution.md` section 8.5.8). The plans carry it, so this repository
+passes the flag's value into `dispatch_plan` and into the plan `_channel`
+builds the judge channel from, where it is part of the cache key.
+
+| Case | Asserts |
+|---|---|
+| `115212` | The plan `dispatch_plan` builds carries `--gateway-timeout-retry-sec`, and 60 where the flag is absent |
+| `115213` | The judge channel this repository builds carries the same step, and two steps build two channels |
+
+Requirement: `MQC_REQ_CAS_PRE_0027`.
+
 #### 4.13.4 Each run's request timings are committed under `records/timings/`
 
 Added 2026-12-03 at the project owner's ruling that each engine's candidate
