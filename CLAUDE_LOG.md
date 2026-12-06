@@ -11132,3 +11132,23 @@ change alters retries, not what a judge is sent.
 **Verified.** Every batch's cases passed. Replay -> replay of claude's graded
 corpus exit 0, 96 passed, 0 failed, 0 skipped. grok and openai follow, one
 at a time.
+
+## 2026-12-05: grok's judgements remade by gemini-4-carbon
+
+grok's P2-P4 skipped for the same reason as claude's: argon made its gemini
+judgements. Its recorded responses were judged live by gemini-4-carbon against
+harness `2d3b159`, `--max-spend 1.00` per run, in batches of ten and the
+hidden-passage cases in threes, which no run's ceiling stopped.
+
+**All 177 judgements now name `gemini-4-carbon`**; none is left on argon.
+Eight scores changed, all down: three `mat_experience_stated` 5 to 3, and five
+hidden-passage judgements 5 to 4. No case changed its outcome.
+
+**A memory stop, and a wrong first reading.** The run was stopped for low
+memory after its first batch had passed whole, so it resumed at the second
+and nothing was judged twice. Its P0/P1 replay, which writes the carry file,
+first ran without the graded marker and skipped ten security cases on unmet
+prerequisites; run with the marker, as claude's was, it passed 26 of 26.
+
+**Verified.** Every batch's cases passed, 62 of 62. Replay -> replay of
+grok's graded corpus exit 0, 96 passed, 0 failed, 0 skipped.
