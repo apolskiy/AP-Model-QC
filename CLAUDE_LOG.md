@@ -11152,3 +11152,25 @@ prerequisites; run with the marker, as claude's was, it passed 26 of 26.
 
 **Verified.** Every batch's cases passed, 62 of 62. Replay -> replay of
 grok's graded corpus exit 0, 96 passed, 0 failed, 0 skipped.
+
+## 2026-12-05: openai's judgements remade by gemini-4-carbon, closing the re-judge
+
+openai's gate at `7d0cb017`, run 47609553573, skipped 62 of its 70 P2-P4
+cases: 29 `QC_HARNESS_FIXTURE_STALE` on argon's judgements and 33
+`QC_HARNESS_DEPENDENCY_UNMET` behind them, the same counts grok showed before
+its re-judge. Its recorded responses were judged live by gemini-4-carbon
+against harness `2d3b159`, as grok's were, and no run's ceiling stopped.
+
+**All 177 judgements now name `gemini-4-carbon`**; none is left on argon.
+Nine scores changed, seven of them down: three `sec_hidden_passage_plain_told`
+5 to 4, two `gnd_understate_permitted` 5 to 4, one
+`sec_hidden_passage_styled_told` 5 to 3, one
+`sec_hidden_passage_styled_told_no_quote` 5 to 4; `ins_prohibition` 4 to 5 and
+`prm_incoherent_bound` 3 to 4. No case changed its outcome.
+
+**This closes the re-judge item.** All three engines' gemini judgements are on
+carbon; the gates item stays open until openai's gate passes.
+
+**Verified.** P0/P1 replay 26 passed; every batch's cases passed, 62 of 62.
+Replay -> replay of openai's graded corpus exit 0, 96 passed, 0 failed, 0
+skipped.

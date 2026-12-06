@@ -32,8 +32,7 @@ is the arrangement the two document registers already use.
 
 | Item | Done when |
 |---|---|
-| All four gates green after the move to gemini-4-carbon | gemini green since run 47587664105 at `e78cae0c`. claude, grok and openai skip P2-P4 on judgements the argon judge made (runs 47587664116, 47587664149, 47587664084): no case failed. Done when the item below is committed and each gate passes |
-| The gemini-judged judgements of claude, grok and openai remade on carbon | Their candidate recordings replayed and judged live by gemini-4-carbon from the command line, one engine at a time in batches of 10 (owner's order 2026-12-05: claude, then grok, then openai), the judgements committed; calibration record `fb2b55fa` names carbon. claude and grok done 2026-12-05, 177 judgements each, replay green; openai to go |
+| All four gates green after the move to gemini-4-carbon | gemini, claude and grok green at `7d0cb017` (runs 47609553618, 47609553643, 47609553657). openai's P2-P4 skipped 62 on argon judgements there (run 47609553573): 29 stale, 33 behind them, no case failed. Its carbon judgements are in the commit after; done when openai's gate passes on it |
 | A full replay per engine | Each engine replays green on the new recordings and judgements |
 | Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
 
