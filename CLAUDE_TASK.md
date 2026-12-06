@@ -32,9 +32,8 @@ is the arrangement the two document registers already use.
 
 | Item | Done when |
 |---|---|
-| All four gates green after the move to gemini-4-carbon | Red since 2026-12-02 (runs 47167739597, 47167793290, 47167823272, 47167896248 at `f946841f`): no case failed; gemini skips every graded case on its stale candidate recordings, and claude, grok and openai skip P2-P4 on judgements the argon judge made. Done when the two items below are committed and each gate passes |
-| gemini's candidate recordings re-recorded on carbon | Recorded through `debug-cases-on-demand.yml` live, at most 20 cases a run (owner's choice 2026-12-03), and the artifacts committed. `evaluate-engine.yml` keeps no recording, so regression run 46994658662 re-recorded nothing. Waits on the harness's separate judge timeout and per-engine values, so the recording does not time out at 60 s: carbon's slowest reply took 220 s |
-| The gemini-judged judgements of claude, grok and openai remade on carbon | Their candidate recordings replayed and judged live by gemini-4-carbon, the judgements committed; calibration record `fb2b55fa` names carbon |
+| All four gates green after the move to gemini-4-carbon | gemini green since run 47587664105 at `e78cae0c`. claude, grok and openai skip P2-P4 on judgements the argon judge made (runs 47587664116, 47587664149, 47587664084): no case failed. Done when the item below is committed and each gate passes |
+| The gemini-judged judgements of claude, grok and openai remade on carbon | Their candidate recordings replayed and judged live by gemini-4-carbon from the command line, one engine at a time in batches of 10 (owner's order 2026-12-05: claude, then grok, then openai), the judgements committed; calibration record `fb2b55fa` names carbon. claude done 2026-12-05, 177 judgements, replay green; grok and openai to go |
 | A full replay per engine | Each engine replays green on the new recordings and judgements |
 | Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
 
@@ -43,4 +42,5 @@ is the arrangement the two document registers already use.
 
 | Item | Waiting on |
 |---|---|
+| Re-judging recorded responses in CI, and the runbook for it | An option of a manually dispatched run only, never taken by a scheduled run (owner, 2026-12-05): a run that replays an engine's candidate recordings, judges them live and keeps the judgements in its artifact, so an adopter of the demo can remake judgements after a judge change without a local checkout; with `model_running_jobs.md` instructions for the same from the command line. Designed in `consumer_ci.md` section 6.5 first. Held 2026-12-05 until the harness's 504 and timeout work is done |
 | Observations above a pair's new count | Ruled 2026-11-05: a live run outside CI updates the observations of a modified or new case, or one made stale by a major harness change; `record_fixture` already retires a pair's observations whose request changed (harness `tier2_execution.md` section 7.14). Observations of an unchanged request are not stale and are kept, except one beyond a first pass that holds, which `115820` reports (`consumer_ci.md` section 6.4.7) |

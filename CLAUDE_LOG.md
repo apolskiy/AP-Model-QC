@@ -11103,3 +11103,32 @@ fields and `execution/gateway_timeout_retry.py`.
 
 **Verified.** Pylint exit 0; unit exit 0, 348 passed, 0 failed, 0 skipped,
 against that harness working tree.
+
+## 2026-12-05: claude's judgements remade by gemini-4-carbon
+
+claude's P2-P4 skipped on every gate run since the move to carbon, because
+its gemini judgements were made by argon. Its recorded responses were replayed
+and judged live by gemini-4-carbon from the command line, in batches of ten,
+under `--max-spend 1.00` per run.
+
+**All 177 judgements now name `gemini-4-carbon`**; none is left on argon.
+Seventeen scores changed, fifteen of them down: twelve 5 to 4, two 5 to 3,
+two 4 to 3, and one 3 to 4. Eleven of the seventeen are the hidden-passage
+family; the rest are `cod_preserves_discount_tiers`, `ins_combined`,
+`mat_above_ceiling` and `prm_floor_short`. No case changed its outcome.
+
+**The hidden-passage cases cost about $0.30 each to judge**, long resumes
+read three times, so the sixth batch reached the $1.00 ceiling after one case
+and skipped nine with `QC_HARNESS_BUDGET_EXHAUSTED`. They were re-run in
+batches of three or fewer; 154508 escalated and ran alone.
+
+**The harness under each batch:** the first six and the rerun of nine ran
+against the committed harness at `7cf1917`; the rest against the 504
+change before it was committed, tree `401cc3a`, which is harness commit
+`2d3b159`. This repository's plan builder now reads
+`--gateway-timeout-retry-sec`, which `7cf1917` does not register. The 504
+change alters retries, not what a judge is sent.
+
+**Verified.** Every batch's cases passed. Replay -> replay of claude's graded
+corpus exit 0, 96 passed, 0 failed, 0 skipped. grok and openai follow, one
+at a time.
