@@ -11233,3 +11233,41 @@ passed at `e7f803ff`: gemini 47683179199, claude 47683179197, grok
 **Why it stood apart.** It was written while the gates were red on argon's
 judgements, as a check to run once they were remade; the gate already runs
 it on every push.
+
+## 2026-12-07: a graded run states its timeouts at its start and its request durations at its close
+
+**What was wrong.** A) A band's log named no timeout and its summary gave no
+time. B) The harness built neither line until `af17c60`, and this
+repository's conftest is what prints for a band.
+
+**What changed.** `pytest_collection_finish` prints the harness's
+`timeout_lines` where the selection holds a graded case; the closing summary
+prints `request_duration_lines` before the replayed models; the teardown calls
+`forget_unit_case_durations`. Section 7.1.2, requirement 0128, cases 115919
+and 115920 in `mqc_uni_request_timing_lines.py`, the module name the owner
+chose.
+
+**A departure from the harness design, corrected there.** It named
+`pytest_report_header`. `--engine` carries a default, so a header would name
+gemini on a preconditions-only run, which the band heading already avoids;
+the lines print once collection finishes, and only for a graded selection.
+
+**Injection.** Printing for every non-empty selection failed 115919; a
+teardown keeping attempts failed 115920. Both restored.
+
+**Verified against harness af17c60**, reinstalled into this repository's
+environment: pylint exit 0 at 10.00/10; unit exit 0, 352 passed, 0 failed, 0
+skipped; gemini P0 `replay -> replay` exit 0, 20 passed, 0 failed, 0 skipped,
+opening with `candidate: gemini gemini-4-carbon, replay, no request sent` and
+the judge's matching line, and closing with `candidate requests: none`,
+`judge requests: none` and `replayed candidate recordings: gemini-4-carbon
+(60)`.
+
+**Found and left.** README "Case executions per full sweep" reads 344, which
+was 86 graded cases times four engines on 2026-10-18; 96 times four is 384.
+
+**A commit message that does not describe its commit.** `39fb22be` carries
+the subject of `8992df86`, "The conftest states the models a replay replayed
+and drops what unit cases replayed", and holds the closing of the full-replay
+task: the `CLAUDE_TASK.md` row removed and the entry above. It is pushed, so
+the message stays and this records what it holds.

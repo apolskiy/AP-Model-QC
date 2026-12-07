@@ -56,6 +56,7 @@ from cmn.environments import (
 )
 from cmn.band_summary import Alarms, Heading, result_lines, skipped_cases_from
 from cmn.calibration_runs import deselect_unrequested_calibration
+from cmn.config import packaged_roster_path
 from cmn.broken import broken_count, broken_detail_lines, mark_broken, refuse_broken
 from cmn.credential_file_loader import load_env_file, warn_orphan_credentials
 from cmn.emission import begin_case, publish_result
@@ -99,6 +100,8 @@ from cmn.case_steps import begin_case_steps, record_assertion, record_call
 from execution.adapters.registry import credential_variables
 from execution.preflight import served_facts
 from execution.replayed_models import forget_unit_case_replays, replayed_model_lines
+from execution.request_durations import forget_unit_case_durations, request_duration_lines
+from execution.timeout_in_force import timeout_lines
 
 # EVERY ASSERTION A PRECONDITION REACHES IS A RECORDED STEP, including those in
 # the support modules (harness harness_test_taxonomy.md section 8.2.4). So
@@ -333,9 +336,9 @@ def pytest_assertion_pass(item: pytest.Item, lineno: int, orig: str, expl: str) 
 
 
 def pytest_runtest_teardown(item: pytest.Item) -> None:
-    """Drop a unit case's replays from the tally the closing lines read.
+    """Drop a unit case's replays and request durations from the tallies the closing lines read.
 
-    Design: ``consumer_ci.md`` section 7.1.1.
+    Design: ``consumer_ci.md`` sections 7.1.1 and 7.1.2.
 
     Args:
         item (pytest.Item): The test finishing.
@@ -344,6 +347,34 @@ def pytest_runtest_teardown(item: pytest.Item) -> None:
         None
     """
     forget_unit_case_replays(item)
+    forget_unit_case_durations(item)
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    """Print the timeout in force per role, where the selection holds a graded case.
+
+    Design: ``consumer_ci.md`` section 7.1.2.
+
+    Args:
+        session (pytest.Session): The run, whose selection is final.
+
+    Returns:
+        None
+    """
+    if all(is_precondition(item.nodeid) for item in session.items):
+        return
+    config = session.config
+    lines = timeout_lines(
+        packaged_roster_path(),
+        engine=str(config.getoption("--engine") or ""),
+        mode=str(config.getoption("--mode") or ""),
+        judge_engine=str(config.getoption("--judge-engine") or ""),
+        judge_mode=str(config.getoption("--judge-mode") or ""),
+    )
+    reporter = config.pluginmanager.get_plugin("terminalreporter")
+    if reporter is not None:
+        for line in lines:
+            reporter.write_line(line)
 
 
 @pytest.hookimpl(hookwrapper=True)
@@ -523,9 +554,10 @@ def pytest_terminal_summary(
     ).foundation_questions()
     # AN ENDED JOB LEADS, being where the investigation starts (harness
     # `tier2_execution.md` section 8.3.4). THE MODELS REPLAYED close it, with a
-    # warning where one differs from the run's (section 7.1.1).
+    # warning where one differs from the run's (section 7.1.1), after the
+    # request durations (section 7.1.2).
     for line in [
         *ended_job_lines(config), *questions, *lines, *broken_detail_lines(stats),
-        *replayed_model_lines(),
+        *request_duration_lines(), *replayed_model_lines(),
     ]:
         terminalreporter.write_line(line)

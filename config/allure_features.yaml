@@ -85,6 +85,7 @@ modules:
   tests/cases/mqc_uni_withheld_judge.py: Recording coverage
   tests/cases/mqc_uni_stopped_judge.py: Recording coverage
   tests/cases/mqc_uni_replayed_models.py: Recording coverage
+  tests/cases/mqc_uni_request_timing_lines.py: Recording coverage
   tests/cases/mqc_uni_partial_recording.py: Recording coverage
   tests/cases/mqc_uni_judge_material.py: Recording coverage
   tests/cases/mqc_uni_judge_wire.py: Recording coverage

@@ -1643,6 +1643,8 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115909` | N | `a_job_ended_on_a_failure_exits_3_whatever_else_passed` (6.4.5) |
 | `115917` | P | `the_closing_summary_prints_the_replayed_models` (7.1.1) |
 | `115918` | N | `a_unit_case_leaves_no_replayed_models_behind` (7.1.1) |
+| `115919` | B | `a_graded_selection_opens_with_the_timeout_lines` (7.1.2) |
+| `115920` | P | `the_closing_summary_prints_the_request_durations` (7.1.2) |
 | `115791` | P | `the_harness_failure_lister_is_reachable_from_this_repository` (4.24.1) |
 | `115793` | N | `a_finding_whose_case_skipped_is_not_resolved_upstream` (9.4.9) |
 | ~~`115794`~~ | | ~~`a_withdrawn_finding_is_not_resolved_upstream`~~. **Retired 2026-11-06** with `withdrawn` (section 9.4.11). The identifier stays retired |
@@ -1652,7 +1654,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 246 cases, 173 negative, 58 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 248 cases, 173 negative, 59 positive, 16 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4192,6 +4194,28 @@ so a unit case's synthetic replays never reach the lines.
 produce is not in any recording, so the replay cannot catch or remove it.
 
 Cases `115917` and `115918`; requirement `MQC_REQ_CAS_CI_0127`.
+
+#### 7.1.2 A graded run states its timeouts at its start and its request durations at its close
+
+Added 2026-12-07, closing the harness task "The timeout in force is logged"
+on this side.
+
+**At its start, one line per role** (harness `tier2_execution.md` section
+7.15.12): the engine, the model, the mode and the timeout in force, or that a
+replayed role sends no request. This repository's conftest prints the
+harness's `timeout_lines` from `pytest_collection_finish`, once the selection
+is known, and **only where the selection holds a graded case**: `--engine`
+carries a default, so a preconditions-only run would otherwise name an engine
+it never contacts, which is the reason the band heading already leaves it out.
+
+**At its close, one line per role** (section 7.15.13): the count, median,
+mean, p95 and max of every attempt the run sent and how many reached their
+timeout, or `none`. The closing summary prints the harness's
+`request_duration_lines` after the counts and before the replayed models, and
+`pytest_runtest_teardown` calls `forget_unit_case_durations`, so a unit case's
+doubles never reach them.
+
+Cases `115919` and `115920`; requirement `MQC_REQ_CAS_CI_0128`.
 
 ### 7.2 They run in sequence, and a red job stops the regression run
 

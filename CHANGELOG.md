@@ -40,6 +40,24 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A graded run states its timeouts at its start and its request durations at its close, 2026-12-07
+
+**Why.** A band's log named no timeout and its summary gave no time, so a
+request ending at its deadline was read against a value looked up after the
+run, and requests running near their timeout were found only by someone who
+looked. The harness builds both sets of lines; this repository's conftest is
+what prints them.
+
+**What changed.**
+- `conftest.py`: `pytest_collection_finish` prints the harness's
+  `timeout_lines`, one per role, where the selection holds a graded case; a
+  preconditions-only run prints none, `--engine` carrying a default. The
+  closing summary prints `request_duration_lines` after the counts and before
+  the replayed models, and the teardown calls `forget_unit_case_durations`.
+- `consumer_ci.md` section 7.1.2, requirement `MQC_REQ_CAS_CI_0128`, cases
+  `115919` and `115920` in `tests/cases/mqc_uni_request_timing_lines.py`.
+- README: 346 preconditions, from 344, and 294 requirements, from 293.
+
 ### A replay gate names the models it replayed, and a roster change no longer turns it red, 2026-12-07
 
 **Why.** Naming a new model in the roster made every recording and judgement
