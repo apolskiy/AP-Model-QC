@@ -32,7 +32,6 @@ is the arrangement the two document registers already use.
 
 | Item | Done when |
 |---|---|
-| A full replay per engine | Each engine replays green on the new recordings and judgements |
 | Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
 
 

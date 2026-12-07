@@ -11219,3 +11219,17 @@ a scheduled run, is held for later.
 replay -> replay of the graded corpus exit 0 on each engine, 96 passed, 0
 passw, 0 failed, 0 skipped, each stating its candidate model with 288
 recordings and `gemini-4-carbon` with 177 judgements, and no warning.
+
+## 2026-12-07: the full replay per engine is the gate, and it held at e7f803ff
+
+**The item closed.** `CLAUDE_TASK.md` carried "A full replay per engine,
+done when each engine replays green on the new recordings and judgements".
+Each `gate-<engine>.yml` calls `gate-target.yml`, which runs the
+preconditions and then bands P0, P1 and P2-P4 as `replay -> replay` on both
+operating systems, so a green gate is that engine's full replay. All four
+passed at `e7f803ff`: gemini 47683179199, claude 47683179197, grok
+47683179105, openai 47683179151. The row is removed.
+
+**Why it stood apart.** It was written while the gates were red on argon's
+judgements, as a check to run once they were remade; the gate already runs
+it on every push.
