@@ -32,7 +32,7 @@ is the arrangement the two document registers already use.
 
 | Item | Done when |
 |---|---|
-| Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
+| A run's request timings are committed when asked | `commit_timings` and `collect-request-timings.yml` shipped 2026-12-07 (`consumer_ci.md` section 4.13.5). Done when one dispatched live run with `commit_timings` ticked commits its file to its branch, and one collector run with `commit` ticked commits the missing runs of both repositories, or, if it cannot read the harness's runs, the token it needs is set |
 | Re-judging recorded responses in CI | `rejudge-on-dispatch.yml` and `model_running_jobs.md` section 5.1 shipped 2026-12-07 (`consumer_ci.md` section 6.5.7). Done when a first dispatch on one engine, by gemini, passes its calibration check, judges live and leaves its judgements and timings in `rejudged-<engine>-by-gemini`, and those replay `replay -> replay` with no warning on judgements |
 
 

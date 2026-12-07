@@ -3,7 +3,7 @@
 """Support code reading the debug workflow, for the cases that check what it may spend.
 
 Created: 2026-11-14
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 This file contains the debug workflow's file name, its two job names, the
 environment its live job names and the limit on a live selection;
@@ -97,12 +97,16 @@ def debug_workflow() -> dict[str, Any]:
 
 
 def debug_jobs() -> dict[str, dict[str, Any]]:
-    """Return the debug workflow's jobs.
+    """Return the debug workflow's jobs that run cases, ``debug_replay`` and ``debug_live``.
+
+    The ``timings`` job runs none; ``mqc_uni_timings_workflows.py`` reads it
+    (``consumer_ci.md`` section 4.13.5).
 
     Returns:
-        dict: Job name to its definition.
+        dict: Job name to its definition, for every job named ``debug_``.
     """
-    return jobs(debug_workflow())
+    return {name: job for name, job in jobs(debug_workflow()).items()
+            if name.startswith("debug_")}
 
 
 def dispatch_inputs() -> dict[str, Any]:

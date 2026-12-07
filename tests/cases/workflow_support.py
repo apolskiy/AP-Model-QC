@@ -3,11 +3,14 @@
 """Support code reading the CI workflow definitions, for the cases that check them.
 
 Created: 2026-10-03
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 This file contains ``load``, ``jobs`` and ``needs``, which parse a workflow and its job
-graph; ``run_lines``, which returns each step's run body, following a local ``uses:``
-and reading each input reference there as the value the step passed;
+graph; ``triggers`` and ``dispatch_inputs_of``, which read what starts a workflow;
+``sends_prompts`` and ``writes_contents``, which read whether a workflow reaches a live
+environment and whether a job holds write; ``run_lines``, which returns each step's
+run body, following a local ``uses:`` and reading each input reference there as the
+value the step passed;
 ``selects_a_graded_marker`` and ``graded_invocations``, which find the pytest calls that
 run graded cases; ``floor_conditions``, ``band_action_inputs`` and
 ``band_definition_runs``, which read the shared band definition; and
@@ -79,6 +82,69 @@ def needs(job: dict[str, Any]) -> list[str]:
     """
     declared = job.get("needs") or []
     return [declared] if isinstance(declared, str) else list(declared)
+
+
+# THE ENVIRONMENTS HOLDING PROVIDER KEYS: a job naming one sends prompts.
+LIVE_ENVIRONMENTS: Final[frozenset[str]] = frozenset({"live", "debug_live"})
+
+
+def triggers(workflow: dict[str, Any]) -> dict[str, Any]:
+    """Return a workflow's triggers, however the parser keyed ``on``.
+
+    Args:
+        workflow (dict): A parsed workflow.
+
+    Returns:
+        dict: The triggers, empty where none are declared.
+    """
+    declared = workflow.get(True) or workflow.get("on") or {}
+    return declared if isinstance(declared, dict) else {str(declared): {}}
+
+
+def dispatch_inputs_of(workflow: dict[str, Any]) -> dict[str, Any]:
+    """Return a workflow's dispatch inputs.
+
+    Args:
+        workflow (dict): A parsed workflow.
+
+    Returns:
+        dict: The inputs, empty where the workflow is not dispatched.
+    """
+    return (triggers(workflow).get("workflow_dispatch") or {}).get("inputs") or {}
+
+
+def sends_prompts(name: str) -> bool:
+    """Return whether a workflow has a job in a live environment, itself or by a call.
+
+    Args:
+        name (str): The workflow's file name.
+
+    Returns:
+        bool: True when one of its jobs, or of a workflow it calls, names an
+        environment holding provider keys.
+    """
+    for job in jobs(load(name)).values():
+        declared = job.get("environment") or ""
+        environment = declared.get("name") if isinstance(declared, dict) else declared
+        if environment in LIVE_ENVIRONMENTS:
+            return True
+        called = str(job.get("uses") or "")
+        if called.startswith("./.github/workflows/") and sends_prompts(called.rsplit("/", 1)[1]):
+            return True
+    return False
+
+
+def writes_contents(job: dict[str, Any]) -> bool:
+    """Return whether a job asks for write on the repository's contents.
+
+    Args:
+        job (dict): A parsed job.
+
+    Returns:
+        bool: True when its permissions give ``contents: write``.
+    """
+    permissions = job.get("permissions") or {}
+    return isinstance(permissions, dict) and permissions.get("contents") == "write"
 
 
 def run_lines(job: dict[str, Any], root: Optional[Path] = None) -> list[str]:

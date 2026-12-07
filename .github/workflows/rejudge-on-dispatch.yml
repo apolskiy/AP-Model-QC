@@ -49,6 +49,13 @@ on:
         default: ubuntu-26.04
         type: choice
         options: [ubuntu-26.04, windows-latest]
+      # OFF BY DEFAULT. The timings only; a judgement is never committed here.
+      # consumer_ci.md section 4.13.5.
+      commit_timings:
+        description: "Commit this run's request timings to records/timings/ on its branch"
+        required: false
+        default: false
+        type: boolean
 
 run-name: "REJUDGE (no verdict) ${{ inputs.engine }} by ${{ inputs.judge }} on ${{ github.ref_name }}, ${{ inputs.os }}"
 
@@ -287,3 +294,24 @@ jobs:
             echo "under judgements/, each at its path in this repository. Replay them"
             echo "replay -> replay, then commit them. model_running_jobs.md section 5.1."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # WHEN THE PERSON DISPATCHING ASKED: the request timings, and nothing the
+  # judge wrote. It sends no prompt, reads no provider key, and is the only
+  # job of this workflow holding write. consumer_ci.md section 4.13.5.
+  timings:
+    name: commit the request timings
+    needs: [resolve, rejudge]
+    if: ${{ always() && inputs.commit_timings == true }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/commit-timings
+        with:
+          harness_repository: ${{ needs.resolve.outputs.harness_repository }}
+          harness_sha: ${{ needs.resolve.outputs.harness_sha }}
+          workflow: rejudge-on-dispatch.yml
+          branch: ${{ github.ref_name }}
+          case_ref: ${{ github.sha }}

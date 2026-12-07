@@ -3,7 +3,7 @@
 """Support code reading the banded regression run, for the cases that check it.
 
 Created: 2026-11-12
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 This file contains the pair names, candidate mode then judge mode;
 ``STAGES``, ``BANDS`` and ``BAND_SUFFIXES``, the regression run's three
@@ -268,7 +268,8 @@ def claude_judged_callers(engines: tuple[str, ...], uncounted: str) -> dict[str,
         uncounted (str): The filename suffix of a cadence that is not counted.
 
     Returns:
-        dict[str, list[str]]: Engine to the judge each of its callers' jobs passes.
+        dict[str, list[str]]: Engine to the judge each of its callers' jobs
+        calling the regression run passes; the timings job calls nothing.
     """
     return {
         engine: [
@@ -276,6 +277,7 @@ def claude_judged_callers(engines: tuple[str, ...], uncounted: str) -> dict[str,
             for found in sorted(WORKFLOWS.glob(f"evaluate-{engine}-by-claude-*.yml"))
             if not found.stem.endswith(uncounted)
             for job in jobs(load(found.name)).values()
+            if str(job.get("uses") or "").endswith("/evaluate-engine.yml")
         ]
         for engine in engines
     }

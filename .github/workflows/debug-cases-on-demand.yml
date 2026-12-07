@@ -106,6 +106,14 @@ on:
         default: ubuntu-26.04
         type: choice
         options: [ubuntu-26.04, windows-latest]
+      # OFF BY DEFAULT. A live run's timings, committed to the branch it ran
+      # on; a replay run sends no request and commits nothing.
+      # consumer_ci.md section 4.13.5.
+      commit_timings:
+        description: "Live: commit this run's request timings to records/timings/ on case_ref"
+        required: false
+        default: false
+        type: boolean
 
 # THE ENGINE AFTER THE MODE, and unjudged after it when the judge input says
 # so, so four engines' runs of the same cases are told apart from the list.
@@ -328,6 +336,9 @@ jobs:
     # the regression run names, admits main alone and asks nobody.
     # consumer_ci.md section 6.5.
     environment: debug_live
+    outputs:
+      harness_repository: ${{ steps.pin.outputs.harness_repository }}
+      harness_sha: ${{ steps.pin.outputs.harness_sha }}
     steps:
       # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
       # attempts never share artifacts. Dispatch a fresh run instead, and both
@@ -450,7 +461,10 @@ jobs:
           # durable record does not depend on a negative match.
           name: scratch-debug-cases-${{ github.run_id }}
           path: debug-artifacts/
-          retention-days: 14
+          # NINETY DAYS, GITHUB'S MOST, so a live run's request timings are
+          # still there when collect-request-timings.yml runs.
+          # consumer_ci.md section 4.13.5.
+          retention-days: 90
 
       - name: Write the debug summary
         if: always()
@@ -487,3 +501,26 @@ jobs:
             echo "recordings/, each at its path in this repository. Commit one to"
             echo "make it the case's base recording. consumer_ci.md section 6.5."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # WHEN THE PERSON DISPATCHING ASKED, after the live run whatever it
+  # concluded, to the branch it ran on. It sends no prompt and reads no
+  # provider key, and is the only job of this workflow holding write.
+  timings:
+    name: commit the request timings
+    needs: debug_live
+    if: ${{ always() && inputs.commit_timings == true && needs.debug_live.result != 'skipped' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.case_ref || github.ref }}
+      - uses: ./.github/actions/commit-timings
+        with:
+          harness_repository: ${{ needs.debug_live.outputs.harness_repository }}
+          harness_sha: ${{ needs.debug_live.outputs.harness_sha }}
+          workflow: debug-cases-on-demand.yml
+          branch: ${{ inputs.case_ref || github.ref_name }}
+          case_ref: ${{ github.sha }}

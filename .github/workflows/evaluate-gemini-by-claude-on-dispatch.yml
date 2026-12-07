@@ -49,6 +49,13 @@ on:
         options:
           - ubuntu-26.04
           - windows-latest
+      # OFF BY DEFAULT, so only a person asking commits this run's timings.
+      # consumer_ci.md section 4.13.5.
+      commit_timings:
+        description: "Commit this run's request timings to records/timings/ on its branch"
+        required: false
+        default: false
+        type: boolean
 
 # NOT cancel-in-progress, and KEYED WITH THE JUDGE. A cancelled live run yields
 # partial artifacts, which A6 forbids presenting as complete. The judge is in
@@ -72,3 +79,23 @@ jobs:
       judge: claude
       os: ${{ inputs.os || 'ubuntu-26.04' }}
     secrets: inherit
+
+  # THE ONLY JOB HOLDING WRITE. It sends no prompt and reads no provider key,
+  # and runs after the regression run whatever it concluded.
+  timings:
+    name: commit the request timings
+    needs: regression
+    if: ${{ always() && inputs.commit_timings == true }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/commit-timings
+        with:
+          harness_repository: ${{ needs.regression.outputs.harness_repository }}
+          harness_sha: ${{ needs.regression.outputs.harness_sha }}
+          workflow: evaluate-gemini-by-claude-on-dispatch.yml
+          branch: ${{ github.ref_name }}
+          case_ref: ${{ github.sha }}

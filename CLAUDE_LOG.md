@@ -11305,3 +11305,48 @@ failed 115925. All restored.
 
 **Not yet run.** The task stays open until a first dispatch on one engine
 succeeds.
+
+## 2026-12-07: a run's request timings are committed when asked, and a collector takes the rest
+
+**What was wrong.** A) Request timings reached `records/timings/` only by a
+one-off backfill, and a live debug run's artifact, which holds them, expired
+after 14 days. B) No workflow ran the extraction tool, and the task row as
+written would have had every live run commit.
+
+**The rulings.** The owner asked why existing jobs' timings could not be used:
+they can, being in every live run's artifacts. Ruled: an option on a
+dispatched run, disabled by default, never by a schedule; live debug
+artifacts kept 90 days; the input on every live workflow; a collector,
+`collect-request-timings.yml`, for runs already made. The harness keeps its
+rule of storing no result of its own: this repository's collector reads the
+harness's two live workflows and keeps their timings under
+`records/timings/harness/`. The owner chose the file names.
+
+**What changed.** The input and a `timings` job on the eight regression
+callers, the calibration workflow, the debug and the re-judge workflows; the
+shared action; the collector workflow and tool; 90 days on `debug_live`'s
+artifact; section 4.13.5, runbook 4.6, requirements 0130 and 0131, cases
+115926 to 115936. The four claude-judged callers were found in the middle
+of the work, not in the design's first table, which named four callers.
+
+**What the repository's own checks caught first.** `115704`: the action's
+install named no resolved commit, and the check could not read an output a
+called workflow declares, which is a legitimate route; the check now reads
+it. Seven debug cases read every job of the debug workflow and took the
+`timings` job for a debug job; they now read the jobs named `debug_`.
+`115858` read the timings job as a regression call. `115711`: support code
+in the two case modules, moved to `workflow_support.py` and the new
+`collect_timings_support.py`. The `timings` job was first placed inside
+`debug_live`'s steps, splitting the job; actionlint found it.
+
+**Injection.** `commit_timings` defaulting to true failed 115926; an
+environment on the re-judge's timings job failed 115927; write on
+`debug_live` failed 115928; the collector committing on `always()` failed
+115929; 14 days on `debug_live` failed 115930. In the tool: dropping the kept
+check failed 115931, `>` for `>=` on the first day 115932, swapping the
+harness directory 115933, keeping an empty file 115934, an empty harness
+commit 115935, and exit 0 on an unreadable list 115936. All restored.
+
+**Not yet run.** Neither route has run in CI. Whether this repository's
+token can read the harness's artifacts is to be seen on the first collector
+run.

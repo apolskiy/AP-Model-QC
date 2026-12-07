@@ -3,7 +3,7 @@
 """Unit preconditions for what this repository's CI workflows must and must not do.
 
 Created: 2026-09-26
-Last updated: 2026-11-14
+Last updated: 2026-12-07
 
 This file contains ten cases over the workflow definitions, read through
 ``workflow_support``. ``TestMQCWorkflowProperties`` checks the debug workflow yields no
@@ -598,7 +598,15 @@ class TestMQCResolveObligation:
                 f"{workflow} job {job_name!r} reads an output of "
                 f"{producer!r} without needing it, so it expands to empty"
             )
-            declared = (jobs.get(producer) or {}).get("outputs") or {}
+            # A JOB CALLING A WORKFLOW PUBLISHES WHAT THAT WORKFLOW DECLARES,
+            # as the regression callers' timings jobs read it (section 4.13.5).
+            producing = jobs.get(producer) or {}
+            declared = producing.get("outputs") or {}
+            called = str(producing.get("uses") or "")
+            if called.startswith("./.github/workflows/"):
+                triggers = _load(called.rsplit("/", 1)[1])
+                declared = ((triggers.get(True) or triggers.get("on") or {})
+                            .get("workflow_call") or {}).get("outputs") or {}
             assert "harness_sha" in declared, (
                 f"{workflow} job {producer!r} publishes no harness_sha"
             )

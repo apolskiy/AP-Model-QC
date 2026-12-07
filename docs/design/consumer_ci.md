@@ -1651,6 +1651,17 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115923` | N | `a_rejudge_run_spending_beyond_its_judge_is_reported` (6.5.7) |
 | `115924` | N | `a_rejudge_run_discarding_its_judgements_is_reported` (6.5.7) |
 | `115925` | N | `a_rejudge_run_claiming_a_verdict_is_reported` (6.5.7) |
+| `115926` | N | `a_live_workflow_without_commit_timings_is_reported` (4.13.5) |
+| `115927` | N | `a_timings_job_reaching_beyond_its_commit_is_reported` (4.13.5) |
+| `115928` | N | `a_live_job_holding_write_is_reported` (4.13.5) |
+| `115929` | N | `a_collector_anyone_but_a_person_could_start_is_reported` (4.13.5) |
+| `115930` | B | `a_live_debug_artifact_kept_under_ninety_days_is_reported` (4.13.5) |
+| `115931` | N | `a_run_whose_timings_are_kept_collected_again_is_reported` (4.13.5) |
+| `115932` | B | `a_run_made_on_the_first_day_read_is_collected` (4.13.5) |
+| `115933` | N | `a_harness_run_kept_outside_its_directory_is_reported` (4.13.5) |
+| `115934` | N | `a_run_that_sent_no_request_leaving_a_file_is_reported` (4.13.5) |
+| `115935` | P | `the_collector_writes_the_missing_runs_of_both_repositories` (4.13.5) |
+| `115936` | N | `an_unreadable_run_list_collecting_anyway_is_reported` (4.13.5) |
 | `115791` | P | `the_harness_failure_lister_is_reachable_from_this_repository` (4.24.1) |
 | `115793` | N | `a_finding_whose_case_skipped_is_not_resolved_upstream` (9.4.9) |
 | ~~`115794`~~ | | ~~`a_withdrawn_finding_is_not_resolved_upstream`~~. **Retired 2026-11-06** with `withdrawn` (section 9.4.11). The identifier stays retired |
@@ -1660,7 +1671,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 253 cases, 177 negative, 60 positive, 16 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 264 cases, 185 negative, 61 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -2097,6 +2108,89 @@ contents at the same path and main's copy stands.
 **Backfilled 2026-12-03** from the 35 live runs since wire capture began on
 2026-11-20: 5,843 successful requests. The six runs before that hold no
 attempts.
+
+#### 4.13.5 A run's timings are committed when a person asks, and a collector takes the rest
+
+Added 2026-12-07 at the project owner's ruling: a person starting a run can
+have its timings committed, nothing commits them by default, and the timings
+of runs already made are collected from their artifacts rather than lost.
+
+**Every live run already uploads what its timings are made from.** The
+exchange reports in its artifacts carry each attempt and its duration, which
+is how the 35 runs of section 4.13.4 were backfilled. **So no live job writes
+timings to the repository**: a run's timings reach git by one of two routes,
+each started by a person, and both run the harness's
+`tools/extract_request_timings.py`, a run's own `timings` job through the
+action `.github/actions/commit-timings/action.yml` and the collector through
+`tools/collect_request_timings.py`.
+
+| Route | Started by | Reads | Commits |
+|---|---|---|---|
+| `commit_timings`, a dispatch input, `false` by default | The person dispatching a live run | That run's artifacts, after its last live job | `records/timings/<run id>.jsonl` to the branch the run is on |
+| `collect-request-timings.yml` | A person, by dispatch only | Every live run of the table below still inside its artifacts' retention, and the harness's two live workflows | One commit of every file missing, to the branch it was started on, when its `commit` input is ticked |
+
+**A scheduled run never commits.** It has no inputs, so `commit_timings` is
+false, and its timings reach git through the collector.
+
+**The input is on every workflow that sends a prompt:**
+
+| Workflow | Its `timings` job follows |
+|---|---|
+| `evaluate-<engine>-scheduled.yml` and `evaluate-<engine>-by-claude-on-dispatch.yml`, eight callers | `regression`, the call to `evaluate-engine.yml` |
+| `calibrate-judge.yml`, and the `calibrate-<judge>.yml` callers passing it | `calibrate` |
+| `debug-cases-on-demand.yml` | `debug_live` |
+| `rejudge-on-dispatch.yml` | `rejudge`; its timings only, never its judgements (section 6.5.7) |
+
+**No live job is given write for this.** The `timings` job runs after the
+run's live jobs whatever they concluded, sends no prompt, names no
+environment and reads no provider key, so the rerun rule of section 3.12.1.4
+does not reach it. It is the only job holding write in the regression,
+debug and re-judge workflows. For the regression run it sits in the caller,
+beside `regression`, and `evaluate-engine.yml` keeps `contents: read`
+throughout, handing the caller the harness it resolved as outputs. The
+calibration workflow held write before this, to commit its record (section
+7.4.5), and is unchanged in that.
+
+**A run that sent no request commits nothing**, and a file already present is
+left alone, the tool's own rule (section 4.13.4). The commit is pulled with
+rebase before it is pushed, as `calibrate-judge.yml` pushes its record.
+
+**The collector reads the harness's live runs too**, from
+`debug-failures-on-demand.yml` and `diagnose-on-demand.yml`, and writes them
+under `records/timings/harness/`. The harness stores no result of its own and
+writes into no consumer (harness `testing-standards.md` section 5); reading
+its published artifacts is the read-only consumption that contract offers.
+
+**Its inputs:** `since`, a date, empty reading as far back as any artifact is
+kept, and `commit`, `false` by default, when the files are uploaded as an
+artifact instead. A run is skipped when its file exists. The harness commit
+is read from the reports where they carry it and is empty otherwise.
+
+**A live run's artifacts are kept 90 days**, GitHub's most for a public
+repository: `debug_live`'s went from 14. A replay debug run sends no request
+and keeps 14. **The collector has to run inside those 90 days**, or the
+oldest runs' timings are gone, which the regression run's summary states.
+
+**Reading the harness's artifacts is to be confirmed on the first collector
+run.** The token a run here is given is this repository's; if it cannot list
+or download the harness's runs, the collector stops with exit 4 naming the
+call, and it needs a read-only token for the harness.
+
+| Case | Asserts |
+|---|---|
+| `115926` | Every workflow the collector reads in this repository offers `commit_timings`, boolean, `false` by default |
+| `115927` | Each such workflow's `timings` job runs on `always()` and the input alone, names no environment, reads no provider key and runs `commit-timings` |
+| `115928` | No job but `timings` holds write in the regression callers, `evaluate-engine.yml`, the debug and the re-judge workflows |
+| `115929` | `collect-request-timings.yml` is started by a dispatch alone, its `commit` input is `false` by default, its commit step runs on that input, and it reads no provider key |
+| `115930` | `debug_live` keeps its artifact 90 days |
+| `115931` | A run whose file exists, or that has not completed, is not picked |
+| `115932` | A run made on the `since` day is picked and one made the day before is not |
+| `115933` | A harness run's file is under `records/timings/harness/`, this repository's under `records/timings/` |
+| `115934` | A run whose extraction wrote nothing leaves no file, and one whose artifacts are gone is reported so |
+| `115935` | The collector reads every live workflow of both repositories and writes each missing run, passing the harness commit the reports carry |
+| `115936` | A run list that cannot be read stops the collector with exit 4 and writes nothing after it |
+
+Requirements: `MQC_REQ_CAS_CI_0130`, `MQC_REQ_CAS_CI_0131`.
 
 ### 4.14 Confirming a quarantine entry, which is the only thing that can
 
@@ -4150,14 +4244,15 @@ the judgements.
 **`rejudge` runs in the `live` environment**, which admits `main` alone and
 holds the keys. Only the judge's key is read: the candidate replays.
 
-**It keeps what it judged, and commits nothing.** A live judge writes each
+**It keeps what it judged, and commits no judgement.** A live judge writes each
 judgement under `tests/fixtures/replay/`, and the job copies every file there
 the run added or changed into its artifact under `judgements/`, keeping each
 path, as `debug_live` does (section 6.5), whatever the run's outcome. Beside
 them go the band's reports and the request timings,
-`tools/extract_request_timings.py` run on them. **Committing is a person's
-decision**: the judgements are downloaded, replayed `replay -> replay`, and
-committed as one commit per engine.
+`tools/extract_request_timings.py` run on them. **Committing the judgements
+is a person's decision**: they are downloaded, replayed `replay -> replay`,
+and committed as one commit per engine. Its timings are committed when its
+`commit_timings` input is ticked, as any live run's are (section 4.13.5).
 
 **No verdict.** `replay -> live` judges recorded text and is not a finding
 about the model, which comes from `live -> live` alone (section 7.9). The run

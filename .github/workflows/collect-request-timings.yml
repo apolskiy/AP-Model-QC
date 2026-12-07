@@ -1,0 +1,105 @@
+# SPDX-FileCopyrightText: 2026 Aleksandr Polskiy
+# SPDX-License-Identifier: MIT
+# Collects the request timings of live runs already made, from their artifacts.
+#
+# Specified by docs/design/consumer_ci.md section 4.13.5.
+#
+# STARTED BY A PERSON AND NOTHING ELSE. It reads every live run of this
+# repository and of the harness whose timings records/timings/ does not hold,
+# and writes them with the harness's tools/extract_request_timings.py. A
+# scheduled live run commits no timings of its own, so this is how they reach
+# git, and it has to run inside the artifacts' 90 days.
+#
+# COMMITTING IS ASKED FOR. Off by default, the files are uploaded as an
+# artifact to read first; ticked, they are committed in one commit to the
+# branch this was started on.
+#
+# IT SENDS NO PROMPT AND READS NO PROVIDER KEY.
+name: collect-request-timings
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "First day of the runs read, YYYY-MM-DD. Empty reads every run whose artifacts are kept"
+        required: false
+        default: ""
+        type: string
+      commit:
+        description: "Commit the timings written to records/timings/ on this branch"
+        required: false
+        default: false
+        type: boolean
+
+run-name: "collect request timings on ${{ github.ref_name }}${{ inputs.commit && ', committing' || '' }}"
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PYTHON_VERSION: "3.14"
+  HARNESS_REPOSITORY: apolskiy/AP-Harness-QC
+
+jobs:
+  collect:
+    name: collect the request timings
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install PyYAML for the resolver
+        run: python -m pip install --quiet "pyyaml>=6.0,<7.0"
+      - name: Resolve the paired harness
+        id: pin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m tools.harness_pin --case-branch "${{ github.ref_name }}"
+      # THE HARNESS'S OWN CHECKOUT, for the tool the installed package does
+      # not carry.
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ steps.pin.outputs.harness_repository }}
+          ref: ${{ steps.pin.outputs.harness_sha }}
+          path: harness
+      - name: Install the resolved harness and this repository
+        run: |
+          python -m pip install --quiet \
+            "ap-harness-qc @ git+https://github.com/${{ steps.pin.outputs.harness_repository }}@${{ steps.pin.outputs.harness_sha }}"
+          python -m pip install --quiet --no-deps --editable "."
+
+      - name: Collect the timings of runs not yet kept
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SINCE: ${{ inputs.since }}
+        run: |
+          python -m tools.collect_request_timings \
+            --root . \
+            --model-repository "${{ github.repository }}" \
+            --harness-repository "${HARNESS_REPOSITORY}" \
+            --harness-tool harness/tools/extract_request_timings.py \
+            --since "${SINCE}"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: collected-request-timings-${{ github.run_id }}
+          path: records/timings/
+          retention-days: 14
+
+      - name: Commit the timings to the branch this ran on
+        if: inputs.commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add records/timings/
+          if git diff --cached --quiet; then
+            echo "no run's timings were missing"
+            exit 0
+          fi
+          written="$(git diff --cached --name-only | wc -l)"
+          git commit -m "Record the request timings of ${written} live run(s)"
+          git pull --rebase --quiet origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

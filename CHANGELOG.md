@@ -40,6 +40,40 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A run's request timings are committed when a person asks, and a collector takes the rest, 2026-12-07
+
+**Why.** Each live run's request durations lived only in its artifacts, which
+expire after 90 days, a live debug run's after 14. Only a one-off backfill
+had written them to `records/timings/`, and no workflow could.
+
+**What changed.**
+- `commit_timings`, a dispatch input `false` by default, on every workflow
+  that sends prompts: the eight regression callers, both calibration
+  workflows, `debug-cases-on-demand.yml` and `rejudge-on-dispatch.yml`. Ticked,
+  a `timings` job runs after the live jobs whatever they concluded, holding
+  no environment and no provider key, and commits
+  `records/timings/<run id>.jsonl` to the run's branch through the new
+  `.github/actions/commit-timings/action.yml`. A scheduled run has no inputs
+  and never commits. `evaluate-engine.yml` stays read-only and hands its
+  callers the resolved harness as outputs.
+- `collect-request-timings.yml`, dispatch only, and
+  `tools/collect_request_timings.py`: the timings of every completed live
+  run of this repository and of the harness not yet kept, the harness's under
+  `records/timings/harness/`, committed only when its `commit` input is
+  ticked.
+- A live debug run keeps its artifact 90 days, from 14. The regression run's
+  summary says the collector has to run inside 90 days.
+- `consumer_ci.md` section 4.13.5, and 6.5.7: the re-judge commits no
+  judgement. `model_running_jobs.md` section 4.6. Requirements
+  `MQC_REQ_CAS_CI_0130` and `0131`, cases `115926` to `115936` in
+  `tests/cases/mqc_uni_timings_workflows.py` and
+  `tests/cases/mqc_uni_collect_request_timings.py`.
+- `115704` reads an output a called workflow declares as its caller job's;
+  the debug cases read only the jobs that run cases; the claude-judged
+  caller check reads only the job calling the regression run.
+- README: 362 preconditions, from 351, and 297 requirements, from 295; the CI
+  row names both routes.
+
 ### A dispatched run judges an engine's recordings again and keeps the judgements, 2026-12-07
 
 **Why.** After a judge change every engine's judgements were made again from a

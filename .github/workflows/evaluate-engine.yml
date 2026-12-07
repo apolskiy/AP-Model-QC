@@ -55,6 +55,16 @@ on:
         required: false
         default: "ubuntu-26.04"
         type: string
+    # THE RESOLVED HARNESS, for the caller's timings job, which commits the
+    # run's request timings when asked and sits outside this workflow so that
+    # every job here stays read-only (section 4.13.5).
+    outputs:
+      harness_repository:
+        description: "The harness repository the run installed"
+        value: ${{ jobs.resolve.outputs.harness_repository }}
+      harness_sha:
+        description: "The harness commit the run installed"
+        value: ${{ jobs.resolve.outputs.harness_sha }}
 
 permissions:
   contents: read
@@ -557,4 +567,9 @@ jobs:
             echo "and P1 are release blocking and pass every case they selected;"
             echo "P2-P4 answers to the pass floor, and a skip counts as not passed"
             echo "in every band. Per A2 a model regression never blocks a merge."
+            echo ""
+            echo "**This run's request timings** stay in its artifacts for 90 days."
+            echo "Unless it was dispatched with commit_timings, run"
+            echo "collect-request-timings.yml inside that time to keep them"
+            echo "(section 4.13.5)."
           } >> "$GITHUB_STEP_SUMMARY"

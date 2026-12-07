@@ -318,7 +318,7 @@ shapes.
 | `mqc-reports-cases-<engine>-live-live-<band>-by-<judge>` | The regression run, one per band: `p0`, `p1`, `p2_p4`. Runs before 2026-11-14 also left `-replay-replay-<band>` and `-replay-live-<band>-by-<judge>` | 90 days |
 | `mqc-reports-calibration-<judge>` | A judge's calibration run | 90 days |
 | `mqc-reports-gate-<target>-*` | A gate run, per band | 90 days |
-| `scratch-debug-cases-<run id>` | `debug-cases-on-demand`; a live run adds `recordings/` | 14 days |
+| `scratch-debug-cases-<run id>` | `debug-cases-on-demand`; a live run adds `recordings/` | 90 days live, 14 days replay |
 
 **`mqc-reports-` is the durable prefix and `scratch-` is not.** A debug run is
 excluded from the record by three independent mechanisms: the name carries no
@@ -451,6 +451,37 @@ linted and no case could reach, and it read only `failure` elements, so a run
 whose cases broke printed nothing and read as clean.
 
 **Use Allure when the question is why**, and JUnit when the question is which.
+
+### 4.6 Keeping a run's request timings
+
+**Every live run's request durations are in its artifacts, and they expire
+with them after 90 days.** Two ways keep them in `records/timings/`, and
+nothing keeps them unless a person asks (`consumer_ci.md` section 4.13.5).
+
+**When you dispatch a live run**, tick `commit_timings`. It is on every
+workflow that sends prompts: the eight regression callers, both calibration
+workflows, `debug-cases-on-demand` and `rejudge-on-dispatch`. After the run,
+its `timings` job commits `records/timings/<run id>.jsonl` to the branch the
+run is on:
+
+```
+gh workflow run evaluate-gemini-scheduled.yml --ref main -f commit_timings=true
+```
+
+**For runs already made**, scheduled ones included, run the collector inside
+the 90 days. Without `commit` it uploads the files as an artifact to look at
+first; with it, it commits them in one commit to the branch it ran on:
+
+```
+gh workflow run collect-request-timings.yml --ref main -f since=2026-12-01 -f commit=true
+```
+
+It reads every live workflow here and the harness's two live workflows,
+writing the harness's runs under `records/timings/harness/`. A run already
+kept is skipped, a run that sent no request leaves no file, and a run whose
+artifacts are gone is listed in its log as gone. **A run list it cannot read
+stops it with exit 4**; if that is the harness's, the collector needs a
+read-only token for the harness repository.
 
 ---
 

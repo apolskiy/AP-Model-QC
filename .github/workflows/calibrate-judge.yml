@@ -28,6 +28,11 @@ on:
         required: false
         default: "1.00"
         type: string
+      commit_timings:
+        description: "Commit this run's request timings to records/timings/ on its branch"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -201,3 +206,21 @@ jobs:
           name: mqc-reports-calibration-${{ inputs.judge }}
           path: reports/
           retention-days: 90
+
+  # WHEN THE PERSON DISPATCHING ASKED, after the calibration whatever it
+  # concluded. It sends no prompt and reads no provider key.
+  # consumer_ci.md section 4.13.5.
+  timings:
+    name: commit the request timings
+    needs: [resolve, calibrate]
+    if: ${{ always() && inputs.commit_timings == true }}
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/commit-timings
+        with:
+          harness_repository: ${{ needs.resolve.outputs.harness_repository }}
+          harness_sha: ${{ needs.resolve.outputs.harness_sha }}
+          workflow: calibrate-${{ inputs.judge }}.yml
+          branch: ${{ github.ref_name }}
+          case_ref: ${{ github.sha }}

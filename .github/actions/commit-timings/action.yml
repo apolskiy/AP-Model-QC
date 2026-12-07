@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 Aleksandr Polskiy
+# SPDX-License-Identifier: MIT
+#
+# ONE RUN'S REQUEST TIMINGS, COMMITTED. Downloads every artifact this run
+# uploaded, runs the harness's tools/extract_request_timings.py over them, and
+# commits records/timings/<run id>.jsonl to the branch the run is on.
+#
+# USED BY A `timings` JOB ALONE, which runs after a run's live jobs when the
+# person dispatching it ticked commit_timings. That job sends no prompt and
+# reads no provider key, so it is the only job of the run holding write.
+#
+# A RUN THAT SENT NO REQUEST COMMITS NOTHING, and a file the branch already
+# holds is left as it is: a run's timings are written once.
+#
+# Specified by `docs/design/consumer_ci.md` section 4.13.5.
+name: Commit timings
+description: Extract this run's request timings from its artifacts and commit them
+
+inputs:
+  harness_repository:
+    description: "The harness repository the run installed, owner/name"
+    required: true
+  harness_sha:
+    description: "The harness commit the run installed. Empty commits nothing"
+    required: true
+  workflow:
+    description: "The workflow file the timings are recorded under, such as evaluate-gemini-scheduled.yml"
+    required: true
+  branch:
+    description: "The branch the timings are committed to, the one the run is on"
+    required: true
+  case_ref:
+    description: "This repository's commit the run tested"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # EVERY ARTIFACT OF THIS RUN. None at all, as when the run stopped before
+    # a live job, leaves the directory absent and the step below says so.
+    - name: Download this run's artifacts
+      uses: actions/download-artifact@v5
+      continue-on-error: true
+      with:
+        path: timings-reports
+
+    # THE HARNESS'S OWN CHECKOUT, at the run's commit, for the tool the
+    # installed package does not carry.
+    - name: Check out the harness the run installed
+      if: inputs.harness_sha != ''
+      uses: actions/checkout@v5
+      with:
+        repository: ${{ inputs.harness_repository }}
+        ref: ${{ inputs.harness_sha }}
+        path: timings-harness
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.14"
+
+    - name: Extract the timings and commit them
+      shell: bash
+      env:
+        HARNESS_SHA: ${{ inputs.harness_sha }}
+        WORKFLOW_FILE: ${{ inputs.workflow }}
+        BRANCH: ${{ inputs.branch }}
+        CASE_REF: ${{ inputs.case_ref }}
+      run: |
+        out="records/timings/${GITHUB_RUN_ID}.jsonl"
+        if [ -z "${HARNESS_SHA}" ]; then
+          echo "no harness was resolved, so no live job ran; nothing committed"
+          exit 0
+        fi
+        if [ ! -d timings-reports ]; then
+          echo "the run uploaded no artifact; nothing committed"
+          exit 0
+        fi
+        python -m pip install --quiet \
+          "ap-harness-qc @ git+https://github.com/${{ inputs.harness_repository }}@${{ inputs.harness_sha }}"
+        python timings-harness/tools/extract_request_timings.py \
+          --reports timings-reports \
+          --run-id "${GITHUB_RUN_ID}" \
+          --workflow "${WORKFLOW_FILE}" \
+          --code-ref "${HARNESS_SHA}" \
+          --case-ref "${CASE_REF}" \
+          --out "${out}"
+        if [ ! -s "${out}" ]; then
+          rm -f "${out}"
+          echo "the run sent no request; nothing committed"
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add "${out}"
+        if git diff --cached --quiet; then
+          echo "the timings of run ${GITHUB_RUN_ID} are already recorded"
+          exit 0
+        fi
+        git commit -m "Record the request timings of run ${GITHUB_RUN_ID}"
+        git pull --rebase --quiet origin "${BRANCH}"
+        git push origin "HEAD:${BRANCH}"
