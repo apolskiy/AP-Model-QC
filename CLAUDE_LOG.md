@@ -11174,3 +11174,48 @@ carbon; the gates item stays open until openai's gate passes.
 **Verified.** P0/P1 replay 26 passed; every batch's cases passed, 62 of 62.
 Replay -> replay of openai's graded corpus exit 0, 96 passed, 0 failed, 0
 skipped.
+
+## 2026-12-07: a replay gate names the models it replayed; all four gates green on carbon
+
+**The gates item closed.** At `e7f803ff` all four gates passed: gate-gemini
+47683179199, gate-claude 47683179197, gate-grok 47683179105 and gate-openai
+47683179151, openai's P2-P4 band no longer skipping on argon's judgements. The
+row is removed from `CLAUDE_TASK.md`.
+
+**What was wrong.** A) Moving gemini's judge to `gemini-4-carbon` turned every
+engine's replay gate red, and only a live re-judge of each engine's responses
+turned them green, at about $0.30 per hidden-passage case. B) Every harness
+adapter writes the model into the request and the request hash covered it, so
+a roster change made every recording and judgement stale.
+
+**The rulings.** The owner: "unless there is model specific behavior, or bugs
+pop up in live regression it should be completely transparent"; "Replay gate
+should always state which model recordings are replayed. And if it's different
+than current model, it should also log a warning about that stating current
+model and the replay model"; "calibration run is a must if judge model
+changes"; "Live run is still required". The harness carries the mechanism,
+commits `4164813` and `5e278b8`, the second after gate run 47748123360's
+windows unit job printed lines its ubuntu job did not; the owner chose "Reset
+after each unit case". Module name `tests/cases/mqc_uni_replayed_models.py`
+approved.
+
+**What changed.** `conftest.py` prints `replayed_model_lines` last in the
+closing summary and calls `forget_unit_case_replays` from a new
+`pytest_runtest_teardown`; `consumer_ci.md` section 7.1.1; requirement
+`MQC_REQ_CAS_CI_0127`; cases `115917` and `115918`. The README's judgements
+line said 531 judgements were on `gemini-4-argon`, which the three re-judges
+of 2026-12-06 had made untrue: counted from `tests/fixtures/replay`, 708 are
+by `gemini-4-carbon`, 177 per engine, and 9 by `claude-opus-5-5`.
+
+**Written failing first.** Before the conftest change 115917 failed on its own
+assertion, the summary writing nothing; with a teardown hook that kept the
+tally, 115918 failed listing the leftover line and its `WARNING`.
+
+**Still to do.** The CI re-judge option, by manual dispatch only and never on
+a scheduled run, is held for later.
+
+**Verified.** Against harness `5e278b8`: pylint exit 0 at 10.00/10; unit exit
+0, 350 passed, 0 failed, 0 skipped, printing no replayed-models line;
+replay -> replay of the graded corpus exit 0 on each engine, 96 passed, 0
+passw, 0 failed, 0 skipped, each stating its candidate model with 288
+recordings and `gemini-4-carbon` with 177 judgements, and no warning.

@@ -1641,6 +1641,8 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115907` | N | `a_stopped_judge_skips_a_case_with_no_rubric_too` (6.4.5) |
 | `115908` | P | `an_ended_job_skips_naming_the_failure_and_its_message` (6.4.5) |
 | `115909` | N | `a_job_ended_on_a_failure_exits_3_whatever_else_passed` (6.4.5) |
+| `115917` | P | `the_closing_summary_prints_the_replayed_models` (7.1.1) |
+| `115918` | N | `a_unit_case_leaves_no_replayed_models_behind` (7.1.1) |
 | `115791` | P | `the_harness_failure_lister_is_reachable_from_this_repository` (4.24.1) |
 | `115793` | N | `a_finding_whose_case_skipped_is_not_resolved_upstream` (9.4.9) |
 | ~~`115794`~~ | | ~~`a_withdrawn_finding_is_not_resolved_upstream`~~. **Retired 2026-11-06** with `withdrawn` (section 9.4.11). The identifier stays retired |
@@ -1650,7 +1652,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 244 cases, 172 negative, 57 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 246 cases, 173 negative, 58 positive, 15 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4164,6 +4166,32 @@ workflow A1 keeps credential-free.
 With both sides replayed, `replay -> replay` is deterministic, costs nothing and needs no
 secret, so **the gate grades**. That is the payoff of the judge fixture and the
 reason it was worth building.
+
+#### 7.1.1 A replay gate names the models it replayed
+
+**A replay ignores which model the roster names** (harness
+`tier2_execution.md` section 7.16). A recording or judgement whose request
+differs from today's only in its model replays, so a roster change no longer
+turns every gate red until a live run has re-recorded. Anything else that
+moved still reads `QC_HARNESS_FIXTURE_STALE`, and a change in what a model
+needs is an adapter change, which moves the request.
+
+**So every replay gate states, at its end, which models made what it
+replayed**, one line per role with counts, and warns stating both models
+where one differs from the model the run names. This repository's conftest
+prints the harness's `replayed_model_lines` in its closing summary, after the
+counts, and calls `forget_unit_case_replays` from `pytest_runtest_teardown`,
+so a unit case's synthetic replays never reach the lines.
+
+| A warning on | Means | Then |
+|---|---|---|
+| Candidate recordings | The gate checked the harness and the cases against the previous model's answers | A regression run measures the current model, live |
+| Judgements | The judgements are the previous judge's | The new judge is calibrated first: a regression run is refused until its calibration record covers the judge as it serves now (section 7.9.3) |
+
+**A replay never stands in for a live run.** A false positive a live run would
+produce is not in any recording, so the replay cannot catch or remove it.
+
+Cases `115917` and `115918`; requirement `MQC_REQ_CAS_CI_0127`.
 
 ### 7.2 They run in sequence, and a red job stops the regression run
 

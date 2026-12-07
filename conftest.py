@@ -3,7 +3,7 @@
 """pytest configuration for the case repository.
 
 Created: 2026-09-22
-Last updated: 2026-12-05
+Last updated: 2026-12-07
 
 This file contains the pytest hooks for the case suite. They declare the
 execution flags, record what the run was invoked with, adopt the carried
@@ -98,6 +98,7 @@ from cmn.prerequisites import record_rule_set_hash
 from cmn.case_steps import begin_case_steps, record_assertion, record_call
 from execution.adapters.registry import credential_variables
 from execution.preflight import served_facts
+from execution.replayed_models import forget_unit_case_replays, replayed_model_lines
 
 # EVERY ASSERTION A PRECONDITION REACHES IS A RECORDED STEP, including those in
 # the support modules (harness harness_test_taxonomy.md section 8.2.4). So
@@ -331,6 +332,20 @@ def pytest_assertion_pass(item: pytest.Item, lineno: int, orig: str, expl: str) 
     record_assertion(item, lineno, orig)
 
 
+def pytest_runtest_teardown(item: pytest.Item) -> None:
+    """Drop a unit case's replays from the tally the closing lines read.
+
+    Design: ``consumer_ci.md`` section 7.1.1.
+
+    Args:
+        item (pytest.Item): The test finishing.
+
+    Returns:
+        None
+    """
+    forget_unit_case_replays(item)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_call(item: pytest.Item) -> Iterator[None]:
     """Record a failing assertion, or fail a precondition that verified nothing.
@@ -507,6 +522,10 @@ def pytest_terminal_summary(
         "tests.cases.quarantine_support"
     ).foundation_questions()
     # AN ENDED JOB LEADS, being where the investigation starts (harness
-    # `tier2_execution.md` section 8.3.4).
-    for line in [*ended_job_lines(config), *questions, *lines, *broken_detail_lines(stats)]:
+    # `tier2_execution.md` section 8.3.4). THE MODELS REPLAYED close it, with a
+    # warning where one differs from the run's (section 7.1.1).
+    for line in [
+        *ended_job_lines(config), *questions, *lines, *broken_detail_lines(stats),
+        *replayed_model_lines(),
+    ]:
         terminalreporter.write_line(line)

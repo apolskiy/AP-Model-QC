@@ -40,6 +40,28 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A replay gate names the models it replayed, and a roster change no longer turns it red, 2026-12-07
+
+**Why.** Naming a new model in the roster made every recording and judgement
+stale, because the request hash covered the model, so each replay gate stayed
+red until a live run had re-recorded. Moving gemini's judge to
+`gemini-4-carbon` cost a live re-judge of every engine's responses. The
+harness now replays a fixture that differs only in its model, and a replay
+that passed on another model's answers has not measured the current one, so
+the summary has to say so.
+
+**What changed.**
+- `conftest.py`: the closing summary prints the harness's
+  `replayed_model_lines` after the counts, one line per role naming each
+  replayed model with its count, and a warning naming both models where one
+  differs from the run's. `pytest_runtest_teardown` calls
+  `forget_unit_case_replays`, so a unit case's synthetic replays are left out.
+- `consumer_ci.md` section 7.1.1, requirement `MQC_REQ_CAS_CI_0127`, cases
+  `115917` and `115918` in `tests/cases/mqc_uni_replayed_models.py`.
+- README: 344 preconditions, from 342, and 293 requirements, from 292. The
+  judgements line states that all 708 of gemini's are on `gemini-4-carbon`,
+  claude's, grok's and openai's having been made again on 2026-12-06.
+
 ### The plans this repository builds carry the 504 retry's step, 2026-12-05
 
 **Why.** The harness sends a request answered `504` once more, at the roster
