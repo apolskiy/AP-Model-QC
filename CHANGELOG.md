@@ -40,6 +40,28 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A dispatched run judges an engine's recordings again and keeps the judgements, 2026-12-07
+
+**Why.** After a judge change every engine's judgements were made again from a
+developer's checkout, four local `replay -> live` runs on 2026-12-06. No
+workflow judged recorded responses live, so an adopter of the demo without a
+checkout could not remake them.
+
+**What changed.**
+- `.github/workflows/rejudge-on-dispatch.yml`, new, on `workflow_dispatch`
+  alone: the harness resolved, the unit preconditions, the judge's
+  calibration checked by `tools.calibration_ready`, which refuses an
+  uncalibrated judge before anything is spent, then `replay -> live` over one
+  engine's graded cases with a $5.00 ceiling by default. Every judgement it
+  wrote and the request timings go into the artifact
+  `rejudged-<engine>-by-<judge>`; it commits nothing and yields no verdict.
+- `consumer_ci.md` section 6.5.7 and the rerun table in 3.12.1.4,
+  `model_running_jobs.md` section 5.1 with the CI and command-line routes;
+  requirement `MQC_REQ_CAS_CI_0129`; cases `115921` to `115925` in
+  `tests/cases/mqc_uni_rejudge_workflow.py`; `470000` lists the two new jobs.
+- README: 351 preconditions, from 346, and 295 requirements, from 294; the CI
+  row names the re-judge.
+
 ### A graded run states its timeouts at its start and its request durations at its close, 2026-12-07
 
 **Why.** A band's log named no timeout and its summary gave no time, so a

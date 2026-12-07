@@ -3,7 +3,7 @@
 """Unit preconditions that a job sending prompts to a provider refuses a rerun.
 
 Created: 2026-11-30
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 This file contains ``TestMQCLiveReruns``, one case reading every workflow's jobs. A
 job given a provider credential opens with a step refusing a run attempt other than
@@ -45,6 +45,8 @@ _REFUSING: Final[list[str]] = sorted([
     "evaluate-engine.yml live-live-lower",
     "evaluate-engine.yml live-live-p0",
     "evaluate-engine.yml live-live-p1",
+    "rejudge-on-dispatch.yml calibration",
+    "rejudge-on-dispatch.yml rejudge",
 ])
 
 # CONSTRUCTED WORKFLOWS, each breaking the rule once, by the problem it shows.

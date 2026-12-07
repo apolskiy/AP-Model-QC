@@ -1,0 +1,289 @@
+# SPDX-FileCopyrightText: 2026 Aleksandr Polskiy
+# SPDX-License-Identifier: MIT
+# Judging one engine's recorded responses again, live, and keeping the judgements.
+#
+# Specified by docs/design/consumer_ci.md section 6.5.7.
+#
+# STARTED BY A PERSON AND NOTHING ELSE. No schedule, no push, no caller: a
+# re-judge spends on the judge, and it is wanted after a judge change, which a
+# person decides.
+#
+# REPLAY -> LIVE: the candidate replays its recordings and spends nothing; the
+# judge runs live and writes each judgement under tests/fixtures/replay/.
+#
+# A JUDGE ITS CALIBRATION RECORD DOES NOT COVER IS REFUSED before it is paid,
+# by the check the regression run makes (section 7.9.3).
+#
+# IT COMMITS NOTHING AND YIELDS NO VERDICT. The judgements and the request
+# timings go into an artifact named rejudged-, which the collector does not
+# read; a person downloads them, replays them and commits them.
+name: rejudge-on-dispatch
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Whose recorded responses are judged again"
+        required: true
+        type: choice
+        options: [gemini, openai, claude, grok]
+      judge:
+        description: "The engine that judges. Its calibration is checked before anything is spent"
+        required: false
+        default: gemini
+        type: choice
+        options: [gemini, claude]
+      max_spend:
+        description: "USD ceiling for the judge. The candidate replays and spends nothing"
+        required: false
+        default: "5.00"
+        type: string
+      tests:
+        description: "Test identifiers or full test names, one per line. Empty judges every graded case"
+        required: false
+        default: ""
+        type: string
+      os:
+        description: "Platform the run takes"
+        required: false
+        default: ubuntu-26.04
+        type: choice
+        options: [ubuntu-26.04, windows-latest]
+
+run-name: "REJUDGE (no verdict) ${{ inputs.engine }} by ${{ inputs.judge }} on ${{ github.ref_name }}, ${{ inputs.os }}"
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  # ONE RESOLVE FOR EVERY JOB, so the harness cannot move between the checks
+  # and the run. It installs nothing but the resolver's own dependency.
+  resolve:
+    name: resolve the paired harness
+    runs-on: ubuntu-26.04
+    outputs:
+      harness_repository: ${{ steps.pin.outputs.harness_repository }}
+      harness_sha: ${{ steps.pin.outputs.harness_sha }}
+      green: ${{ steps.pin.outputs.green }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install PyYAML for the resolver
+        run: python -m pip install --quiet "pyyaml>=6.0,<7.0"
+      - name: Resolve the pairing and assess it
+        id: pin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m tools.harness_pin --case-branch "${{ github.ref_name }}"
+
+  # THIS REPOSITORY'S UNIT TESTS FIRST, so the cases are known to work before
+  # the judge is paid. Red here, nothing was spent.
+  preconditions:
+    name: preconditions, not a model finding
+    needs: resolve
+    if: needs.resolve.outputs.green == 'true'
+    runs-on: ${{ inputs.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the resolved harness and this repository
+        shell: bash
+        run: |
+          python -m pip install --quiet \
+            "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
+          python -m pip install --quiet --no-deps --editable "."
+      - name: Gate 2, the corpus preconditions
+        shell: bash
+        run: pytest -m unit --junitxml=rejudge/junit_mqc_unit.xml --alluredir=rejudge/allure-results
+
+  # THE JUDGE'S CALIBRATION IS CHECKED, NEVER RUN, as the regression run checks
+  # it: the latest calibrate-<judge>.yml run on the default branch succeeded,
+  # and the record there covers the judge as it serves now. Otherwise
+  # QC_HARNESS_JUDGE_UNCALIBRATED, exit 3, before anything is spent.
+  calibration:
+    name: calibration check, not a model finding
+    needs: [resolve, preconditions]
+    runs-on: ${{ inputs.os }}
+    environment: live
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      # A LIVE JOB RUNS ONCE PER RUN. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the resolved harness and this repository
+        shell: bash
+        run: |
+          python -m pip install --quiet \
+            "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
+          python -m pip install --quiet --no-deps --editable "."
+      - name: How the judge's latest calibration run concluded
+        id: latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion="$(gh run list --repo "${{ github.repository }}" \
+            --workflow "calibrate-${{ inputs.judge }}.yml" \
+            --branch "${{ github.event.repository.default_branch || 'main' }}" \
+            --status completed --limit 1 --json conclusion --jq '.[0].conclusion // ""')"
+          echo "conclusion=$conclusion" >> "$GITHUB_OUTPUT"
+      - name: Take the judge's calibration record from the default branch
+        shell: bash
+        run: |
+          mkdir -p calibration
+          git fetch --quiet --depth=1 origin "${{ github.event.repository.default_branch || 'main' }}"
+          git show "FETCH_HEAD:records/calibration/${{ inputs.judge }}.json" > calibration/record.json || rm -f calibration/record.json
+      - name: Check the judge is calibrated
+        shell: bash
+        run: python -m tools.calibration_ready --judge "${{ inputs.judge }}" --record calibration/record.json --conclusion "${{ steps.latest.outputs.conclusion }}"
+
+  # REPLAY -> LIVE OVER THE ENGINE'S RECORDINGS. Only the judges' keys: the
+  # candidate replays and reads none.
+  rejudge:
+    name: replay -> live, judging recorded responses again
+    needs: [resolve, preconditions, calibration]
+    runs-on: ${{ inputs.os }}
+    environment: live
+    env:
+      MQC_CODE_REF: ${{ needs.resolve.outputs.harness_sha }}
+      MQC_CASE_REF: ${{ github.sha }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      # A LIVE JOB RUNS ONCE PER RUN, so a rerun spends nothing and two
+      # attempts never share artifacts. consumer_ci.md section 3.12.1.4.
+      - name: Refuse a rerun, a live retry being a fresh run
+        if: github.run_attempt != 1
+        shell: bash
+        run: |
+          echo "::error::This job sends prompts to a provider and runs once per run. Dispatch a fresh run rather than rerunning attempt ${{ github.run_attempt }}, so both runs' artifacts are kept to compare."
+          exit 1
+      - uses: actions/checkout@v5
+      # THE HARNESS'S OWN CHECKOUT, at the resolved commit, for the timings
+      # tool, which the installed package does not carry.
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ needs.resolve.outputs.harness_repository }}
+          ref: ${{ needs.resolve.outputs.harness_sha }}
+          path: harness
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install the resolved harness and this repository
+        shell: bash
+        run: |
+          python -m pip install --quiet \
+            "ap-harness-qc[dev] @ git+https://github.com/${{ needs.resolve.outputs.harness_repository }}@${{ needs.resolve.outputs.harness_sha }}"
+          python -m pip install --quiet --no-deps --editable "."
+      - name: Take the judge's calibration record from the default branch
+        shell: bash
+        run: |
+          mkdir -p calibration
+          git fetch --quiet --depth=1 origin "${{ github.event.repository.default_branch || 'main' }}"
+          git show "FETCH_HEAD:records/calibration/${{ inputs.judge }}.json" > calibration/record.json || rm -f calibration/record.json
+      # EMPTY JUDGES EVERY GRADED CASE; NAMED, THOSE ALONE, with no limit.
+      - name: Write the requested tests, if any
+        id: requested
+        shell: bash
+        env:
+          REQUESTED: ${{ inputs.tests }}
+        run: |
+          if [ -n "${REQUESTED}" ]; then
+            python "${GITHUB_WORKSPACE}/tools/write_test_list.py" --out rejudge/requested-tests.txt >> "$GITHUB_OUTPUT"
+            echo "selection=--tests-file rejudge/requested-tests.txt" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Judge the recorded responses live
+        id: run
+        continue-on-error: true
+        shell: bash
+        env:
+          # FREE TEXT READ FROM THE ENVIRONMENT, never spliced into the script.
+          MAX_SPEND: ${{ inputs.max_spend }}
+        run: |
+          pytest -m "evaluator or tool or sec" \
+            --engine ${{ inputs.engine }} \
+            --mode replay \
+            --judge-mode live \
+            --judge-engine ${{ inputs.judge }} \
+            --max-spend "${MAX_SPEND}" \
+            --calibration-record calibration/record.json \
+            ${{ steps.requested.outputs.selection }} \
+            --junitxml=rejudge/junit_mqc_rejudge.xml \
+            --alluredir=rejudge/allure-results
+
+      # KEEP WHAT IT JUDGED, whatever the outcome: every file the run added or
+      # changed under tests/fixtures/replay, path kept, to be downloaded,
+      # replayed and committed.
+      - name: Keep the judgements this run wrote
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p rejudge/judgements
+          git ls-files --modified --others --exclude-standard -- tests/fixtures/replay \
+            | while IFS= read -r judged; do
+                cp --parents "${judged}" rejudge/judgements/
+              done
+          echo "kept $(find rejudge/judgements -type f | wc -l) judgement file(s)"
+
+      # AND HOW LONG EACH JUDGE REQUEST TOOK, from the exchange reports.
+      - name: Extract the request timings
+        if: always()
+        shell: bash
+        run: |
+          python harness/tools/extract_request_timings.py \
+            --reports rejudge/allure-results \
+            --run-id "${{ github.run_id }}" \
+            --workflow rejudge-on-dispatch.yml \
+            --code-ref "${{ needs.resolve.outputs.harness_sha }}" \
+            --case-ref "${{ github.sha }}" \
+            --out "rejudge/timings/${{ github.run_id }}.jsonl"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          # Not the collector's prefix: a re-judge yields no verdict.
+          name: rejudged-${{ inputs.engine }}-by-${{ inputs.judge }}
+          path: rejudge/
+          retention-days: 90
+
+      - name: Write the re-judge summary
+        if: always()
+        shell: bash
+        env:
+          MAX_SPEND: ${{ inputs.max_spend }}
+        run: |
+          {
+            echo "# Re-judge, replay -> live"
+            echo ""
+            echo "**This run carries no verdict and commits nothing.**"
+            echo ""
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Engine | ${{ inputs.engine }} |"
+            echo "| Judge | ${{ inputs.judge }} |"
+            echo "| Harness | ${{ needs.resolve.outputs.harness_sha }} |"
+            echo "| Ceiling | \$${MAX_SPEND} |"
+            echo "| pytest | ${{ steps.run.outcome }} |"
+            echo ""
+            echo "**The judgements** are in the artifact rejudged-${{ inputs.engine }}-by-${{ inputs.judge }}"
+            echo "under judgements/, each at its path in this repository. Replay them"
+            echo "replay -> replay, then commit them. model_running_jobs.md section 5.1."
+          } >> "$GITHUB_STEP_SUMMARY"

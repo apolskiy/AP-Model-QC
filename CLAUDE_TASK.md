@@ -33,11 +33,11 @@ is the arrangement the two document registers already use.
 | Item | Done when |
 |---|---|
 | Every live run commits its request timings | `records/timings/` backfilled 2026-12-03 (35 runs). Done when `evaluate-engine.yml`, `calibrate-judge.yml` and `debug-cases-on-demand.yml` each run the harness's `tools/extract_request_timings.py` after their bands and commit the file to the branch they ran on, as `calibrate-judge.yml` commits its record |
+| Re-judging recorded responses in CI | `rejudge-on-dispatch.yml` and `model_running_jobs.md` section 5.1 shipped 2026-12-07 (`consumer_ci.md` section 6.5.7). Done when a first dispatch on one engine, by gemini, passes its calibration check, judges live and leaves its judgements and timings in `rejudged-<engine>-by-gemini`, and those replay `replay -> replay` with no warning on judgements |
 
 
 ## Waiting
 
 | Item | Waiting on |
 |---|---|
-| Re-judging recorded responses in CI, and the runbook for it | An option of a manually dispatched run only, never taken by a scheduled run (owner, 2026-12-05): a run that replays an engine's candidate recordings, judges them live and keeps the judgements in its artifact, so an adopter of the demo can remake judgements after a judge change without a local checkout; with `model_running_jobs.md` instructions for the same from the command line. Designed in `consumer_ci.md` section 6.5 first. Held 2026-12-05 until the harness's 504 and timeout work is done |
 | Observations above a pair's new count | Ruled 2026-11-05: a live run outside CI updates the observations of a modified or new case, or one made stale by a major harness change; `record_fixture` already retires a pair's observations whose request changed (harness `tier2_execution.md` section 7.14). Observations of an unchanged request are not stale and are kept, except one beyond a first pass that holds, which `115820` reports (`consumer_ci.md` section 6.4.7) |

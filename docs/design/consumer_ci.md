@@ -727,6 +727,7 @@ The step runs before the checkout, so a refused rerun spends nothing:
 | `evaluate-engine.yml` | `calibration`, `live-live-p0`, `live-live-p1`, `live-live-lower` |
 | `calibrate-judge.yml` | `calibrate` |
 | `debug-cases-on-demand.yml` | `debug_live` |
+| `rejudge-on-dispatch.yml` | `calibration`, `rejudge` |
 
 **A job holding no provider credential may rerun**, the gate's bands and
 `debug_replay` among them, and so may the probe; none of them carries the step. A rerun of a
@@ -1645,6 +1646,11 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115918` | N | `a_unit_case_leaves_no_replayed_models_behind` (7.1.1) |
 | `115919` | B | `a_graded_selection_opens_with_the_timeout_lines` (7.1.2) |
 | `115920` | P | `the_closing_summary_prints_the_request_durations` (7.1.2) |
+| `115921` | N | `a_rejudge_run_anything_but_a_person_could_start_is_reported` (6.5.7) |
+| `115922` | P | `a_rejudge_run_out_of_its_order_is_reported` (6.5.7) |
+| `115923` | N | `a_rejudge_run_spending_beyond_its_judge_is_reported` (6.5.7) |
+| `115924` | N | `a_rejudge_run_discarding_its_judgements_is_reported` (6.5.7) |
+| `115925` | N | `a_rejudge_run_claiming_a_verdict_is_reported` (6.5.7) |
 | `115791` | P | `the_harness_failure_lister_is_reachable_from_this_repository` (4.24.1) |
 | `115793` | N | `a_finding_whose_case_skipped_is_not_resolved_upstream` (9.4.9) |
 | ~~`115794`~~ | | ~~`a_withdrawn_finding_is_not_resolved_upstream`~~. **Retired 2026-11-06** with `withdrawn` (section 9.4.11). The identifier stays retired |
@@ -1654,7 +1660,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 248 cases, 173 negative, 59 positive, 16 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 253 cases, 177 negative, 60 positive, 16 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4107,6 +4113,70 @@ run 46585068843 showed its skipped replay job as
 | `470002` | The run name names `${{ inputs.engine }}` after `${{ inputs.mode }}`, and `unjudged` only through the `judge` input; neither debug job's name holds an expression |
 
 Requirement: `MQC_REQ_CAS_CI_0124`.
+
+#### 6.5.7 A dispatched run judges an engine's recordings again, and keeps the judgements in its artifact
+
+Added 2026-12-07 at the project owner's ruling of 2026-12-05: an option of a
+manually dispatched run only, never taken by a scheduled run.
+
+**What was missing.** A) After a judge change, every engine's judgements were
+made again from a developer's checkout: four local `replay -> live` runs on
+2026-12-06, each needing the repository, the keys and an hour at a terminal.
+B) No workflow judges recorded responses live: the regression run sends the
+candidate live too, calibration judges only its samples, and a live debug run
+holds 20 tests. An adopter of the demo without a checkout had no way to remake
+the judgements.
+
+**`rejudge-on-dispatch.yml`, on `workflow_dispatch` alone.** No `schedule`, no
+`push`, no `workflow_call`, so nothing but a person starts it.
+
+| Input | Default | Holds |
+|---|---|---|
+| `engine` | None, required | Whose recorded responses are judged, one of the four |
+| `judge` | `gemini` | The engine that judges |
+| `max_spend` | `5.00` | The judge's USD ceiling; the candidate replays and spends nothing |
+| `tests` | Empty, every graded case | Identifiers or full test names, as a debug run takes them, with no 20-test limit |
+| `os` | `ubuntu-26.04` | The one platform the run takes |
+
+**Four jobs, in order, each stopping the next when it fails.**
+
+| Job | Does | A failure means |
+|---|---|---|
+| `resolve` | `tools.harness_pin` for the branch, as the regression run does | No verified harness: nothing installed, nothing spent |
+| `preconditions` | This repository's unit tests | The cases are not known to work: nothing spent |
+| `calibration` | `tools.calibration_ready` for the judge, from its latest calibration run and the default branch's record, as the regression run's check does (section 7.9.3) | **`QC_HARNESS_JUDGE_UNCALIBRATED`, exit 3**: a judge its calibration record does not cover is refused before it is paid |
+| `rejudge` | `replay -> live`: `pytest -m "evaluator or tool or sec" --engine <engine> --mode replay --judge-mode live --judge-engine <judge> --max-spend <max_spend>`, narrowed by `tests` | Read from its summary; the judgements are kept whatever it concludes |
+
+**`rejudge` runs in the `live` environment**, which admits `main` alone and
+holds the keys. Only the judge's key is read: the candidate replays.
+
+**It keeps what it judged, and commits nothing.** A live judge writes each
+judgement under `tests/fixtures/replay/`, and the job copies every file there
+the run added or changed into its artifact under `judgements/`, keeping each
+path, as `debug_live` does (section 6.5), whatever the run's outcome. Beside
+them go the band's reports and the request timings,
+`tools/extract_request_timings.py` run on them. **Committing is a person's
+decision**: the judgements are downloaded, replayed `replay -> replay`, and
+committed as one commit per engine.
+
+**No verdict.** `replay -> live` judges recorded text and is not a finding
+about the model, which comes from `live -> live` alone (section 7.9). The run
+is named `REJUDGE (no verdict) <engine> by <judge> on <ref>`, and its artifact
+`rejudged-<engine>-by-<judge>`, a name the collector's pattern does not match,
+the debug run's two-mechanism exclusion (section 6.1).
+
+**The command line does the same** for anyone with a checkout and the judge's
+key, and `model_running_jobs.md` section 5.1 gives both routes.
+
+| Case | Asserts |
+|---|---|
+| `115921` | The workflow is triggered by `workflow_dispatch` alone |
+| `115922` | `preconditions` needs `resolve`, `calibration` needs both, and `rejudge` needs all three; `calibration` runs `tools.calibration_ready` for the `judge` input |
+| `115923` | `rejudge` names `live`, references no candidate-only key, and its pytest step replays the candidate and judges live with the `judge` input under `max_spend`, which defaults to `5.00` |
+| `115924` | `rejudge` copies what it added or changed under `tests/fixtures/replay/` into its artifact's `judgements/` and extracts the request timings, both whatever the outcome and before the upload |
+| `115925` | The run name opens `REJUDGE (no verdict)`, and every artifact the workflow uploads is named `rejudged-` |
+
+Requirement: `MQC_REQ_CAS_CI_0129`.
 
 ## 7. The regression run, and the machinery checks that make it viable
 

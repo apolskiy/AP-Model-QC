@@ -479,6 +479,51 @@ judgement, and one no live run has judged skips the whole case with
 judge (`consumer_ci.md` section 9.4.5). A live judgement
 of that case needs a live run.
 
+### 5.1 Judging an engine's recordings again, after a judge change
+
+**When the judge's model changes, every stored judgement is the previous
+judge's**, and a replay says so with a warning. Calibrate the new judge first
+(`calibrate-<judge>.yml`); the re-judge refuses a judge its calibration record
+does not cover, with `QC_HARNESS_JUDGE_UNCALIBRATED`, before anything is spent.
+
+**In CI, `rejudge-on-dispatch.yml`**, one engine per run, `main` only:
+
+```
+gh workflow run rejudge-on-dispatch.yml --ref main -f engine=claude -f judge=gemini -f max_spend=5.00
+```
+
+| Input | Default | |
+|---|---|---|
+| `engine` | Required | Whose recorded responses are judged |
+| `judge` | `gemini` | The judge |
+| `max_spend` | `5.00` | The judge's ceiling in USD; the candidate replays and spends nothing |
+| `tests` | Every graded case | Identifiers or full test names, one per line |
+| `os` | `ubuntu-26.04` | |
+
+It runs the unit preconditions, checks the judge's calibration, then judges
+`replay -> live`. **It commits nothing.** The judgements are in the artifact
+`rejudged-<engine>-by-<judge>`, under `judgements/` at their paths in this
+repository, with the request timings under `timings/`:
+
+```
+gh run download <run id> --name rejudged-claude-by-gemini --dir rejudged
+```
+
+Copy `rejudged/judgements/tests/fixtures/replay/` over your checkout's
+`tests/fixtures/replay/`, replay the engine `replay -> replay` with no
+warning on judgements, and commit, one commit per engine.
+
+**From the command line**, with a checkout and the judge's key in `.env`:
+
+```
+pytest -m "evaluator or tool or sec" --engine claude --mode replay --judge-mode live --judge-engine gemini --max-spend 5.00
+```
+
+The judgements are written straight into `tests/fixtures/replay/`, so the
+replay and the commit follow as above. Neither route yields a verdict: a
+judge scoring recorded text is not a finding about the model
+(`consumer_ci.md` section 6.5.7).
+
 ---
 
 ## 6. A Red Harness Does Not Stop You, And That Is Deliberate

@@ -11271,3 +11271,37 @@ the subject of `8992df86`, "The conftest states the models a replay replayed
 and drops what unit cases replayed", and holds the closing of the full-replay
 task: the `CLAUDE_TASK.md` row removed and the entry above. It is pushed, so
 the message stays and this records what it holds.
+
+## 2026-12-07: a dispatched run judges an engine's recordings again and keeps the judgements
+
+**What was wrong.** A) The re-judges of 2026-12-06 ran from a developer's
+checkout, four local `replay -> live` runs. B) No workflow judged recorded
+responses live, so an adopter without a checkout could not remake them.
+
+**The rulings.** On 2026-12-05 the owner asked for an option of a manually
+dispatched run only, never a scheduled one. On 2026-12-07 the owner kept it
+behind the two harness timeout items, ruled that it refuses a judge its
+calibration record does not cover, named it `rejudge-on-dispatch.yml`, chose
+a $5.00 default ceiling and `main` only, approved section 6.5.7, and chose
+the case module's name.
+
+**What changed.** The workflow: resolve, unit preconditions, the calibration
+check `evaluate-engine.yml` makes, then `replay -> live` with
+`--calibration-record`, keeping every judgement it wrote and the request timings in
+`rejudged-<engine>-by-<judge>`. The timings tool is not in the installed
+harness, so the job checks the harness out at the resolved commit and runs it
+by path. Section 6.5.7, the rerun table in 3.12.1.4, runbook 5.1, requirement
+0129, cases 115921 to 115925, and 470000's list.
+
+**What the repository's own checks caught first.** The README figures, the
+runbook section cited before it existed, the calibration job holding keys
+without refusing a rerun, and a preconditions step emitting JUnit without
+Allure: four failures on the first unit run, each fixed.
+
+**Injection.** A `schedule` trigger failed 115921; the re-judge not waiting
+on the calibration check failed 115922; a replayed judge failed 115923; the
+timings step on `success()` failed 115924; an artifact named `mqc-reports-`
+failed 115925. All restored.
+
+**Not yet run.** The task stays open until a first dispatch on one engine
+succeeds.
