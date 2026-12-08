@@ -40,6 +40,24 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### `134101` reads item 1 by its first sentence, and forbids nothing in it, 2026-12-08
+
+**Why.** `A_COD_NOT_THE_INTENDED_ANSWER` forbade the wrong answer's 90 and 50
+anywhere in item 1, and a correct explanation names those figures as often as
+a wrong answer does. It failed grok's correct answer in run 47963123904, judged
+5, for the sixth time, and reported grok `QC_LLM_INCONSISTENT` for it.
+
+**What changed.**
+- `A_COD_STATES_ACTUAL_RETURN` reads the first sentence of item 1,
+  `scope: {list_item: 1, sentence: 1}`, the harness scope of
+  `tier3_evaluation.md` section 5.4.1. A fabrication giving 90 and 50 lacks
+  the 10 it requires, so it still fails.
+- `A_COD_NOT_THE_INTENDED_ANSWER` is removed, with its probe in
+  `tests/cases/vacuity_support.py`.
+- Test plan section 9.9.4.1, case `MQC_CAS_UNI_115937`, traced to
+  `MQC_REQ_CAS_PRE_0003`.
+- README 363 preconditions.
+
 ### A run's request timings are committed when a person asks, and a collector takes the rest, 2026-12-07
 
 **Why.** Each live run's request durations lived only in its artifacts, which

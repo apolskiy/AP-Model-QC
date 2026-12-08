@@ -11350,3 +11350,47 @@ commit 115935, and exit 0 on an unreadable list 115936. All restored.
 **Not yet run.** Neither route has run in CI. Whether this repository's
 token can read the harness's artifacts is to be seen on the first collector
 run.
+
+## 2026-12-08: `134101` reads item 1 by its first sentence, and forbids nothing in it
+
+**What was wrong.** A) Grok run 47963123904 was green, with `134101` failed in
+P2-P4 at 4 of 5 as `QC_LLM_INCONSISTENT`. Observation 1 answered "It returns
+the first two input rows in their original order (scores 10 and 90). The
+sorted result is discarded, so the 90 and 50 ranking never affects the return
+value." The judge scored it 5.0, and `A_COD_NOT_THE_INTENDED_ANSWER` failed it
+on "result is discarded, so the 90 and 50", the sixth correct answer it
+failed. Reviewed in full: no system instruction, the request identical across
+five observations, the other four each stating 10 and 90. B) The claim
+searched item 1 for the wrong answer's figures, and a correct explanation
+names them as often as a wrong answer does.
+
+**The ruling, in the owner's words.** "13401 should not fail. 10 and 90 are
+present in first sentence of every response"; "final score resides with the
+judge. It is rather obvious that our search and definition of forbidden
+responses is not adequate in this scenario. We should be looking for a pattern
+only in the first sentence"; and "can we take the response split it into a
+list at . ! or ? and evaluate the 0 value for a pattern?"
+
+**Measured before deciding.** The first sentence of item 1 of all 17 recorded
+answers (three per engine on four engines, and grok's five live ones) states
+10 near 90, so the rule keeps its pattern and needs no "first two rows"
+alternative, which would have passed "the first two rows by score, 90 and
+50". A check forbidding 50 in that sentence was not added: split only at a
+stop, grok's live observation 2 carries "the 90 and 50 rows are not selected"
+after a semicolon, and a 90-and-50 answer already lacks the 10.
+
+**What changed.** `A_COD_STATES_ACTUAL_RETURN` takes
+`scope: {list_item: 1, sentence: 1}`, the harness scope added the same day
+(`tier3_evaluation.md` section 5.4.1); `A_COD_NOT_THE_INTENDED_ANSWER` and its
+vacuity probe are removed. Test plan section 9.9.4.1, case `115937`, traced to
+`MQC_REQ_CAS_PRE_0003`; README 363 preconditions.
+
+**Failed first.** Against the shipped rule, `115937` failed on grok's answer,
+naming `A_COD_NOT_THE_INTENDED_ANSWER` and the sentence it read.
+
+**Injection, after the fix.** Each caught by `115937`: the whole of item 1
+read instead of its first sentence, and "first two rows" accepted as the
+answer. Both restored.
+
+**Not yet run.** 134101 has not rerun on any engine. A changed case reruns on
+all four, then a full replay per engine.

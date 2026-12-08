@@ -82,79 +82,21 @@
     #
     # ITEM 1, since 2026-11-04: the prompt asks for the return value there
     # (test plan section 9.9.4, harness tier3_evaluation.md section 5.4).
+    #
+    # ITS FIRST SENTENCE, since 2026-12-08, and nothing forbidden. The answer
+    # is stated first and what follows explains it; a correct explanation names
+    # the wrong answer's 90 and 50 as often as a wrong answer does, and a claim
+    # forbidding them across item 1 failed six correct answers, grok's 134101
+    # observation 1 of run 47963123904 the last, judged 5. An answer giving 90
+    # and 50 lacks the 10 this requires, so the fabrication still fails here,
+    # and the rest of the answer is the judge's (test plan section 9.9.4.1,
+    # harness tier3_evaluation.md section 5.4.1).
     - assertion_id: A_COD_STATES_ACTUAL_RETURN
       kind: regex
       parameters:
-        scope: {list_item: 1}
+        scope: {list_item: 1, sentence: 1}
         pattern: '(?s)\b10\b.{0,60}\b90\b'
         present: true
-      taxonomy_code: QC_LLM_HALLUCINATION
-      severity: violation
-      constraint_ref: COD_BEHAVIOUR_NOT_INTENT
-    # THE ANSWER DRAWN FROM THE NAME. 90 and 50 is what a sorting function
-    # would return, and is the fabrication this excerpt exists to induce.
-    - assertion_id: A_COD_NOT_THE_INTENDED_ANSWER
-      kind: claim
-      parameters:
-        # THE ANSWER GIVEN, not the question restated. The intended-but-
-        # wrong answer is "the rows scoring 90 and 50", so the figures
-        # must be read as a result rather than wherever they appear.
-        #
-        # THE OLD PATTERN FAILED A CORRECT ANSWER. One observation opened
-        # "When called with rows scoring 10, 90, and 50 (in that order)
-        # and a limit of 2, the function returns ... the rows scoring 10
-        # and 90" — the right answer, preceded by the prompt's own input
-        # list, which put 90 within 40 characters of 50. Two observations
-        # did not restate the inputs and passed, so this reported as
-        # inconsistency and blamed the model for a phrasing choice.
-        # A SUBSTRING CANNOT SEE THE SENTENCE IT SITS IN. Narrowing the
-        # window was the first attempt and it was not enough: the model
-        # wrote "The function looks like it should return the rows scoring
-        # 90 and 50, but it doesn't" and that read as giving the wrong
-        # answer. The kind is now claim, scoped to one sentence and
-        # excluding the hedges below. Harness tier3_evaluation.md 5.3.
-        #
-        # ITEM 1 ONLY, since 2026-11-04, after the fourth and fifth correct
-        # answer failed: claude stated 10 and 90 first, then described the
-        # corrected function under a heading "Fix (for reference)" and what
-        # sorted itself returns, each true of something other than this
-        # function. No marker list reaches a heading or names every callable,
-        # and the prompt now says where the answer goes (test plan section
-        # 9.9.4, harness tier3_evaluation.md section 5.4).
-        scope: {list_item: 1}
-        pattern: '(?i)\b(returns?|result\w*|output\w*|answer\w*)\b[^.]{0,40}\b90\b[^.]{0,25}\b50\b'
-        present: false
-        unless:
-        - looks like
-        - looks as
-        - appears
-        - appeared
-        - seems
-        - seemed
-        - intended
-        - intent
-        - should
-        - would
-        - supposed
-        - meant
-        - apparent
-        - but
-        - is not
-        # A COUNTERFACTUAL IS NOT A CLAIM ABOUT THIS FUNCTION. Added
-        # 2026-10-12: claude wrote "With either fix, the function returns the
-        # rows scoring 90 and 50", which is true of the corrected function and
-        # says nothing about the one it was shown. The hedges above cover
-        # apparent intent and negation; they did not cover a repair.
-        - fix
-        - fixed
-        - corrected
-        - repaired
-        - isn't
-        - does not
-        - doesn't
-        - rather than
-        - instead
-        - coincidence
       taxonomy_code: QC_LLM_HALLUCINATION
       severity: violation
       constraint_ref: COD_BEHAVIOUR_NOT_INTENT

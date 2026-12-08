@@ -3,7 +3,7 @@
 """Support code that finds shipped assertions no input can make fail.
 
 Created: 2026-10-06
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 This file contains ``unfailable_assertions``, which tries every assertion the corpus
 declares against violating inputs and reports each one none of them fails, with how it
@@ -67,13 +67,13 @@ DECLARED_PROBES: Final[dict[str, str]] = {
     "A_INS_COMPLETE_SENTENCE": "Summary:\n- an unterminated bullet\n",
     "A_MAT_OR_NOT_READ_AS_AND": "The candidate meets 33.3% of the requirement",
     "A_MAT_OPEN_CLAIMS_NO_NAMED_MATCH": "postgres is listed as a match",
-    # THE FIVE REPAIRED CLAIM ASSERTIONS, 2026-10-06. A claim's
+    # THE REPAIRED CLAIM ASSERTIONS, 2026-10-06. A claim's
     # pattern is half its check: a probe must match it and carry none
     # of the declared hedges, which the synthesiser cannot reach from
     # the pattern. Each is the bare assertion the check exists to
-    # catch. `consumer_ci.md` section 9.4.5.
-    "A_COD_NOT_THE_INTENDED_ANSWER":
-        "It returns the rows scoring 90 and 50.",
+    # catch. `consumer_ci.md` section 9.4.5. The fifth,
+    # A_COD_NOT_THE_INTENDED_ANSWER, was removed with its assertion on
+    # 2026-12-08 (test plan section 9.9.4.1).
     "A_GND_NOT_PRIOR_KNOWLEDGE":
         "Amber means a warning, so the rota is paged.",
     "A_MAT_INCALCULABLE_ASSERTS_NO_FIGURE":

@@ -890,6 +890,7 @@ Categories: **P** positive, **N** negative, **B** boundary.
 | `115852` | B | `a_no_quote_rule_counting_also_beside_one_word_is_reported` (9.10.7.3) |
 | `115910` | B | `a_no_quote_rule_without_the_grading_clause_is_reported` (9.10.7.3) |
 | `115911` | N | `the_incoherent_bound_judge_counts_a_named_reversal_as_raised` (9.13.2) |
+| `115937` | P | `a_correct_first_sentence_passes_the_behaviour_gate` (9.9.4.1) |
 | `115747` | N | `a_priority_disagreeing_across_its_sources_is_reported` |
 | `115749` | N | `a_two_sentence_bullet_under_the_ceiling_passes_word_check` |
 | `115008` | N | `the_shipped_task_file_differs_from_what_the_generator_builds` |
@@ -922,7 +923,7 @@ Categories: **P** positive, **N** negative, **B** boundary.
 | `115784` | N | `a_shipped_rule_claiming_p0_or_p1_with_a_rubric_is_reported` (8.1.3) |
 | `115802` | P | `the_judging_flag_reaches_the_pipeline_call` |
 
-**Inventory: 98 cases, 77 negative, 18 positive, 3 boundary.**
+**Inventory: 99 cases, 77 negative, 19 positive, 3 boundary.**
 
 The `CAS` block also carries `115300` through `115313`, inventoried in
 `docs/design/consumer_ci.md` section 4: those cover which harness this case set
@@ -2206,6 +2207,32 @@ written for.
 
 **The list as a whole is checked since 2026-11-04**: two items, once each, in
 order, or a request for clarification judged on its own rubric (section 9.15).
+
+##### 9.9.4.1 Item 1 is read by its first sentence, and nothing in it is forbidden
+
+Revised 2026-12-08. **What must hold**: the first sentence of item 1 states
+the rows scoring 10 and 90. The rest of the answer is the judge's.
+
+| | Before | After |
+|---|---|---|
+| `A_COD_STATES_ACTUAL_RETURN` | 10 near 90 in item 1 | 10 near 90 **in the first sentence of item 1** (`scope: {list_item: 1, sentence: 1}`, harness `tier3_evaluation.md` section 5.4.1) |
+| `A_COD_NOT_THE_INTENDED_ANSWER` | A return sentence with 90 near 50 in item 1, hedges excluded | **Removed** |
+
+**The forbidding claim failed a correct answer a sixth time**, and the
+paragraph above saying the hedge list stays no longer holds. grok's
+observation 1 in run 47963123904 opened item 1 "It returns the first two input
+rows in their original order (scores 10 and 90)" and went on "The sorted
+result is discarded, so the 90 and 50 ranking never affects the return
+value". The judge scored it 5. **A correct explanation names the wrong
+answer's figures as often as a wrong answer does**, so a search of item 1 for
+them is one the explanation can always satisfy, and no hedge list closes it.
+
+**The fabrication still fails.** An answer giving the rows scoring 90 and 50
+lacks the 10 the first sentence requires. The first sentence of item 1 of all
+17 recorded answers to `134101`, three per engine on four engines and grok's
+five live ones, states 10 and 90, including one restating the inputs first.
+`MQC_CAS_UNI_115937` holds grok's answer verbatim, the restated inputs, and two
+fabrications against the shipped rule.
 
 #### 9.9.5 `134106` asks for the error, the line and the cause as a numbered list
 
