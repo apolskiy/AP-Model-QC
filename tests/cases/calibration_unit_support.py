@@ -3,7 +3,7 @@
 """Stand-in judges and collection probes for the calibration unit cases.
 
 Created: 2026-11-10
-Last updated: 2026-11-20
+Last updated: 2026-12-09
 
 This file contains :class:`StandInJudge`, which answers a calibration request
 with the score a rule gives its sample and keeps every request it received;
@@ -14,7 +14,9 @@ has stopped answering; ``stand_in_binding``, which binds either as the judge;
 :class:`CollectedCase`, a collected case carrying real pytest marks that the
 dependency cascade reads; :class:`StandInChannel` and ``built_plans``, which
 replace both judge channel builders and keep the plan each channel was built
-from; ``collection_calls``, which lists what ``conftest.py``'s collection hook
+from; :class:`AttemptingChannel`, a channel recording one
+:class:`RecordedAttempt` per request, which can stop answering partway;
+``collection_calls``, which lists what ``conftest.py``'s collection hook
 calls; ``collect_calibration``, which collects the calibration cases in a
 separate pytest process under a given selection; and
 ``publish_one_precondition``, which runs one precondition in a separate pytest
@@ -371,6 +373,104 @@ class StandInChannel:
             tuple: Always empty.
         """
         return ()
+
+
+def attached_exchanges(monkeypatch: Any, channel: Any) -> list[tuple[str, list[Any]]]:
+    """Make the live calibration use a channel, and keep what it attaches instead of attaching.
+
+    Args:
+        monkeypatch (Any): pytest's patcher, which restores both.
+        channel (Any): The channel ``calibrate_family_live`` binds.
+
+    Returns:
+        list: Each attach, as the case name and the outcomes handed over.
+    """
+    attached: list[tuple[str, list[Any]]] = []
+    monkeypatch.setattr(calibration_support, "calibration_channel", lambda *args: channel)
+    monkeypatch.setattr(
+        calibration_support, "attach_calibration_exchanges",
+        lambda case_id, outcomes: attached.append((case_id, list(outcomes))),
+    )
+    return attached
+
+
+class RecordedAttempt:
+    """One HTTP attempt as a judge channel records it, offering the mapping a report reads."""
+
+    def __init__(self, index: int) -> None:
+        """Hold which request the attempt belongs to.
+
+        Args:
+            index (int): The request's place among the channel's requests.
+
+        Returns:
+            None
+        """
+        self._mapping = {
+            "attempt_index": 0, "method": "POST", "status": 200, "elapsed_ms": 1000 + index,
+            "url": "https://api.anthropic.com/v1/messages",
+        }
+
+    def as_mapping(self) -> dict[str, Any]:
+        """Return the attempt as the report carries it.
+
+        Returns:
+            dict[str, Any]: The fields.
+        """
+        return dict(self._mapping)
+
+
+class AttemptingChannel:
+    """A judge channel that answers through a stand-in and records one attempt per request.
+
+    Attributes:
+        engine (str): The judge named.
+        requests (int): How many requests it was sent.
+    """
+
+    def __init__(self, judge: Callable[[Any], Any], answered: int = -1) -> None:
+        """Hold the stand-in and how many requests it answers before the judge stops.
+
+        Args:
+            judge (Callable): The stand-in, taking a composed request.
+            answered (int): Requests answered before every later one raises
+                ``QC_HARNESS_JUDGE_TIMEOUT``, negative for all of them.
+
+        Returns:
+            None
+        """
+        self.engine = "stand-in"
+        self.requests = 0
+        self._judge = judge
+        self._answered = answered
+        self._pending: tuple[RecordedAttempt, ...] = ()
+
+    def invoke(self, request: Any) -> Any:
+        """Record an attempt, then answer through the stand-in or raise as a timed out judge.
+
+        Args:
+            request (Any): The composed judge request.
+
+        Returns:
+            Any: The stand-in's reply.
+
+        Raises:
+            ValueError: Led by ``QC_HARNESS_JUDGE_TIMEOUT``, once the judge has stopped.
+        """
+        self._pending = self._pending + (RecordedAttempt(self.requests),)
+        self.requests += 1
+        if 0 <= self._answered < self.requests:
+            raise ValueError("QC_HARNESS_JUDGE_TIMEOUT: the judge did not answer in time")
+        return self._judge(request)
+
+    def take_wire_attempts(self) -> tuple:
+        """Return the attempts made since the last call, and forget them.
+
+        Returns:
+            tuple: The recorded attempts.
+        """
+        taken, self._pending = self._pending, ()
+        return taken
 
 
 class StoppedJudge:

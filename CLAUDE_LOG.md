@@ -11394,3 +11394,55 @@ answer. Both restored.
 
 **Not yet run.** 134101 has not rerun on any engine. A changed case reruns on
 all four, then a full replay per engine.
+
+**Rerun, later on 2026-12-08.** Live debug runs of `134101` alone, each exit 0
+and 1 passed, 0 failed, 0 skipped, on harness `6160dc9fc01c`: grok
+48150647024, claude 48150868366, gemini 48150749975, openai 48150999881. No
+full replay followed, at the owner's word: "will not run full replay, just
+debug."
+
+## 2026-12-09: a calibration attaches its judge exchanges, and a model change commits them
+
+**What was wrong.** A) A calibration run's report held no judge attempt, so a
+judge's durations were never measured where its timeout is decided, and the
+`timings` job had nothing to extract from a calibration run. It held none on
+2026-12-03. B) Three gaps, one behind the other. `calibrate_family_live` bound
+the judge without `wire_attempts`, so the channel's attempts were never taken;
+the calibration cases record no observation, so nothing attached an exchange
+report; and a judge that could not be reached raised and the family skipped,
+dropping every sample's result, the failing one included. The first was found
+reading the code for the harness half (harness `cmn_verdict_and_cli.md` section
+5.5.2).
+
+**The ruling, in the owner's words.** Scope "Report and timings". On how
+often: "on one hand it's helpful to have timings to set timeouts and to
+troubleshoot when failure, especially timing one occurs. On the other hand,
+would not want to be collecting that data every run. Perhaps once per model
+change?" Agreed: every calibration attaches its exchanges to its own
+artifact, and only a model change commits them. On the regression runs the
+probe dispatches: "passing that flag would only make sense, if they ran
+calibration", so they are unchanged.
+
+**What changed.** `calibrate_family_live` binds `channel.take_wire_attempts`.
+`calibrate_family` fills a list its caller holds and, on the harness's
+`CalibrationUnjudged`, adds the unjudged sample's outcome before skipping.
+`assert_calibrated` takes the case's name and attaches every outcome measured
+in a `finally`, passing, failing or skipped. The six calibration cases pass
+`request.node.name`. The probe dispatches `calibrate-<engine>.yml` with
+`commit_timings=true`. `115045`'s stand-in for `calibrate_family_live` takes
+the list it now receives. Section 4.13.6, cases `115938` to `115940`,
+requirements PRE_0028 and CI_0132; README 366 preconditions and 299
+requirements.
+
+**Failed first.** Before the fix, `115938` and `115939` broke on the missing
+`attach_calibration_exchanges` and `115940` failed on the probe dispatching
+the calibration without `commit_timings`.
+
+**Injection, after the fix.** Each caught: the binding carrying no wire
+attempts (`115938`, `115939`); the attach skipped when the family skips
+(`115939`); the unjudged sample left out (`115939`); the attach made only on a
+pass (`115938`, `115939`); the calibration dispatched without `commit_timings`
+(`115940`); the regression run dispatched with it (`115940`). All restored.
+
+**Not yet run live.** The next calibration of each judge is the first to
+attach its exchanges, and the next model change the first to commit them.

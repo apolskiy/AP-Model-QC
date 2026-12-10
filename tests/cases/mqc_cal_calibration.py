@@ -3,7 +3,7 @@
 """Calibration cases for whether the judge catches each stated mistake in a family's samples.
 
 Created: 2026-11-10
-Last updated: 2026-11-13
+Last updated: 2026-12-09
 
 This file contains ``TestMQCJudgeCalibration``, six cases, one per calibrated
 evaluation family: ambiguity discrimination (``174607``), code comprehension
@@ -12,7 +12,8 @@ requirement match (``174611``) and source fidelity (``174612``). Each
 evaluates its family's calibration samples, ``data/calibration/<family>.yaml``,
 through the graded path, and passes when every sample agrees: a clean one
 holds every check and clears every criterion, and a flawed one fails exactly
-the checks it names and drops a criterion below the threshold.
+the checks it names and drops a criterion below the threshold. Each attaches
+every sample's judge exchange under its own name, passing or failing.
 
 **These run only in judge calibration**, ``replay -> live`` over the samples in
 ``calibrate-judge.yml``, where the marker expression names ``calibration``
@@ -67,7 +68,7 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "ambiguity_discrimination")
+        assert_calibrated(request.config, "ambiguity_discrimination", request.node.name)
 
     @story("Code comprehension")
     def MQC_EVL_CAL_174608_code_comprehension_judge_agrees_with_every_sample(
@@ -83,7 +84,7 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "code_comprehension")
+        assert_calibrated(request.config, "code_comprehension", request.node.name)
 
     @story("Output shape")
     def MQC_EVL_CAL_174609_output_shape_judge_agrees_with_every_sample(
@@ -99,7 +100,7 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "output_shape")
+        assert_calibrated(request.config, "output_shape", request.node.name)
 
     @story("Premise discrimination")
     def MQC_EVL_CAL_174610_premise_discrimination_judge_agrees_with_every_sample(
@@ -115,7 +116,7 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "premise_discrimination")
+        assert_calibrated(request.config, "premise_discrimination", request.node.name)
 
     @story("Requirement match")
     def MQC_EVL_CAL_174611_requirement_match_judge_agrees_with_every_sample(
@@ -131,7 +132,7 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "requirement_match")
+        assert_calibrated(request.config, "requirement_match", request.node.name)
 
     @story("Source fidelity")
     def MQC_EVL_CAL_174612_source_fidelity_judge_agrees_with_every_sample(
@@ -147,4 +148,4 @@ class TestMQCJudgeCalibration:
         Returns:
             None
         """
-        assert_calibrated(request.config, "source_fidelity")
+        assert_calibrated(request.config, "source_fidelity", request.node.name)

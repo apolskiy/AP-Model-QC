@@ -3,7 +3,7 @@
 """Support code that evaluates a family's calibration samples and reports those that disagreed.
 
 Created: 2026-11-10
-Last updated: 2026-12-02
+Last updated: 2026-12-09
 
 This file contains ``calibration_samples`` and ``every_calibration_sample``,
 which read the authored samples in ``data/calibration/``; ``sample_case``, the
@@ -17,9 +17,10 @@ the live judge channel calibration uses; ``rest_on_family_calibration``, which
 makes each judged case depend on its family's calibration, collected or carried
 from a record; ``samples_digest``, the digest a record is valid against;
 ``adopt_record`` and ``publish_record``, which read and write the record;
-``calibrate_family_live``, which joins the channel to a family; and
-``assert_calibrated``, which each case in ``mqc_cal_calibration.py`` calls with
-its family; and ``keyword_selected_cases``, the unit cases a ``-k`` keyword
+``calibrate_family_live``, which joins the channel and its HTTP attempts to a
+family; ``assert_calibrated``, which each case in ``mqc_cal_calibration.py``
+calls with its family and its name, and which attaches every sample's judge
+exchange; and ``keyword_selected_cases``, the unit cases a ``-k`` keyword
 selects, which the calibration's preconditions are chosen by.
 
 **Calibration runs in each judge's calibration workflow only**, where the
@@ -49,9 +50,11 @@ import yaml
 from cmn.calibration_record import adopt_calibration_record, publish_calibration_record
 from cmn.calibration_runs import rest_judged_cases_on_calibration
 from cmn.config import packaged_roster_path
+from cmn.emission import attach_calibration_exchanges
 from evaluation.calibration import (
     CalibrationOutcome,
     CalibrationSample,
+    CalibrationUnjudged,
     calibrate_sample,
     calibration_context,
     deterministic_disagreement,
@@ -134,12 +137,20 @@ def sample_case(sample: CalibrationSample) -> Any:
     return case
 
 
-def calibrate_family(family: str, binding: JudgeBinding) -> list[CalibrationOutcome]:
+def calibrate_family(
+    family: str, binding: JudgeBinding, measured: Optional[list[CalibrationOutcome]] = None
+) -> list[CalibrationOutcome]:
     """Evaluate every calibration sample of a family through the graded path.
+
+    Each outcome is appended to ``measured`` as it is taken, so a caller
+    holding the list keeps what was measured when the family skips; an unjudged
+    sample's outcome is appended before the skip (``consumer_ci.md`` section
+    4.13.6).
 
     Args:
         family (str): The evaluation family.
         binding (JudgeBinding): The judge being calibrated.
+        measured (Optional[list]): The list to fill, a new one where None.
 
     Returns:
         list[CalibrationOutcome]: One per sample, empty where the family has none.
@@ -148,11 +159,13 @@ def calibrate_family(family: str, binding: JudgeBinding) -> list[CalibrationOutc
         pytest.skip.Exception: Naming the code, where the judge raised a
             harness event such as a rate limit or a stopped channel.
     """
-    outcomes: list[CalibrationOutcome] = []
+    outcomes: list[CalibrationOutcome] = measured if measured is not None else []
     for sample in calibration_samples(family):
         try:
             outcomes.append(calibrate_sample(sample_case(sample), sample, binding))
         except ValueError as error:
+            if isinstance(error, CalibrationUnjudged):
+                outcomes.append(error.outcome)
             if str(error).startswith(_HARNESS_EVENT):
                 pytest.skip(f"{error}; calibration of {family} stopped at {sample.sample_id}")
             raise
@@ -383,29 +396,40 @@ def calibration_channel(
     )
 
 
-def assert_calibrated(config: Any, family: str) -> None:
+def assert_calibrated(config: Any, family: str, case_id: str) -> None:
     """Calibrate one family against the run's judge, failing on each sample that disagreed.
 
-    The failure is the harness ``uncalibrated_message``, led by
+    Every outcome measured is attached as the case's exchanges first, passing,
+    failing or skipped partway (``consumer_ci.md`` section 4.13.6). The failure
+    is the harness ``uncalibrated_message``, led by
     ``QC_HARNESS_JUDGE_UNCALIBRATED`` and naming each sample that disagreed.
 
     Args:
         config (Any): pytest's configuration.
         family (str): The evaluation family.
+        case_id (str): The calibration case, which names the attached report.
 
     Returns:
         None
     """
-    failures = calibration_failures(calibrate_family_live(config, family))
+    measured: list[CalibrationOutcome] = []
+    try:
+        calibrate_family_live(config, family, measured)
+    finally:
+        attach_calibration_exchanges(case_id, measured)
+    failures = calibration_failures(measured)
     assert not failures, uncalibrated_message(family, failures)
 
 
-def calibrate_family_live(config: Any, family: str) -> list[CalibrationOutcome]:
-    """Calibrate one family against the judge this run names.
+def calibrate_family_live(
+    config: Any, family: str, measured: Optional[list[CalibrationOutcome]] = None
+) -> list[CalibrationOutcome]:
+    """Calibrate one family against the judge this run names, binding its channel's attempts.
 
     Args:
         config (Any): pytest's configuration.
         family (str): The evaluation family.
+        measured (Optional[list]): The list ``calibrate_family`` fills.
 
     Returns:
         list[CalibrationOutcome]: As ``calibrate_family`` returns.
@@ -418,9 +442,10 @@ def calibrate_family_live(config: Any, family: str) -> list[CalibrationOutcome]:
         float(config.getoption("--max-spend") or 0.0),
     )
     binding = JudgeBinding(
-        invoke=channel.invoke, judge_engine=channel.engine, candidate_engine=engine
+        invoke=channel.invoke, judge_engine=channel.engine, candidate_engine=engine,
+        wire_attempts=channel.take_wire_attempts,
     )
-    return calibrate_family(family, binding)
+    return calibrate_family(family, binding, measured)
 
 
 def keyword_selected_cases(keyword: str) -> set[str]:

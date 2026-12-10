@@ -229,9 +229,12 @@ jobs:
             fi
             calibration="$(gh api "repos/${REPOSITORY}/actions/workflows/calibrate-${engine}.yml" --jq .state 2>/dev/null || echo absent)"
             if [ "${calibration}" = "active" ]; then
+              # COMMITS ITS TIMINGS, once per model change (consumer_ci.md
+              # section 4.13.6); the regression run above does not.
               gh workflow run "calibrate-${engine}.yml" \
                 --repo "${{ github.repository }}" \
-                --field reason="model version changed"
+                --field reason="model version changed" \
+                --field commit_timings=true
             elif [ "${calibration}" != "absent" ]; then
               echo "- calibrate-${engine}.yml is ${calibration}: opted out, not dispatched" >> "$GITHUB_STEP_SUMMARY"
             fi

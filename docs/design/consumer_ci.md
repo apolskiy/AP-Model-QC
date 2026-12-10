@@ -1662,6 +1662,9 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115934` | N | `a_run_that_sent_no_request_leaving_a_file_is_reported` (4.13.5) |
 | `115935` | P | `the_collector_writes_the_missing_runs_of_both_repositories` (4.13.5) |
 | `115936` | N | `an_unreadable_run_list_collecting_anyway_is_reported` (4.13.5) |
+| `115938` | P | `a_calibration_case_attaches_every_samples_exchange` (4.13.6) |
+| `115939` | N | `a_judge_stopping_mid_family_attaches_what_was_measured` (4.13.6) |
+| `115940` | P | `the_probe_commits_calibration_timings_only` (4.13.6) |
 | `115791` | P | `the_harness_failure_lister_is_reachable_from_this_repository` (4.24.1) |
 | `115793` | N | `a_finding_whose_case_skipped_is_not_resolved_upstream` (9.4.9) |
 | ~~`115794`~~ | | ~~`a_withdrawn_finding_is_not_resolved_upstream`~~. **Retired 2026-11-06** with `withdrawn` (section 9.4.11). The identifier stays retired |
@@ -1671,7 +1674,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 264 cases, 185 negative, 61 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 267 cases, 186 negative, 63 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -2191,6 +2194,50 @@ call, and it needs a read-only token for the harness.
 | `115936` | A run list that cannot be read stops the collector with exit 4 and writes nothing after it |
 
 Requirements: `MQC_REQ_CAS_CI_0130`, `MQC_REQ_CAS_CI_0131`.
+
+#### 4.13.6 A calibration attaches its judge exchanges, and a model change commits them
+
+Added 2026-12-09 at the project owner's ruling, on how often timings are
+kept: "on one hand it's helpful to have timings to set timeouts and to
+troubleshoot when failure, especially timing one occurs. On the other hand,
+would not want to be collecting that data every run. Perhaps once per model
+change?"
+
+**What was wrong.** A calibration run's report held no judge attempt, so a
+judge's durations were never measured where its timeout is decided, and the
+`timings` job of section 4.13.5 had nothing to extract from a calibration run.
+**Why:** three gaps, one behind the other. `calibrate_family_live` bound the
+judge without `wire_attempts`, so its channel's attempts were never taken. The
+calibration cases record no observation, so nothing attached an exchange
+report. And a judge that could not be reached raised and the family skipped,
+dropping every sample's result, the failing one included.
+
+**So a calibration case attaches its exchanges itself.** The binding carries
+the channel's `take_wire_attempts`, as `judge_binding` does (section 4.13.2).
+`calibrate_family` collects each sample's outcome, and on the harness's
+`CalibrationUnjudged` adds the unjudged sample's. `assert_calibrated` attaches
+them through the harness's `attach_calibration_exchanges` (harness
+`cmn_verdict_and_cli.md` section 5.5.2) before it asserts, passing or failing,
+and a family stopped by an unjudged sample attaches what it measured before it
+skips.
+
+| Data | Where it goes | How often |
+|---|---|---|
+| The exchanges, each sample's judge attempts with their durations | The calibration run's own artifact, 90 days | Every calibration run, passing or failing |
+| The timings extracted from them | `records/timings/<run id>.jsonl` in git | A calibration the probe starts for a model change, and a calibration a person dispatches with `commit_timings` |
+
+**The probe passes `commit_timings=true` to the calibration it dispatches**
+(section 4.23.3), and nothing else changes: a monthly calibration commits
+nothing, and the scheduled regression run the probe dispatches beside it is
+left as it was, since a regression run calibrates nothing.
+
+| Case | Asserts |
+|---|---|
+| `115938` | A calibration case binds its channel's `take_wire_attempts` and attaches one exchange per sample, passing or failing |
+| `115939` | A judge that cannot be reached partway through a family attaches every sample measured before it and the unjudged one, then skips |
+| `115940` | The probe dispatches `calibrate-<engine>.yml` with `commit_timings=true` and `evaluate-<engine>-scheduled.yml` without it |
+
+Requirements: `MQC_REQ_CAS_PRE_0028`, `MQC_REQ_CAS_CI_0132`.
 
 ### 4.14 Confirming a quarantine entry, which is the only thing that can
 
@@ -3234,7 +3281,9 @@ Added 2026-11-12. Both judges are rostered engines and judge with their roster
 models, so the probe's comparison already sees a judge's model move. A changed
 engine with a `calibrate-<engine>.yml` dispatches it with the reason, ahead of
 its regression run, so that the record a regression run reads describes the judge it now calls
-(section 7.4.5).
+(section 7.4.5). **The calibration is dispatched with `commit_timings=true`**,
+so the judge's durations on its new model reach git once per model change; the
+regression run is not (section 4.13.6).
 
 **A disabled workflow is an opt-out, not a failure.** Added 2026-11-12.
 Disabling a scheduled regression run in the Actions tab is how the owner stops it

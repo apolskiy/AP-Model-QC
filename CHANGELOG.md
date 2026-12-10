@@ -40,6 +40,29 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A calibration attaches its judge exchanges, and a model change commits them, 2026-12-09
+
+**Why.** A calibration run's report held no judge attempt, so a judge's
+request durations were never measured where its timeout is decided, and a
+calibration that timed out dropped what would explain it. The calibration
+binding carried no `wire_attempts`, the calibration cases record no
+observation, and a judge that could not be reached dropped every sample's
+result when the family skipped.
+
+**What changed.**
+- `calibrate_family_live` binds the channel's `take_wire_attempts`, and
+  `assert_calibrated` attaches every sample's outcome through the harness's
+  `attach_calibration_exchanges`, passing, failing or skipped partway. Each
+  calibration case passes its own name.
+- `calibrate_family` fills a list the caller holds, and on the harness's
+  `CalibrationUnjudged` adds the unjudged sample's outcome before it skips.
+- The probe dispatches a changed judge's `calibrate-<engine>.yml` with
+  `commit_timings=true`, so its timings reach git once per model change; the
+  regression run it dispatches is unchanged.
+- `consumer_ci.md` section 4.13.6, cases `MQC_CAS_UNI_115938` to `115940`,
+  requirements `MQC_REQ_CAS_PRE_0028` and `MQC_REQ_CAS_CI_0132`.
+- README 366 preconditions and 299 requirements.
+
 ### `134101` reads item 1 by its first sentence, and forbids nothing in it, 2026-12-08
 
 **Why.** `A_COD_NOT_THE_INTENDED_ANSWER` forbade the wrong answer's 90 and 50

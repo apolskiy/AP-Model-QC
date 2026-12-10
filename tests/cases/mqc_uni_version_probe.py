@@ -3,7 +3,7 @@
 """Preconditions on the model version probe this repository owns and dispatches.
 
 Created: 2026-10-29
-Last updated: 2026-11-18
+Last updated: 2026-12-09
 
 Its cases read ``.github/workflows/probe-model-version.yml``. The first checks
 that the probe resolves a green harness before it decides anything and that it
@@ -41,6 +41,7 @@ Specified by ``docs/design/consumer_ci.md`` section 4.23.5.
 # TestMQCVersionProbeShape
 #   115789  the_probe_resolves_a_green_harness_before_it_dispatches
 #   115849  a_probe_dispatching_without_reading_the_state_is_reported
+#   115940  the_probe_commits_calibration_timings_only
 # TestMQCStaleCarriers
 #   115885  only_the_changed_engines_carried_outcomes_are_stale
 #   115886  a_probe_dispatching_before_pruning_carriers_is_reported
@@ -250,6 +251,33 @@ class TestMQCVersionProbeShape:
 
         step(3, "find each dispatch made only where its own workflow is active")
         assert not unguarded, unguarded
+
+    @story("A model change commits the judge's timings once")
+    def MQC_CAS_UNI_115940_the_probe_commits_calibration_timings_only(self) -> None:
+        """The calibration is dispatched with commit_timings true, the regression run without it.
+
+        Design: ``consumer_ci.md`` section 4.13.6.
+
+        Returns:
+            None
+        """
+        dispatch = " ".join(run_lines(jobs(load(_PROBE_WORKFLOW))["dispatch"], _ROOT))
+        commands: dict[str, str] = {}
+        for found in re.finditer(r'gh workflow run "([^"]+)"', dispatch):
+            # ONE COMMAND RUNS TO THE SHELL KEYWORD CLOSING ITS BRANCH.
+            closing = re.search(r"\s(?:else|elif|fi)\b", dispatch[found.end():])
+            end = found.end() + (closing.start() if closing else len(dispatch))
+            commands[found.group(1)] = dispatch[found.start():end]
+
+        step(1, "find the two dispatches")
+        assert sorted(commands) == sorted(_DISPATCHED), commands
+
+        step(2, "read whether each commits its timings")
+        committing = {target: "commit_timings=true" in command
+                      for target, command in commands.items()}
+        assert committing == {
+            "calibrate-${engine}.yml": True, "evaluate-${engine}-scheduled.yml": False,
+        }, commands
 
 
 class TestMQCStaleCarriers:

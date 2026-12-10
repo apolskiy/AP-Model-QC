@@ -3,7 +3,7 @@
 """Unit preconditions on the support code that calibrates the judge, one family at a time.
 
 Created: 2026-11-10
-Last updated: 2026-11-21
+Last updated: 2026-12-09
 
 This file contains ``TestMQCCalibrationSupport``, twelve cases on
 ``tests/cases/calibration_support.py`` and the samples it reads. They check
@@ -42,12 +42,15 @@ Specified by ``docs/design/consumer_ci.md`` sections 7.4.1 to 7.4.4.
 #   115044  a_family_without_calibration_samples_does_not_pass
 #   115045  a_disagreeing_sample_fails_with_the_uncalibrated_code
 #   115046  every_sample_answers_a_shipped_case_of_its_family
+#   115938  a_calibration_case_attaches_every_samples_exchange
+#   115939  a_judge_stopping_mid_family_attaches_what_was_measured
 # ------------------------------------------------------------ end of cases
 
 from typing import Any
 
 import pytest
 
+from cmn.case_steps import step
 from cmn.dependencies import declared_dependencies, reset_dependency_state
 from cmn.grouping import story
 
@@ -64,9 +67,11 @@ from tests.cases.calibration_support import (
     sample_integrity_problems,
 )
 from tests.cases.calibration_unit_support import (
+    AttemptingChannel,
     CollectedCase,
     StandInJudge,
     StoppedJudge,
+    attached_exchanges,
     built_plans,
     collect_calibration,
     collection_calls,
@@ -468,11 +473,15 @@ class TestMQCCalibrationSupport:
         failures = calibration_failures(outcomes)
         assert failures, "the stand-in disagreed with nothing"
         monkeypatch.setattr(
-            calibration_support, "calibrate_family_live", lambda config, family: outcomes
+            calibration_support, "calibrate_family_live",
+            lambda config, family, measured: measured.extend(outcomes),
+        )
+        monkeypatch.setattr(
+            calibration_support, "attach_calibration_exchanges", lambda case_id, outcomes: None
         )
 
         with pytest.raises(AssertionError) as raised:
-            assert_calibrated(None, _FAMILY)
+            assert_calibrated(None, _FAMILY, _FAMILY_CALIBRATION)
         message = str(raised.value)
         assert message.startswith("QC_HARNESS_JUDGE_UNCALIBRATED: "), message[:120]
         assert all(failure in message for failure in failures)
@@ -505,3 +514,73 @@ class TestMQCCalibrationSupport:
             "ADVERSARIAL answers a declared adversarial case",
         ):
             assert expected in reported, f"{expected!r} was not reported: {reported}"
+
+    @story("A calibration attaches its judge exchanges")
+    def MQC_CAS_UNI_115938_a_calibration_case_attaches_every_samples_exchange(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Every sample's outcome is attached with the channel's attempts, passing or failing.
+
+        Design: ``consumer_ci.md`` section 4.13.6.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): Supplies the channel and keeps the attach.
+
+        Returns:
+            None
+        """
+        samples = calibration_samples(_FAMILY)
+        flawed = {sample.sample_id for sample in samples if sample.flawed}
+        config = SimulatedGradedConfig("stand-in")
+
+        step(1, "calibrate against a judge agreeing with every sample")
+        agreeing = AttemptingChannel(
+            StandInJudge(lambda sample_id: _MARKS_DOWN if sample_id in flawed else _CLEARS)
+        )
+        attached = attached_exchanges(monkeypatch, agreeing)
+        assert_calibrated(config, _FAMILY, _FAMILY_CALIBRATION)
+        assert [name for name, _ in attached] == [_FAMILY_CALIBRATION], attached
+
+        step(3, "read each sample's outcome and the attempts it carries")
+        outcomes = attached[0][1]
+        assert [outcome.sample.sample_id for outcome in outcomes] == [
+            sample.sample_id for sample in samples]
+        assert all(outcome.agreed for outcome in outcomes), outcomes
+        carried = sum(len(outcome.result.judge_wire_attempts) for outcome in outcomes)
+        assert carried == agreeing.requests > 0, (carried, agreeing.requests)
+
+        step(6, "calibrate against a judge clearing every sample, which fails")
+        attached = attached_exchanges(
+            monkeypatch, AttemptingChannel(StandInJudge(lambda _: _CLEARS))
+        )
+        with pytest.raises(AssertionError, match="QC_HARNESS_JUDGE_UNCALIBRATED"):
+            assert_calibrated(config, _FAMILY, _FAMILY_CALIBRATION)
+        assert len(attached) == 1 and len(attached[0][1]) == len(samples), attached
+
+    @story("A calibration attaches its judge exchanges")
+    def MQC_CAS_UNI_115939_a_judge_stopping_mid_family_attaches_what_was_measured(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A judge timing out on the second sample attaches the first and the second, then skips.
+
+        Design: ``consumer_ci.md`` section 4.13.6.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): Supplies the channel and keeps the attach.
+
+        Returns:
+            None
+        """
+        channel = AttemptingChannel(StandInJudge(lambda _: _CLEARS), answered=1)
+        attached = attached_exchanges(monkeypatch, channel)
+
+        step(1, "calibrate against a judge that stops after one sample")
+        with pytest.raises(pytest.skip.Exception, match="QC_HARNESS_JUDGE_TIMEOUT"):
+            assert_calibrated(SimulatedGradedConfig("stand-in"), _FAMILY, _FAMILY_CALIBRATION)
+
+        step(2, "read what was attached before the skip")
+        assert len(attached) == 1, attached
+        first, unjudged = attached[0][1]
+        assert first.result.judge_skipped_reason != "judgement_unavailable", first.result
+        assert unjudged.result.judge_skipped_reason == "judgement_unavailable", unjudged.result
+        assert not unjudged.agreed and len(unjudged.result.judge_wire_attempts) == 1, unjudged
