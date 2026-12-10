@@ -11446,3 +11446,30 @@ pass (`115938`, `115939`); the calibration dispatched without `commit_timings`
 
 **Not yet run live.** The next calibration of each judge is the first to
 attach its exchanges, and the next model change the first to commit them.
+
+## 2026-12-10: the timings collector lists every run, not GitHub's completed ones
+
+**What was wrong.** A) Collector run 48632452971 wrote the timings of five
+runs and never logged gemini debug run 48150749975, completed and successful
+on 2026-12-08, its artifact unexpired; grok's, claude's and openai's debug runs
+of the same hour were written. B) `list_runs` asked GitHub for
+`?status=completed`. Listed unfiltered, `debug-cases-on-demand.yml` returns
+seven runs from 2026-12-08, 48150749975 among them; with `status=completed`
+it returns six, without it, though GitHub reports the run itself as
+`completed`, `success`. `runs_to_collect` already keeps only completed runs,
+so the filter added nothing but the gap.
+
+**What changed.** `list_runs` lists unfiltered. Section 4.13.5, case
+`115941`, traced to CI_0131, whose "every completed live run" this breaks;
+README 367 preconditions.
+
+**Failed first.** Against the shipped collector, `115941` failed with
+`(0, [True, False])`: of two completed runs, the one a status-filtered list
+leaves out was not written.
+
+**Injection, after the fix.** Each caught by `115941`: the `status=completed`
+filter restored, and a `status=success` filter. The first run of injections
+let the second through, because the stand-in dropped the run only on
+`status=completed`; it now drops it on any status filter. Both restored.
+
+**Not yet run live.** The next collector dispatch should write 48150749975.

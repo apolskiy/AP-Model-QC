@@ -3,18 +3,20 @@
 """Unit preconditions for the tool that collects the request timings of live runs already made.
 
 Created: 2026-12-07
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
-This file contains ``TestMQCCollectRequestTimings``, six cases over
+This file contains ``TestMQCCollectRequestTimings``, seven cases over
 ``tools/collect_request_timings.py``: that a run whose timings are kept is
 not collected again; that the first day read is included; that a harness
 run's file is kept apart; that a run sending no request leaves no file and
 one whose artifacts are gone is reported; that every live workflow of both
-repositories is read and each missing run written; and that a run list that
-cannot be read stops the collector.
+repositories is read and each missing run written; that a run list that
+cannot be read stops the collector; and that a completed run GitHub's status
+filter leaves out is still collected.
 
-**No call reaches GitHub.** The run list, the download and the extraction
-are replaced, so each case states the runs it hands the tool.
+**No call reaches GitHub.** The run list, or the ``gh`` call behind it, the
+download and the extraction are replaced, so each case states the runs it
+hands the tool.
 
 **These run in the ``unit`` precondition gate.** A failure is an instrument
 defect, **not a model finding**, and the module carries no priority marker.
@@ -32,8 +34,11 @@ Specified by ``docs/design/consumer_ci.md`` section 4.13.5.
 #   115934  a_run_that_sent_no_request_leaving_a_file_is_reported
 #   115935  the_collector_writes_the_missing_runs_of_both_repositories
 #   115936  an_unreadable_run_list_collecting_anyway_is_reported
+#   115941  a_completed_run_the_status_filter_drops_is_collected
 # ------------------------------------------------------------ end of cases
 
+import json
+import subprocess
 from datetime import date
 from pathlib import Path
 from typing import Any, Final
@@ -46,6 +51,7 @@ from cmn.grouping import story
 from tests.cases.collect_timings_support import (
     HARNESS_COMMIT, fake_download, fake_extraction, listed_run,
 )
+from tools import collect_request_timings
 from tools.collect_request_timings import (
     GONE, HARNESS, LIVE_WORKFLOWS, MODEL, NO_REQUEST, Collection, RunSource, collect_run, main,
     runs_to_collect, timings_path,
@@ -216,3 +222,36 @@ class TestMQCCollectRequestTimings:
                       extract=fake_extraction(_LINE, calls))
         step(1, "read the exit and how many runs were extracted")
         assert (status, len(calls)) == (4, 1), (status, calls)
+
+    @story("Every live workflow read")
+    def MQC_CAS_UNI_115941_a_completed_run_the_status_filter_drops_is_collected(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A completed run GitHub's status filter leaves out is still listed and written.
+
+        Design: ``consumer_ci.md`` section 4.13.5.
+
+        Args:
+            tmp_path (Path): The repository root stand-in.
+            monkeypatch (pytest.MonkeyPatch): Replaces the ``gh`` call.
+
+        Returns:
+            None
+        """
+        debug = f"repos/owner/model/actions/workflows/{LIVE_WORKFLOWS[MODEL][-2]}/runs"
+
+        def github(arguments: list[str]) -> subprocess.CompletedProcess[str]:
+            path = arguments[-1]
+            runs = [listed_run(501)] if "status=" in path else [
+                listed_run(501), listed_run(502)]
+            body = {"workflow_runs": runs if path.startswith(debug) else []}
+            return subprocess.CompletedProcess(arguments, 0, json.dumps(body), "")
+
+        monkeypatch.setattr(collect_request_timings, "_gh", github)
+        calls: list[list[str]] = []
+        step(1, "collect from a run list whose status filter drops a completed run")
+        status = main(["--root", str(tmp_path), "--model-repository", "owner/model",
+                       "--harness-repository", "owner/harness", "--harness-tool", str(_TOOL)],
+                      download=fake_download(True), extract=fake_extraction(_LINE, calls))
+        written = [timings_path(tmp_path, MODEL, run).exists() for run in (501, 502)]
+        assert (status, written) == (0, [True, True]), (status, written)

@@ -1662,6 +1662,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115934` | N | `a_run_that_sent_no_request_leaving_a_file_is_reported` (4.13.5) |
 | `115935` | P | `the_collector_writes_the_missing_runs_of_both_repositories` (4.13.5) |
 | `115936` | N | `an_unreadable_run_list_collecting_anyway_is_reported` (4.13.5) |
+| `115941` | P | `a_completed_run_the_status_filter_drops_is_collected` (4.13.5) |
 | `115938` | P | `a_calibration_case_attaches_every_samples_exchange` (4.13.6) |
 | `115939` | N | `a_judge_stopping_mid_family_attaches_what_was_measured` (4.13.6) |
 | `115940` | P | `the_probe_commits_calibration_timings_only` (4.13.6) |
@@ -1674,7 +1675,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 267 cases, 186 negative, 63 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 268 cases, 186 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -2169,6 +2170,12 @@ kept, and `commit`, `false` by default, when the files are uploaded as an
 artifact instead. A run is skipped when its file exists. The harness commit
 is read from the reports where they carry it and is empty otherwise.
 
+**A workflow's runs are listed unfiltered**, and only the completed ones are
+kept here. Added 2026-12-10: GitHub's `status=completed` filter left out
+gemini debug run 48150749975, completed and successful, that the unfiltered
+list of `debug-cases-on-demand.yml` holds, so collector run 48632452971 never
+saw it.
+
 **A live run's artifacts are kept 90 days**, GitHub's most for a public
 repository: `debug_live`'s went from 14. A replay debug run sends no request
 and keeps 14. **The collector has to run inside those 90 days**, or the
@@ -2192,6 +2199,7 @@ call, and it needs a read-only token for the harness.
 | `115934` | A run whose extraction wrote nothing leaves no file, and one whose artifacts are gone is reported so |
 | `115935` | The collector reads every live workflow of both repositories and writes each missing run, passing the harness commit the reports carry |
 | `115936` | A run list that cannot be read stops the collector with exit 4 and writes nothing after it |
+| `115941` | A completed run that a status-filtered list leaves out is still listed and written |
 
 Requirements: `MQC_REQ_CAS_CI_0130`, `MQC_REQ_CAS_CI_0131`.
 

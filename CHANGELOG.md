@@ -40,6 +40,19 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The timings collector lists every run, not GitHub's completed ones, 2026-12-10
+
+**Why.** The collector asked GitHub for each workflow's runs with
+`status=completed`, and that filter left out gemini debug run 48150749975,
+completed and successful, so its timings were never collected.
+
+**What changed.**
+- `tools/collect_request_timings.py` lists runs unfiltered; `runs_to_collect`
+  already keeps only the completed ones.
+- `consumer_ci.md` section 4.13.5, case `MQC_CAS_UNI_115941`, traced to
+  `MQC_REQ_CAS_CI_0131`.
+- README 367 preconditions.
+
 ### A calibration attaches its judge exchanges, and a model change commits them, 2026-12-09
 
 **Why.** A calibration run's report held no judge attempt, so a judge's

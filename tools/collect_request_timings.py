@@ -3,7 +3,7 @@
 """Collects the request timings of live runs already made, from their artifacts.
 
 Created: 2026-12-07
-Last updated: 2026-12-07
+Last updated: 2026-12-10
 
 This file contains ``LIVE_WORKFLOWS``, the workflows of each repository that
 send prompts; ``timings_path``, where a run's timings are kept;
@@ -211,7 +211,11 @@ def _gh(arguments: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def list_runs(repository: str, workflow: str) -> list[dict[str, Any]]:
-    """Return a workflow's completed runs, newest first.
+    """Return a workflow's runs, newest first, finished or not.
+
+    Unfiltered: GitHub's ``status=completed`` filter left out a completed run
+    (``consumer_ci.md`` section 4.13.5), and ``runs_to_collect`` keeps the
+    completed ones.
 
     Args:
         repository (str): ``owner/name``.
@@ -227,7 +231,7 @@ def list_runs(repository: str, workflow: str) -> list[dict[str, Any]]:
     runs: list[dict[str, Any]] = []
     for page in range(1, _PAGES + 1):
         path = (f"repos/{repository}/actions/workflows/{workflow}/runs"
-                f"?status=completed&per_page=100&page={page}")
+                f"?per_page=100&page={page}")
         done = _gh(["api", path])
         if done.returncode != 0:
             raise ValueError(f"QC_HARNESS_DEPENDENCY_UNMET: gh api {path} exited "
