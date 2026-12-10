@@ -1,6 +1,6 @@
 {
-  "case_ref": "31885d270c669d576a45216dbdbbac35fd8db228",
-  "code_ref": "59b57189a705f3511e4d8929de73f197623558f3",
+  "case_ref": "8bc0ca437dbbb408770be39de3d6a57ee6dcfddd",
+  "code_ref": "6e40c3f4258e44895e1f45f718e6dfd65002128d",
   "families": {
     "ambiguity_discrimination": {
       "held": true,
@@ -31,6 +31,6 @@
   "judge_model": "gemini-4-carbon",
   "judge_served_digest": "ad188d176fdb71a0",
   "judge_served_version": "3.0",
-  "recorded": "2026-12-02",
+  "recorded": "2026-12-10",
   "samples_digest": "6468b556c025622a"
 }
