@@ -11473,3 +11473,25 @@ let the second through, because the stand-in dropped the run only on
 `status=completed`; it now drops it on any status filter. Both restored.
 
 **Not yet run live.** The next collector dispatch should write 48150749975.
+
+## 2026-12-10: committed timings and the collector proven in CI
+
+**A dispatched run commits its timings.** Gemini calibration run
+48630092529, dispatched by hand with `commit_timings` on `8bc0ca43`: all five
+jobs succeeded, the six families passed with 16 of 16 samples agreeing, each
+case attached `exchanges` with one judge attempt per sample and its
+duration, and the bot committed `records/timings/48630092529.jsonl`, 16
+lines, as `3da6fe00`. One `output_shape` sample took 37119 ms, the rest 2987
+to 7161 ms. Gemini alone; claude's calibration and a probe-started one have
+not run since.
+
+**The collector commits the missing runs.** Collector run 48632452971 with
+`commit` ticked read 43 runs: 5 written and committed as `2c9535bd` (457, 475,
+6, 6 and 7 timings), 28 that sent no request, 10 whose artifacts are gone. It
+read the harness's two live workflows without refusal; neither has a run, so
+no harness token is needed yet and nothing is under
+`records/timings/harness/`. It missed gemini debug run 48150749975, fixed in
+the entry above.
+
+The `CLAUDE_TASK.md` row "A run's request timings are committed when asked"
+is removed, both of its conditions met.
