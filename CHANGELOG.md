@@ -40,6 +40,20 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The README states the harness's unit tests and the sweep as they are, 2026-12-11
+
+**Why.** Two README figures no check recomputed had gone stale: "1248
+harness test cases", set 2026-12-03, and 344 case executions per full sweep,
+set 2026-10-18 when each model faced 86 graded cases.
+
+**What changed.**
+- "1248 harness test cases" reads "1305 harness unit tests", the harness's
+  unit suite on 2026-12-11; its 24 system cases and audits are not unit tests.
+- Case executions per full sweep reads 384: 96 graded cases on 4 engines.
+- `MQC_CAS_UNI_115317` recomputes the sweep as graded cases times recorded
+  engines, so the figure cannot drift again. The harness's unit-test count
+  lives in the other repository and stays unchecked here.
+
 ### The timings collector lists every run, not GitHub's completed ones, 2026-12-10
 
 **Why.** The collector asked GitHub for each workflow's runs with

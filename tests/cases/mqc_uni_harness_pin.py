@@ -3,7 +3,7 @@
 """Unit preconditions for which harness commit this case set runs against, and what it refuses.
 
 Created: 2026-09-23
-Last updated: 2026-10-24
+Last updated: 2026-12-11
 
 This file contains nineteen cases on the resolver in ``tools/harness_pin.py`` and the
 branch mapping in ``config/harness_pin.yaml``, driven by the API shapes in
@@ -733,9 +733,9 @@ class TestMQCTargetStrictness:
         `MQC_CMN_UNI_112323` was written the same day for the same reason.
 
         **It recomputes rather than storing the numbers again**, because a
-        second copy is what drifted in the first place. Eleven figures are
-        recomputed by ``readme_figures``; a twelfth is a row there rather than
-        a change here.
+        second copy is what drifted in the first place. Fifteen figures are
+        recomputed by ``readme_figures``; a sixteenth is a row there rather
+        than a change here.
 
         Returns:
             None

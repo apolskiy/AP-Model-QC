@@ -3,7 +3,7 @@
 """Support code for the harness-pin preconditions: GitHub API shapes and README figures.
 
 Created: 2026-10-05
-Last updated: 2026-11-10
+Last updated: 2026-12-11
 
 This file contains builders of the GitHub API shapes the resolver in
 ``tools/harness_pin.py`` reads, ``workflow_run``, ``unconcluded_runs`` and
@@ -274,6 +274,10 @@ def readme_figures(root: Path) -> list[tuple[str, str, int]]:
     corpora = sorted((root / "data" / "tasks").glob("*.yaml"))
     replay = root / "tests" / "fixtures" / "replay"
     graded = graded_case_count(root)
+    engines = sum(
+        1 for engine in sorted(replay.glob("*"))
+        if engine.is_dir() and engine.name != "judgements"
+    )
 
     with (root / "docs" / "testing" / "rtm_model.csv").open(
         encoding="utf-8-sig", newline=""
@@ -310,13 +314,14 @@ def readme_figures(root: Path) -> list[tuple[str, str, int]]:
         # THE SAME COUNT, A DIFFERENT CLAIM, and the one a reader of the front
         # page is actually asking about: how many cases each model faces.
         ("cases per model", r"\*\*(\d+) graded cases against each model\*\*", graded),
+        ("recorded engines", r"\*\*(\d+) engines recorded\*\*", engines),
+        # EVERY GRADED CASE ON EVERY RECORDED ENGINE, since 2026-12-11. Set by
+        # hand at 344 on 2026-10-18, 86 cases on 4 engines, and it still read
+        # 344 when ten more cases had made it 384.
         (
-            "recorded engines",
-            r"\*\*(\d+) engines recorded\*\*",
-            sum(
-                1 for engine in sorted(replay.glob("*"))
-                if engine.is_dir() and engine.name != "judgements"
-            ),
+            "case executions per full sweep",
+            r"\| Case executions per full sweep \| \*\*(\d+)\*\* \|",
+            graded * engines,
         ),
         (
             "candidate responses",

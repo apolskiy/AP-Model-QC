@@ -60,7 +60,7 @@ differs. **A replay is therefore the same test, not a reduced one.**
 |---|---|
 | Graded cases per model | **96**: 46 evaluator, 42 security, 8 tool |
 | Models measured | **4**: gemini, openai, claude, grok |
-| Case executions per full sweep | **344** |
+| Case executions per full sweep | **384** |
 | Observations per case | **3**, escalating to 5 on a single disagreement |
 | Recorded candidate responses | 1152, which is 288 per engine: **a model that answers inconsistently is sampled more, so it is recorded more** |
 | Recorded judge responses | 717: the configured judge's 708, which is 177 per engine, and the second judge's 9: a rule that authors no rubric is judged by nobody, and an observation that fails an assertion never reaches the judge |
@@ -154,7 +154,7 @@ band.
 
 **The split is the whole point of two repositories.** A failure has to be
 attributable before it is worth reporting, so the instrument is tested
-separately from what it measures. 1248 harness test cases, each executed once per run, and 367 of 367 preconditions pass;
+separately from what it measures. 1305 harness unit tests, each executed once per run, and 367 of 367 preconditions pass;
 the graded cases are where the findings are.
 
 ### Reading a red gate
