@@ -242,7 +242,9 @@ spent.** A debug run is one or two cases; split a larger selection across runs.
 
 **What it recorded is in the artifact**, under `recordings/`, each file at its
 path in this repository. Download it and commit the recording you want as the
-case's base recording. `consumer_ci.md` section 6.5.
+case's base recording. A tracked file the run deleted, such as the judgement
+of a case the ceiling stopped partway, is named in `recordings/deleted.txt`
+instead. `consumer_ci.md` section 6.5.
 
 **`escalate_to` measures a failure's rate.** Leave it empty and a failing case
 is taken to five observations. A number, such as 17, takes a case one of whose

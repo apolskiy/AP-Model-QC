@@ -238,17 +238,14 @@ jobs:
 
       # KEEP WHAT IT JUDGED, whatever the outcome: every file the run added or
       # changed under tests/fixtures/replay, path kept, to be downloaded,
-      # replayed and committed.
+      # replayed and committed. A tracked file the run deleted is listed in
+      # deleted.txt, not copied. consumer_ci.md section 6.5.
       - name: Keep the judgements this run wrote
         if: always()
         shell: bash
         run: |
-          mkdir -p rejudge/judgements
-          git ls-files --modified --others --exclude-standard -- tests/fixtures/replay \
-            | while IFS= read -r judged; do
-                cp --parents "${judged}" rejudge/judgements/
-              done
-          echo "kept $(find rejudge/judgements -type f | wc -l) judgement file(s)"
+          python tools/keep_recordings.py \
+            --source tests/fixtures/replay --into rejudge/judgements
 
       # AND HOW LONG EACH JUDGE REQUEST TOOK, from the exchange reports.
       - name: Extract the request timings

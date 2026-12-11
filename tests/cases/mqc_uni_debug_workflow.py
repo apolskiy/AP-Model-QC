@@ -3,9 +3,9 @@
 """Unit preconditions for what the debug workflow may spend, and on whose approval.
 
 Created: 2026-11-14
-Last updated: 2026-11-30
+Last updated: 2026-12-11
 
-This file contains ``TestMQCDebugSpending``, eight cases, and
+This file contains ``TestMQCDebugSpending``, nine cases, and
 ``TestMQCDebugOutcome``, three, over
 ``debug-cases-on-demand.yml``. The first checks that a replay runs in
 ``debug_replay`` with no environment and no key, and a live run in
@@ -19,6 +19,9 @@ target to pytest when each is set, and the sixth that both add
 that both run on the platform the dispatch form names, every step in bash,
 and name it on their summaries. The eighth checks that the run name names the
 engine and an unjudged run, and that neither job name holds an expression.
+The ninth runs ``tools/keep_recordings.py`` in a checkout where one tracked
+recording was deleted, and checks that it is listed rather than copied and
+that this workflow and ``rejudge-on-dispatch.yml`` both keep through the tool.
 ``TestMQCDebugOutcome`` runs
 ``tools/debug_outcome.py`` over JUnit reports, one holding every outcome and
 three from a session that stopped, and checks that both jobs end by running it.
@@ -37,6 +40,7 @@ Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.6.
 #   115853  a_debug_job_reaching_keys_without_approval_is_reported
 #   115854  a_live_debug_past_twenty_tests_is_refused
 #   115855  a_live_debug_discarding_its_recordings_is_reported
+#   115942  a_recording_the_run_deleted_is_listed_not_copied
 #   115897  a_debug_run_ignoring_its_observation_count_is_reported
 #   115900  a_debug_run_ignoring_its_escalation_target_is_reported
 #   115904  a_debug_run_forcing_or_ignoring_prerequisites_is_reported
@@ -48,6 +52,7 @@ Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 6.5.1 to 6.5.6.
 #   115903  a_debug_job_not_stating_its_outcome_is_reported
 # ------------------------------------------------------------ end of cases
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -55,6 +60,8 @@ import pytest
 from cmn.case_steps import step
 from cmn.grouping import story
 from tools.debug_outcome import main as debug_outcome
+from tools.keep_recordings import DELETED_LIST
+from tools.keep_recordings import main as keep_recordings
 from tools.write_test_list import main as write_test_list
 
 from tests.cases.debug_support import (
@@ -95,10 +102,13 @@ from tests.cases.debug_support import (
     summary_names_platform,
     write_junit,
 )
+from tests.cases.workflow_support import jobs, load
 
 pytestmark = pytest.mark.unit
 
 _WRITER = "tools/write_test_list.py"
+_KEEPER = "tools/keep_recordings.py"
+_REJUDGE_WORKFLOW = "rejudge-on-dispatch.yml"
 
 
 class TestMQCDebugSpending:
@@ -235,6 +245,63 @@ class TestMQCDebugSpending:
         assert uploads and copying[0][0] < min(uploads), (
             f"copy at step {copying[0][0]}, uploads at {uploads}"
         )
+
+    @story("Keeping the recordings")
+    def MQC_CAS_UNI_115942_a_recording_the_run_deleted_is_listed_not_copied(
+        self, tmp_path: Path,
+    ) -> None:
+        """A deleted tracked recording is listed in deleted.txt, and the step exits 0.
+
+        Git counts a deleted tracked file as modified, and the shell loop this
+        replaced handed that path to ``cp``, which failed the step.
+
+        Design: ``consumer_ci.md`` section 6.5.
+
+        Args:
+            tmp_path (Path): Where the checkout and the destination are made.
+
+        Returns:
+            None
+        """
+        root, into = tmp_path / "checkout", tmp_path / "kept"
+        source = root / RECORDINGS / "gemini"
+        # Two recordings committed, then one changed, one deleted and one added.
+        source.mkdir(parents=True)
+        for name in ("changed.json", "deleted.json"):
+            (source / name).write_text("{}\n", encoding="utf-8")
+        for arguments in (["init", "-q"], ["add", "."],
+                          ["-c", "user.name=case", "-c", "user.email=case@example.invalid",
+                           "commit", "-q", "-m", "recorded"]):
+            subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True,
+                           stdin=subprocess.DEVNULL, timeout=60)
+        (source / "changed.json").write_text('{"changed": true}\n', encoding="utf-8")
+        (source / "deleted.json").unlink()
+        (source / "added.json").write_text("{}\n", encoding="utf-8")
+        (root / "outside.txt").write_text("not a recording\n", encoding="utf-8")
+
+        step(1, "keep the recordings of a run that changed, deleted and added one each")
+        exit_code = keep_recordings(["--root", str(root), "--source", RECORDINGS,
+                                     "--into", str(into)])
+        copied = sorted(path.relative_to(into).as_posix() for path in into.rglob("*.json"))
+        assert (exit_code, copied) == (0, [f"{RECORDINGS}/gemini/added.json",
+                                           f"{RECORDINGS}/gemini/changed.json"]), (
+            exit_code, copied)
+
+        step(2, f"read {DELETED_LIST}")
+        listed = (into / DELETED_LIST).read_text(encoding="utf-8") if (
+            into / DELETED_LIST).is_file() else ""
+        assert listed == f"{RECORDINGS}/gemini/deleted.json\n", listed
+
+        step(3, f"read whether both workflows' keeping steps run {_KEEPER}")
+        keeping = {
+            f"{workflow}:{job}": [_KEEPER in body for _, body in step_bodies(
+                jobs(load(workflow)).get(job) or {}) if RECORDINGS in body and artifact in body]
+            for workflow, job, artifact in (
+                (DEBUG_WORKFLOW, DEBUG_LIVE, ARTIFACT_RECORDINGS),
+                (_REJUDGE_WORKFLOW, "rejudge", "rejudge/judgements"))
+        }
+        assert keeping == {f"{DEBUG_WORKFLOW}:{DEBUG_LIVE}": [True],
+                           f"{_REJUDGE_WORKFLOW}:rejudge": [True]}, keeping
 
     @story("Setting the observation count")
     def MQC_CAS_UNI_115897_a_debug_run_ignoring_its_observation_count_is_reported(

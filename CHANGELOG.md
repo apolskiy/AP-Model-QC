@@ -40,6 +40,22 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A recording the run deleted is listed in the artifact, not copied, 2026-12-11
+
+**Why.** A live debug run went red after its cases had passed. A case stopped
+by the spending ceiling removed the tracked judgement it had begun, Git lists
+a deleted tracked file as modified, and the step keeping the recordings handed
+that path to `cp`, which failed. The re-judge workflow kept its judgements the
+same way.
+
+**What changed.**
+- `tools/keep_recordings.py` keeps the recordings for `debug-cases-on-demand.yml`
+  and the judgements for `rejudge-on-dispatch.yml`: every added or changed file
+  is copied, path kept, and each deleted path is written to `deleted.txt`.
+- `MQC_CAS_UNI_115942` checks it in a checkout with one recording deleted, and
+  that both workflows run it. `MQC_REQ_CAS_CI_0094` covers the deletion.
+- README: 368 preconditions.
+
 ### The README states the harness's unit tests and the sweep as they are, 2026-12-11
 
 **Why.** Two README figures no check recomputed had gone stale: "1248

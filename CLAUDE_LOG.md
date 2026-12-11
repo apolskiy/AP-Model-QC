@@ -11495,3 +11495,29 @@ the entry above.
 
 The `CLAUDE_TASK.md` row "A run's request timings are committed when asked"
 is removed, both of its conditions met.
+
+## 2026-12-11: a recording the run deleted is listed, not copied
+
+**What was wrong.** A) Gemini debug run 48870760300 went red after pytest had
+reported 3 passed and 3 skipped: the step keeping the recordings exited 1 with
+`cp: cannot stat 'tests/fixtures/replay/judgements/gemini/gemini/MQC_TASK_mat_open_enumeration/MQC_RULE_mat_open_enumeration/1.json'`.
+B) 134402 stopped on the $2.00 ceiling partway, and the tracked judgement it
+had begun was removed. `git ls-files --modified` lists a deleted tracked file,
+so the loop handed that path to `cp`. `rejudge-on-dispatch.yml` kept its
+judgements with the same loop.
+
+**What changed.** At the owner's go-ahead, `tools/keep_recordings.py`, named by
+the owner, does the keeping for both workflows: every added or changed file
+that exists is copied, path kept, and each deleted path is written to
+`deleted.txt` beside the copies. Section 6.5, case `115942`, traced to
+CI_0094, extended to the re-judge and the deletion; README 368 preconditions.
+
+**Failed first.** The tool with the old behaviour, deleted paths copied like
+the rest, failed `115942`.
+
+**Injection, after the fix.** Each caught by `115942`: deleted paths dropped
+without being listed, the debug workflow back on the shell loop, and the
+re-judge workflow back on it. All restored.
+
+**Not yet run live.** The next live debug run that stops a case partway shows
+`deleted.txt` in its artifact.

@@ -128,8 +128,8 @@ env:
   PYTHON_VERSION: "3.14"
 
 # BASH FOR EVERY RUN STEP. A Windows runner's default shell is PowerShell, and
-# these bodies are bash: ${VAR:+...}, a backslash continuing a line, and
-# cp --parents. Declared once so a step added later inherits it.
+# these bodies are bash: ${VAR:+...} and a backslash continuing a line.
+# Declared once so a step added later inherits it.
 # consumer_ci.md section 6.5.5.
 defaults:
   run:
@@ -442,17 +442,15 @@ jobs:
       # judgements into the checkout, which ends with the run, so every file
       # it added or changed is copied into the artifact, path kept, to be
       # downloaded and committed as a base recording. Whatever the outcome:
-      # an unexpected answer or an error is what this run is for.
+      # an unexpected answer or an error is what this run is for. A tracked
+      # file the run deleted is listed in deleted.txt, not copied.
+      # consumer_ci.md section 6.5.
       - name: Keep the recordings this run wrote
         if: always()
         shell: bash
         run: |
-          mkdir -p debug-artifacts/recordings
-          git ls-files --modified --others --exclude-standard -- tests/fixtures/replay \
-            | while IFS= read -r recorded; do
-                cp --parents "${recorded}" debug-artifacts/recordings/
-              done
-          echo "kept $(find debug-artifacts/recordings -type f | wc -l) recorded file(s)"
+          python "${GITHUB_WORKSPACE}/tools/keep_recordings.py" \
+            --source tests/fixtures/replay --into debug-artifacts/recordings
 
       - uses: actions/upload-artifact@v6
         if: always()

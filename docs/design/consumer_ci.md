@@ -1625,6 +1625,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115853` | N | `a_debug_job_reaching_keys_without_approval_is_reported` (6.5) |
 | `115854` | B | `a_live_debug_past_twenty_tests_is_refused` (6.5) |
 | `115855` | N | `a_live_debug_discarding_its_recordings_is_reported` (6.5) |
+| `115942` | N | `a_recording_the_run_deleted_is_listed_not_copied` (6.5) |
 | `115897` | N | `a_debug_run_ignoring_its_observation_count_is_reported` (6.5.1) |
 | `115898` | N | `a_subprocess_inheriting_standard_input_is_reported` (harness taxonomy 14.5) |
 | `115899` | B | `a_failing_case_is_taken_to_the_escalation_target` (6.5.2) |
@@ -1675,7 +1676,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 268 cases, 186 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 269 cases, 187 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -4080,11 +4081,22 @@ changed into its `scratch-` artifact under `recordings/`, keeping each path, so
 a recording worth keeping is downloaded and committed as the case's base
 recording. It yields no verdict either way (section 6.1).
 
+**A recording the run deleted is listed, not copied**, since 2026-12-11.
+`tools/keep_recordings.py` does the copying for `debug_live` and for
+`rejudge-on-dispatch.yml`'s judgements alike. A case that stops partway removes
+the tracked judgement it had begun, and Git counts a deleted tracked file as
+modified: the shell loop it replaced handed that path to `cp`, which failed,
+and gemini debug run 48870760300 went red after its cases had passed. The tool
+copies every added or changed file that exists and writes each deleted path to
+`deleted.txt` beside the copies, so the artifact states the removal. It exits
+1 only when Git cannot list the files.
+
 | Case | Asserts |
 |---|---|
 | `115853` | `debug_replay` runs on replay with no environment and no key; `debug_live` runs on live in `debug_live`; no other job names `debug_live` and no debug job names `live` |
 | `115854` | The ceiling defaults to $0.50, `debug_live` passes `--max-entries 20`, the tool writes 20 entries and refuses 21, and the dispatch form and the summary state the limit |
 | `115855` | `debug_live` copies what it recorded into its artifact, whatever the run's outcome |
+| `115942` | In a checkout where one tracked recording was deleted and one added, the tool exits 0, copies the added one and lists the deleted one; both workflows' keeping steps run it |
 
 #### 6.5.1 A debug run may set the observation count
 
