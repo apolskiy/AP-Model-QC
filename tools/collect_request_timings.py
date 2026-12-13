@@ -3,7 +3,7 @@
 """Collects the request timings of live runs already made, from their artifacts.
 
 Created: 2026-12-07
-Last updated: 2026-12-10
+Last updated: 2026-12-13
 
 This file contains ``LIVE_WORKFLOWS``, the workflows of each repository that
 send prompts; ``timings_path``, where a run's timings are kept;
@@ -18,9 +18,11 @@ artifacts, writes its timings with the harness's
 ``tools/extract_request_timings.py``, and exits 0, or 4 when a run list
 cannot be read.
 
-**A run whose timings are kept is not collected again**, and a run that sent
-no request leaves no file. A run whose artifacts are gone is reported and
-left: past GitHub's 90 days there is nothing to read.
+**A run whose timings are kept is not collected again**, and a run whose
+reports hold no timings leaves no file and is reported as ``no timings
+recorded``: a replay, a run stopped before its first request, or one made
+before its workflow recorded timings. A run whose artifacts are gone is
+reported and left: past GitHub's 90 days there is nothing to read.
 
 **This repository's runs go to ``records/timings/``, the harness's to
 ``records/timings/harness/``**, the harness keeping no result of its own.
@@ -62,7 +64,7 @@ _EXIT_DONE: Final[int] = 0
 _EXIT_REFUSED: Final[int] = 4
 
 WRITTEN: Final[str] = "written"
-NO_REQUEST: Final[str] = "sent no request"
+NO_TIMINGS: Final[str] = "no timings recorded"
 GONE: Final[str] = "artifacts gone"
 
 ListRuns = Callable[[str, str], list[dict[str, Any]]]
@@ -173,7 +175,7 @@ def collect_run(run: dict[str, Any], source: RunSource, collection: Collection) 
         collection (Collection): Where it is written, and how.
 
     Returns:
-        str: ``written``, ``sent no request`` or ``artifacts gone``.
+        str: ``written``, ``no timings recorded`` or ``artifacts gone``.
 
     Raises:
         ValueError: With ``QC_HARNESS_DEPENDENCY_UNMET`` when the tool fails.
@@ -193,7 +195,7 @@ def collect_run(run: dict[str, Any], source: RunSource, collection: Collection) 
         raise ValueError(f"QC_HARNESS_DEPENDENCY_UNMET: extracting run {run_id} exited {status}")
     if out.exists() and out.stat().st_size == 0:
         out.unlink()
-    return WRITTEN if out.exists() else NO_REQUEST
+    return WRITTEN if out.exists() else NO_TIMINGS
 
 
 def _gh(arguments: list[str]) -> subprocess.CompletedProcess[str]:
@@ -331,8 +333,9 @@ def main(argv: Optional[list[str]] = None, *, lister: ListRuns = list_runs,
     except ValueError as error:
         logger.error("%s; collection stopped", error)
         return _EXIT_REFUSED
-    logger.info("%d runs collected: %d written, %d sent no request, %d with artifacts gone",
-                sum(outcomes.values()), outcomes[WRITTEN], outcomes[NO_REQUEST], outcomes[GONE])
+    logger.info("%d runs collected: %d %s, %d %s, %d %s", sum(outcomes.values()),
+                outcomes[WRITTEN], WRITTEN, outcomes[NO_TIMINGS], NO_TIMINGS,
+                outcomes[GONE], GONE)
     return _EXIT_DONE
 
 

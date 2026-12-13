@@ -11521,3 +11521,31 @@ re-judge workflow back on it. All restored.
 
 **Not yet run live.** The next live debug run that stops a case partway shows
 `deleted.txt` in its artifact.
+
+## 2026-12-13: the collector reports "no timings recorded"
+
+**What was wrong.** A) Collector run 48632452971 listed 28 runs as "sent no
+request". Eight were calibrate-gemini and calibrate-claude runs made before
+2026-12-09; seven of them calibrated and so sent requests, and 46948683816
+stopped at its preconditions. B) The collector labelled a run by an
+empty extraction, and reports hold no timings for three reasons it cannot
+tell apart: a replay, a run stopped before its first request, and a run made
+before its workflow recorded timings. The owner pointed out that such runs
+can still hold harness or model errors, which the label seemed to rule out.
+
+**What changed.** At the owner's request the outcome reads `no timings
+recorded`; constant `NO_TIMINGS`, case `115934` renamed
+`a_run_with_no_timings_leaving_a_file_is_reported`, both names the owner's
+choice. Section 4.13.5, CI_0131 and `model_running_jobs.md` state what the
+label covers and that a run's failures are in its own reports. The summary
+line builds its labels from the outcome constants.
+
+**Failed first.** `115934`, asserting the literal label, failed with `sent no
+request`.
+
+**Injection, after the fix.** Each caught by `115934`: the old label restored,
+and an empty run reported as written. Both restored.
+
+**Left alone.** `commit-timings` prints "the run sent no request; nothing
+committed" for a run's own commit. Every workflow calling it records timings
+now, so the claim holds there.

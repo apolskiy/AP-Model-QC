@@ -3,13 +3,14 @@
 """Unit preconditions for the tool that collects the request timings of live runs already made.
 
 Created: 2026-12-07
-Last updated: 2026-12-10
+Last updated: 2026-12-13
 
 This file contains ``TestMQCCollectRequestTimings``, seven cases over
 ``tools/collect_request_timings.py``: that a run whose timings are kept is
 not collected again; that the first day read is included; that a harness
-run's file is kept apart; that a run sending no request leaves no file and
-one whose artifacts are gone is reported; that every live workflow of both
+run's file is kept apart; that a run whose reports hold no timings leaves no
+file and reads ``no timings recorded``, and one whose artifacts are gone is
+reported; that every live workflow of both
 repositories is read and each missing run written; that a run list that
 cannot be read stops the collector; and that a completed run GitHub's status
 filter leaves out is still collected.
@@ -31,7 +32,7 @@ Specified by ``docs/design/consumer_ci.md`` section 4.13.5.
 #   115931  a_run_whose_timings_are_kept_collected_again_is_reported
 #   115932  a_run_made_on_the_first_day_read_is_collected
 #   115933  a_harness_run_kept_outside_its_directory_is_reported
-#   115934  a_run_that_sent_no_request_leaving_a_file_is_reported
+#   115934  a_run_with_no_timings_leaving_a_file_is_reported
 #   115935  the_collector_writes_the_missing_runs_of_both_repositories
 #   115936  an_unreadable_run_list_collecting_anyway_is_reported
 #   115941  a_completed_run_the_status_filter_drops_is_collected
@@ -53,7 +54,7 @@ from tests.cases.collect_timings_support import (
 )
 from tools import collect_request_timings
 from tools.collect_request_timings import (
-    GONE, HARNESS, LIVE_WORKFLOWS, MODEL, NO_REQUEST, Collection, RunSource, collect_run, main,
+    GONE, HARNESS, LIVE_WORKFLOWS, MODEL, Collection, RunSource, collect_run, main,
     runs_to_collect, timings_path,
 )
 
@@ -128,11 +129,16 @@ class TestMQCCollectRequestTimings:
         assert [path.relative_to(tmp_path).as_posix() for path in paths] == [
             "records/timings/7.jsonl", "records/timings/harness/7.jsonl"], paths
 
-    @story("Nothing written for nothing sent")
-    def MQC_CAS_UNI_115934_a_run_that_sent_no_request_leaving_a_file_is_reported(
+    @story("Nothing written when nothing was recorded")
+    def MQC_CAS_UNI_115934_a_run_with_no_timings_leaving_a_file_is_reported(
         self, tmp_path: Path
     ) -> None:
-        """An empty extraction leaves no file, and expired artifacts are reported.
+        """An empty extraction leaves no file and reads ``no timings recorded``.
+
+        Not ``sent no request``: reports without timings come from a replay,
+        a run stopped before its first request, or a run made before its
+        workflow recorded timings, and the collector cannot tell which.
+        Expired artifacts are reported.
 
         Design: ``consumer_ci.md`` section 4.13.5.
 
@@ -147,7 +153,8 @@ class TestMQCCollectRequestTimings:
         step(1, "collect a run whose extraction wrote nothing")
         outcome = collect_run(listed_run(301), source, Collection(
             tmp_path, _TOOL, fake_download(True), fake_extraction("", calls)))
-        assert (outcome, timings_path(tmp_path, MODEL, 301).exists()) == (NO_REQUEST, False)
+        assert (outcome, timings_path(tmp_path, MODEL, 301).exists()) == (
+            "no timings recorded", False), outcome
 
         step(2, "collect a run whose artifacts are gone")
         outcome = collect_run(listed_run(302), source, Collection(

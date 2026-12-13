@@ -480,8 +480,10 @@ gh workflow run collect-request-timings.yml --ref main -f since=2026-12-01 -f co
 
 It reads every live workflow here and the harness's two live workflows,
 writing the harness's runs under `records/timings/harness/`. A run already
-kept is skipped, a run that sent no request leaves no file, and a run whose
-artifacts are gone is listed in its log as gone. **A run list it cannot read
+kept is skipped, a run whose reports hold no timings leaves no file and is
+listed as `no timings recorded`, and a run whose artifacts are gone is listed
+in its log as gone. **`no timings recorded` says nothing about whether the run
+failed**; that is in the run's own reports. **A run list it cannot read
 stops it with exit 4**; if that is the harness's, the collector needs a
 read-only token for the harness repository.
 

@@ -40,6 +40,19 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The timings collector reports "no timings recorded", not "sent no request", 2026-12-13
+
+**Why.** The collector labelled every run whose reports held no timings
+"sent no request", which it never checked. Of the 28 runs so labelled on
+2026-12-10, seven were calibrations that ran before calibration recorded its
+judge timings, and those had sent requests.
+
+**What changed.**
+- The outcome reads `no timings recorded`, in each run's line and the summary.
+- `MQC_CAS_UNI_115934` is renamed `a_run_with_no_timings_leaving_a_file_is_reported`
+  and asserts the label; `MQC_REQ_CAS_CI_0131` and section 4.13.5 say what
+  such a run can be, and that the label says nothing of whether it failed.
+
 ### A recording the run deleted is listed in the artifact, not copied, 2026-12-11
 
 **Why.** A live debug run went red after its cases had passed. A case stopped

@@ -1660,7 +1660,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115931` | N | `a_run_whose_timings_are_kept_collected_again_is_reported` (4.13.5) |
 | `115932` | B | `a_run_made_on_the_first_day_read_is_collected` (4.13.5) |
 | `115933` | N | `a_harness_run_kept_outside_its_directory_is_reported` (4.13.5) |
-| `115934` | N | `a_run_that_sent_no_request_leaving_a_file_is_reported` (4.13.5) |
+| `115934` | N | `a_run_with_no_timings_leaving_a_file_is_reported` (4.13.5) |
 | `115935` | P | `the_collector_writes_the_missing_runs_of_both_repositories` (4.13.5) |
 | `115936` | N | `an_unreadable_run_list_collecting_anyway_is_reported` (4.13.5) |
 | `115941` | P | `a_completed_run_the_status_filter_drops_is_collected` (4.13.5) |
@@ -2171,6 +2171,17 @@ kept, and `commit`, `false` by default, when the files are uploaded as an
 artifact instead. A run is skipped when its file exists. The harness commit
 is read from the reports where they carry it and is empty otherwise.
 
+**A run whose reports hold no timings is reported as `no timings recorded`**,
+and leaves no file. Renamed 2026-12-13 from `sent no request`, a claim the
+collector never checked: of the 28 runs collector run 48632452971 so labelled,
+eight were calibrations made before 2026-12-09, when calibration began
+recording its judge timings. Seven of them calibrated and so sent requests;
+one stopped at its preconditions. Reports without
+timings come from a replay, a run stopped before its first request, or a run
+made before its workflow recorded timings, and the collector cannot tell
+which. Whether such a run failed is in its own reports and gates, which the
+collector does not read.
+
 **A workflow's runs are listed unfiltered**, and only the completed ones are
 kept here. Added 2026-12-10: GitHub's `status=completed` filter left out
 gemini debug run 48150749975, completed and successful, that the unfiltered
@@ -2197,7 +2208,7 @@ call, and it needs a read-only token for the harness.
 | `115931` | A run whose file exists, or that has not completed, is not picked |
 | `115932` | A run made on the `since` day is picked and one made the day before is not |
 | `115933` | A harness run's file is under `records/timings/harness/`, this repository's under `records/timings/` |
-| `115934` | A run whose extraction wrote nothing leaves no file, and one whose artifacts are gone is reported so |
+| `115934` | A run whose extraction wrote nothing leaves no file and is reported as `no timings recorded`, and one whose artifacts are gone is reported so |
 | `115935` | The collector reads every live workflow of both repositories and writes each missing run, passing the harness commit the reports carry |
 | `115936` | A run list that cannot be read stops the collector with exit 4 and writes nothing after it |
 | `115941` | A completed run that a status-filtered list leaves out is still listed and written |
