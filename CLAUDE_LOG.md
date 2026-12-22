@@ -11549,3 +11549,29 @@ and an empty run reported as written. Both restored.
 **Left alone.** `commit-timings` prints "the run sent no request; nothing
 committed" for a run's own commit. Every workflow calling it records timings
 now, so the claim holds there.
+
+## 2026-12-22: the probe keeps a first baseline
+
+**What was wrong.** A) The model version probe could not detect a model
+change. Runs 49317277534, 50745040838 and 50978713696, all green, reported
+"first baseline recorded" for all four engines, and the committed
+`config/model_baseline.json` was `{}`. B) The step committing the baseline ran
+only where `changed_engines` was not empty. A first baseline is not a change,
+so the file was discarded with the runner. The fix of 2026-11-11 gave the
+probe a roster to walk and did not reach this step.
+
+**What changed.** The step stages the baseline and commits and pushes it
+where it differs from the committed file, resting on no condition. An engine
+that cannot be read still exits 3 ahead of it, so nothing is committed.
+Section 4.23.4.1, `MQC_REQ_CAS_CI_0133`, case `115943`; README 369
+preconditions and 300 requirements.
+
+**Failed first.** `115943` against the unfixed workflow, on the step's
+condition.
+
+**Not covered by the probe.** A model released under a new name, as
+`claude-opus-5-6` was on 2026-12-21: the probe asks about the name
+`config/engines.yaml` holds. Moving that name in the harness reads as a change
+at the next probe, which dispatches the engine.
+
+**Not yet run live.** The next probe run commits the first baseline.

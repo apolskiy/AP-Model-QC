@@ -1626,6 +1626,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115854` | B | `a_live_debug_past_twenty_tests_is_refused` (6.5) |
 | `115855` | N | `a_live_debug_discarding_its_recordings_is_reported` (6.5) |
 | `115942` | N | `a_recording_the_run_deleted_is_listed_not_copied` (6.5) |
+| `115943` | N | `a_first_baseline_left_uncommitted_is_reported` (4.23.4.1) |
 | `115897` | N | `a_debug_run_ignoring_its_observation_count_is_reported` (6.5.1) |
 | `115898` | N | `a_subprocess_inheriting_standard_input_is_reported` (harness taxonomy 14.5) |
 | `115899` | B | `a_failing_case_is_taken_to_the_escalation_target` (6.5.2) |
@@ -1676,7 +1677,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 269 cases, 187 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 270 cases, 188 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -3363,6 +3364,32 @@ failed probe leaves its baseline untouched: overwriting it with nothing would
 make the next run report a change that never happened, which
 `execution.preflight.probe_all` already implements and which the harness
 section 4.4 states.
+
+##### 4.23.4.1 The baseline is committed whenever it differs
+
+Added 2026-12-22. **What was wrong.** The probe could not detect a model
+change. Probe runs 49317277534, 50745040838 and 50978713696 each reported
+"first baseline recorded" for all four engines, and the committed
+`config/model_baseline.json` was still `{}`. **Why it happens.** The step
+committing the baseline ran only where `changed_engines` was not empty. A
+first baseline is not a change (harness case `113503`), so the file the probe
+wrote was discarded with the runner and the next run started from `{}` again.
+
+**The step now reads the file, not the probe's output.** It stages the
+baseline and commits and pushes it where it differs from the committed one.
+
+| What the probe found | Committed | Dispatched |
+|---|---|---|
+| An engine with no baseline | Yes | Nothing |
+| A changed engine | Yes, naming it | That engine |
+| Nothing changed | No | Nothing |
+| An engine it could not read, exit 3 | No, the step does not run | Nothing |
+
+**A new model under a new name is outside the probe.** It asks about the model
+`config/engines.yaml` names. When that name is moved in the harness, the next
+probe reads the new model's digest as a change and dispatches the engine.
+
+`MQC_CAS_UNI_115943` reads the step. Requirement `MQC_REQ_CAS_CI_0133`.
 
 #### 4.23.5 The green condition is checked, not reviewed
 

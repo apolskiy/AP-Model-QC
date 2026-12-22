@@ -40,6 +40,19 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### The probe keeps a first baseline, 2026-12-22
+
+**Why.** The model version probe could not detect a change. It committed its
+baseline only when an engine had changed, a first baseline is not a change,
+and so every run found no baseline and recorded a first one again.
+
+**What changed.**
+- `probe-model-version.yml` commits `config/model_baseline.json` whenever it
+  differs from the committed file, and nothing where it does not.
+- `consumer_ci.md` section 4.23.4.1, requirement `MQC_REQ_CAS_CI_0133`, case
+  `MQC_CAS_UNI_115943`.
+- README: 369 preconditions and 300 requirements.
+
 ### The timings collector reports "no timings recorded", not "sent no request", 2026-12-13
 
 **Why.** The collector labelled every run whose reports held no timings

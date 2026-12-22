@@ -3,7 +3,7 @@
 """Preconditions on the model version probe this repository owns and dispatches.
 
 Created: 2026-10-29
-Last updated: 2026-12-09
+Last updated: 2026-12-22
 
 Its cases read ``.github/workflows/probe-model-version.yml``. The first checks
 that the probe resolves a green harness before it decides anything and that it
@@ -12,7 +12,9 @@ rostered engine. The second checks that the dispatch reads each workflow's
 enabled state before dispatching it, and dispatches the changed engine's
 calibration where one exists. Two more check that the changed engine's carried
 outcomes, and nothing else, are deleted before anything is dispatched, through
-``tools/stale_carriers.py``. The last calls the shared
+``tools/stale_carriers.py``. Another checks that the baseline is committed
+whenever the probe wrote a different one, a first baseline included. The last
+calls the shared
 ``cmn.ci_gating.ungated_dispatches`` with this root, which reports any job here
 that starts a spending workflow without reading a green pairing from a job it
 needs.
@@ -42,6 +44,7 @@ Specified by ``docs/design/consumer_ci.md`` section 4.23.5.
 #   115789  the_probe_resolves_a_green_harness_before_it_dispatches
 #   115849  a_probe_dispatching_without_reading_the_state_is_reported
 #   115940  the_probe_commits_calibration_timings_only
+#   115943  a_first_baseline_left_uncommitted_is_reported
 # TestMQCStaleCarriers
 #   115885  only_the_changed_engines_carried_outcomes_are_stale
 #   115886  a_probe_dispatching_before_pruning_carriers_is_reported
@@ -67,6 +70,7 @@ pytestmark = pytest.mark.unit
 _ROOT: Path = Path(__file__).resolve().parents[2]
 
 _PROBE_WORKFLOW: str = "probe-model-version.yml"
+_BASELINE: str = "config/model_baseline.json"
 
 # WHAT A GATED CONDITION READS. The resolver publishes `green` and every job
 # that spends, or causes spending, reads it from the job it needs.
@@ -278,6 +282,37 @@ class TestMQCVersionProbeShape:
         assert committing == {
             "calibrate-${engine}.yml": True, "evaluate-${engine}-scheduled.yml": False,
         }, commands
+
+    @story("The baseline is kept whenever it differs")
+    def MQC_CAS_UNI_115943_a_first_baseline_left_uncommitted_is_reported(self) -> None:
+        """The baseline is committed when the file differs, not only when an engine changed.
+
+        A first baseline is not a change, so a commit resting on
+        ``changed_engines`` discards it and every later run records it again.
+
+        Design: ``consumer_ci.md`` section 4.23.4.1.
+
+        Returns:
+            None
+        """
+        steps = jobs(load(_PROBE_WORKFLOW))["probe"].get("steps") or []
+        bodies = [str((entry or {}).get("run") or "") for entry in steps]
+        probing = [index for index, body in enumerate(bodies) if "execution.preflight" in body]
+        committing = [index for index, body in enumerate(bodies) if "git commit" in body]
+
+        step(1, "find one step committing the baseline, after the probe wrote it")
+        assert len(probing) == len(committing) == 1 and probing[0] < committing[0], bodies
+        body = bodies[committing[0]]
+
+        step(2, "find that step resting on no condition, so a first baseline reaches it")
+        condition = str(steps[committing[0]].get("if") or "")
+        assert not condition, condition
+
+        step(3, "find it staging the baseline, then committing and pushing only a difference")
+        order = [body.find(part) for part in (
+            f"git add {_BASELINE}", "if git diff --cached --quiet; then", "exit 0",
+            "git commit", "git push")]
+        assert -1 not in order and order == sorted(order), body
 
 
 class TestMQCStaleCarriers:
