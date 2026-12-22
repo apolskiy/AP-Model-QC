@@ -1,6 +1,6 @@
 {
-  "case_ref": "8e073db8e4504126d82ff4111a8054ed59b3ef89",
-  "code_ref": "114af758d9c71e6375456862edd836418004224f",
+  "case_ref": "09fd58e7814c7e5e1b97da0cc68fdabd98fd5ffd",
+  "code_ref": "fa086c7106a5c2351456d9288d7ff1d98a28458d",
   "families": {
     "ambiguity_discrimination": {
       "held": true,
@@ -28,9 +28,9 @@
     }
   },
   "judge_engine": "claude",
-  "judge_model": "claude-opus-5-5",
-  "judge_served_digest": "63d22347ddca7e1e",
-  "judge_served_version": "claude-opus-5-5",
-  "recorded": "2026-12-01",
+  "judge_model": "claude-opus-5-6",
+  "judge_served_digest": "be47bda24469e67c",
+  "judge_served_version": "claude-opus-5-6",
+  "recorded": "2026-12-22",
   "samples_digest": "6468b556c025622a"
 }
