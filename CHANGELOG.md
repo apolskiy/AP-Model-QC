@@ -40,6 +40,16 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### claude's judgements of grok's `134206` responses are remade on 5.6, 2026-12-22
+
+**Why.** claude judges on `claude-opus-5-6` since the harness moved to it, and
+the three stored judgements named `claude-opus-5-5`.
+
+**What changed.**
+- The three judgements are those of re-judge run 51159380315. All score 5, as
+  before.
+- README: claude's 9 judgements are stated by the model that made them.
+
 ### The probe keeps a first baseline, 2026-12-22
 
 **Why.** The model version probe could not detect a change. It committed its
