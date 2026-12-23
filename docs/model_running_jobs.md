@@ -487,6 +487,26 @@ failed**; that is in the run's own reports. **A run list it cannot read
 stops it with exit 4**; if that is the harness's, the collector needs a
 read-only token for the harness repository.
 
+### 4.7 Keeping a regression run's recordings
+
+**Tick `keep_recordings` when you may want one of the run's answers as a
+replay case**, such as a failure, or one the harness and the judge missed, or
+when an engine is to be re-recorded whole. It is on all eight regression
+callers, off by default, and nothing else sets it (`consumer_ci.md` section
+7.9.7):
+
+```
+gh workflow run evaluate-claude-scheduled.yml --ref main -f keep_recordings=true
+gh run download <run id> -p "scratch-recordings-*" -D <a new directory>
+```
+
+Each live band that ran leaves one artifact, kept 90 days, with every file at
+its path in this repository. **Nothing is committed for you.** Read the answer
+and its judgement before copying a case's files over, and copy both together,
+from the same run.
+Without the tick the recordings are gone when the run ends; the prompts,
+answers and judgements stay in its reports.
+
 ---
 
 ## 5. Judging, And When It Costs You Something

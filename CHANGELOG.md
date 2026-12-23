@@ -40,6 +40,22 @@ Versioning begins at the first release this corpus publishes as a measured
 baseline. Until then changes accumulate here rather than under a version number,
 because nothing has been released to carry one.
 
+### A dispatched regression run can save its recordings, 2026-12-23
+
+**Why.** A failure a regression run found could not be kept as a replay case
+without paying for the case again: the run discarded its recordings with its
+runner, and its reports do not hold them in the form replay reads.
+
+**What changed.**
+- `keep_recordings`, a dispatch input of all eight live -> live workflows,
+  whichever judge they name, off by default. Ticked, each live band saves its
+  recordings and judgements as an artifact for 90 days.
+  The schedule and the version probe never set it, and nothing is committed.
+- `consumer_ci.md` section 7.9.7, which also states that a new model does not
+  call for new recordings; requirement `MQC_REQ_CAS_CI_0134`, cases `115944`
+  and `115945`; `model_running_jobs.md` section 4.7.
+- README: 371 preconditions and 301 requirements.
+
 ### claude's judgements of grok's `134206` responses are remade on 5.6, 2026-12-22
 
 **Why.** claude judges on `claude-opus-5-6` since the harness moved to it, and

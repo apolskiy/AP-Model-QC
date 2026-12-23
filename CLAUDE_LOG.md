@@ -11600,3 +11600,34 @@ each by one level between 4 and 5. claude is lower in four and higher in three.
 **What was kept.** The three judgements of `134206`, which replace those
 `claude-opus-5-5` made; all three score 5, as before. The other 174 have no
 stored counterpart by claude and are in the run's artifact for 90 days.
+
+## 2026-12-23: a dispatched regression run can save its recordings
+
+**What was wrong.** A) A failure a regression run found could not be kept as a
+replay case without paying for the case again. B) The live bands wrote their
+recordings into the checkout, which ends with the runner, and only
+`debug-cases-on-demand.yml` and `rejudge-on-dispatch.yml` saved theirs. The
+debug workflow takes 20 cases per live run.
+
+**What was decided.** claude's recordings by `claude-opus-5-5` stay after the
+move to 5.6. Recordings test the cases, the harness and a live judge, and
+replacing them means reviewing every failure and judgement, those the harness
+and the judge missed included. The live run measures the new model.
+
+**What changed.** `keep_recordings`, a dispatch input of all eight live -> live
+workflows, off by default. The schedule has no inputs and the probe does not
+pass it. Ticked, each live band runs `tools/keep_recordings.py` and uploads
+`scratch-recordings-<engine>-live-live-<band>-by-<judge>` for 90 days, whatever
+the band concluded. Section 7.9.7, `MQC_REQ_CAS_CI_0134`, cases `115944` and
+`115945`; README 371 preconditions and 301 requirements.
+
+**Digressions the user spotted, and the fix.** Claude first proposed recording
+claude's other 94 cases again because the model had moved, then saving
+recordings in every regression run. Neither was needed: the first is dropped
+and the second is asked for by hand. Claude then left the four claude-judged
+workflows out; they are included, so an engine can be re-recorded whole.
+
+**Failed first.** `115944` on the missing input, then on the four claude-judged
+workflows alone; `115945` on the missing copy step in all three bands.
+
+**Not yet run live.** The first dispatch with the box ticked.

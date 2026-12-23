@@ -56,6 +56,13 @@ on:
         required: false
         default: false
         type: boolean
+      # OFF BY DEFAULT TOO. Nothing is committed: the recordings wait in
+      # artifacts to be read. consumer_ci.md section 7.9.7.
+      keep_recordings:
+        description: "Save this run's recordings and judgements as artifacts, to choose from by hand"
+        required: false
+        default: false
+        type: boolean
 
 # NOT cancel-in-progress, and KEYED WITH THE JUDGE. A cancelled live run yields
 # partial artifacts, which A6 forbids presenting as complete. The judge is in
@@ -78,6 +85,7 @@ jobs:
       engine: grok
       judge: claude
       os: ${{ inputs.os || 'ubuntu-26.04' }}
+      keep_recordings: ${{ inputs.keep_recordings == true }}
     secrets: inherit
 
   # THE ONLY JOB HOLDING WRITE. It sends no prompt and reads no provider key,

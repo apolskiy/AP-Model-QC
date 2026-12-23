@@ -1627,6 +1627,8 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115855` | N | `a_live_debug_discarding_its_recordings_is_reported` (6.5) |
 | `115942` | N | `a_recording_the_run_deleted_is_listed_not_copied` (6.5) |
 | `115943` | N | `a_first_baseline_left_uncommitted_is_reported` (4.23.4.1) |
+| `115944` | N | `a_regression_run_saving_recordings_unasked_is_reported` (7.9.7) |
+| `115945` | N | `a_live_band_losing_recordings_it_should_keep_is_reported` (7.9.7) |
 | `115897` | N | `a_debug_run_ignoring_its_observation_count_is_reported` (6.5.1) |
 | `115898` | N | `a_subprocess_inheriting_standard_input_is_reported` (harness taxonomy 14.5) |
 | `115899` | B | `a_failing_case_is_taken_to_the_escalation_target` (6.5.2) |
@@ -1677,7 +1679,7 @@ Identifiers come from the `CAS` block, 10401-10499, partitioned in the harness
 | `115823` | P | `a_failure_measured_passw_is_replaced_by_a_fresh_warning` (9.4.11) |
 | `115824` | N | `no_finding_is_withdrawn_held_or_written_to_a_holding_list` (9.4.11) |
 
-**Inventory: 270 cases, 188 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
+**Inventory: 272 cases, 190 negative, 64 positive, 18 boundary.** Counted from the rows. **The stated figure drifted to 52 against 48 rows during 2026-10-05**, because five cases were added with the count incremented and no row written, and nothing here compares the two: the harness has `MQC_CMN_UNI_112203` for exactly this and the case repository had no equivalent. **Closed 2026-10-09**: the comparison moved into `cmn.document_standards.inventory_count_problems` and `MQC_CAS_UNI_115723` calls it with this repository's design directory, which is the one-implementation-two-callers arrangement every other shared standard here uses. Counted from the rows on 2026-10-03, when the stated figure was wrong on three of its four numbers: nothing checks this one, only the README equivalent.
 
 **The missing check cost something, found 2026-10-08 and resolved 2026-10-10.**
 Five identifiers in this table were each bound to **two** different behaviours,
@@ -5524,6 +5526,58 @@ wait terms, exits 0 whatever it finds, and writes `gate_conclusion`, which
 | `MQC_CAS_UNI_115896` | `resolve` waits for `gate-<engine>.yml` at `github.sha` for thirty minutes before resolving the harness, exports the conclusion, and no job's condition reads it |
 
 Requirement: `MQC_REQ_CAS_CI_0110`.
+
+#### 7.9.7 A regression run saves its recordings only when a person asks
+
+Added 2026-12-23. **`keep_recordings` is a dispatch input of all eight
+`live -> live` callers, `false` by default**: `evaluate-<engine>-scheduled.yml`
+and `evaluate-<engine>-by-claude-on-dispatch.yml`. Ticked, each live band copies
+the recordings and judgements it wrote into an artifact of its own, kept 90
+days. Unticked, they end with the runner, as before.
+
+**What was wrong.** A regression run records every answer and judgement it
+pays for and discards them with its runner. Its reports carry the exchanges,
+which is enough to review a failure and is not the form replay reads, so
+keeping one failure as a replay case meant paying for the case again, and a
+rerun need not fail the same way.
+
+**Recordings test the cases, the harness and a live judge; they do not measure
+the model.** The live run does that. So a new model does not call for new
+recordings, and an older model's recordings stay in use (harness
+`tier2_execution.md` section 7.16).
+
+| Who starts the run | Saves recordings |
+|---|---|
+| The monthly schedule, which has no inputs | Never |
+| The version probe, which does not pass the input | Never |
+| A person | Only when they tick it |
+
+**Never by default, because each recording needs a reader.** Before one
+replaces a committed recording, its answer and its judgement are reviewed,
+including for a failure the harness and the judge both missed. An unattended
+run has nobody to do that, and a failing answer committed unread turns every
+gate red.
+
+**Nothing is committed.** The artifact is
+`scratch-recordings-<engine>-live-live-<band>-by-<judge>`, outside the
+collector's prefix, and holds what `tools/keep_recordings.py` copies, a
+deleted file listed in `deleted.txt` (section 6.5). A person takes the cases
+worth keeping.
+
+**Saved whatever the band concluded**, since a failure is the recording most
+worth having. A band that did not run saves nothing.
+
+**Every caller offers it, whichever judge it names**, so an engine can be
+re-recorded whole from one run, with the judgements of the judge it names. Two runs of
+one engine record its answers separately: a response is taken with the
+judgements of the run that made it, never with another run's.
+
+| Case | Asserts |
+|---|---|
+| `MQC_CAS_UNI_115944` | The regression run's callers are two per rostered engine, and each offers `keep_recordings`, boolean, `false` by default, and passes it on; the regression run's own default is `false`; the probe does not name it |
+| `MQC_CAS_UNI_115945` | Each live band copies its recordings after the band and before their upload, both only when asked and then whatever the band concluded; each artifact has a name of its own outside the collector's prefix and is kept 90 days; no other job copies recordings |
+
+Requirement: `MQC_REQ_CAS_CI_0134`.
 
 ## 8. The Operator Runbook
 

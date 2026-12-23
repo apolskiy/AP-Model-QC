@@ -3,7 +3,7 @@
 """Copy the recordings a live run added or changed into its artifact, listing deletions.
 
 Created: 2026-12-11
-Last updated: 2026-12-11
+Last updated: 2026-12-23
 
 This file contains ``changed_paths``, which asks Git for every file under a
 directory the run added or changed and every tracked file it deleted;
@@ -14,13 +14,14 @@ when Git could not list them.
 
 ``debug-cases-on-demand.yml`` runs it for ``debug_live``'s recordings and
 ``rejudge-on-dispatch.yml`` for its judgements, from the checkout's root, after
-pytest and before the artifact is uploaded.
+pytest and before the artifact is uploaded. ``evaluate-engine.yml`` runs it in
+each live band when the run was dispatched with ``keep_recordings``.
 
 **A deleted file is listed, never copied.** Git counts a deleted tracked file
 as modified, so a list of modified files names it, and there is nothing to
 copy. ``deleted.txt`` is written only when the run deleted something.
 
-Specified by ``docs/design/consumer_ci.md`` section 6.5.
+Specified by ``docs/design/consumer_ci.md`` sections 6.5 and 7.9.7.
 """
 
 import argparse

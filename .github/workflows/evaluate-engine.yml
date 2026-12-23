@@ -55,6 +55,13 @@ on:
         required: false
         default: "ubuntu-26.04"
         type: string
+      keep_recordings:
+        description: >-
+          Save what each live band recorded as an artifact. Off unless the
+          person dispatching the run asks (section 7.9.7)
+        required: false
+        default: false
+        type: boolean
     # THE RESOLVED HARNESS, for the caller's timings job, which commits the
     # run's request timings when asked and sits outside this workflow so that
     # every job here stays read-only (section 4.13.5).
@@ -329,6 +336,19 @@ jobs:
           name: mqc-reports-cases-${{ inputs.engine }}-live-live-p0-by-${{ inputs.judge }}
           path: reports/
           retention-days: 90
+      # ONLY WHEN ASKED, AND THEN WHATEVER THE BAND CONCLUDED: a failure is the
+      # recording most worth having. Nothing here commits it, and the name does
+      # not begin with the collector prefix. consumer_ci.md section 7.9.7.
+      - name: Keep the recordings this band wrote
+        if: always() && inputs.keep_recordings
+        shell: bash
+        run: python tools/keep_recordings.py --source tests/fixtures/replay --into recordings
+      - uses: actions/upload-artifact@v6
+        if: always() && inputs.keep_recordings
+        with:
+          name: scratch-recordings-${{ inputs.engine }}-live-live-p0-by-${{ inputs.judge }}
+          path: recordings/
+          retention-days: 90
 
   live-live-p1:
     name: live -> live on ${{ inputs.engine }}, P1, release blocking, judged by ${{ inputs.judge }}
@@ -434,6 +454,17 @@ jobs:
         with:
           name: mqc-reports-cases-${{ inputs.engine }}-live-live-p1-by-${{ inputs.judge }}
           path: reports/
+          retention-days: 90
+      # As the P0 band (section 7.9.7).
+      - name: Keep the recordings this band wrote
+        if: always() && inputs.keep_recordings
+        shell: bash
+        run: python tools/keep_recordings.py --source tests/fixtures/replay --into recordings
+      - uses: actions/upload-artifact@v6
+        if: always() && inputs.keep_recordings
+        with:
+          name: scratch-recordings-${{ inputs.engine }}-live-live-p1-by-${{ inputs.judge }}
+          path: recordings/
           retention-days: 90
 
   live-live-lower:
@@ -541,6 +572,17 @@ jobs:
         with:
           name: mqc-reports-cases-${{ inputs.engine }}-live-live-p2_p4-by-${{ inputs.judge }}
           path: reports/
+          retention-days: 90
+      # As the P0 band (section 7.9.7).
+      - name: Keep the recordings this band wrote
+        if: always() && inputs.keep_recordings
+        shell: bash
+        run: python tools/keep_recordings.py --source tests/fixtures/replay --into recordings
+      - uses: actions/upload-artifact@v6
+        if: always() && inputs.keep_recordings
+        with:
+          name: scratch-recordings-${{ inputs.engine }}-live-live-p2_p4-by-${{ inputs.judge }}
+          path: recordings/
           retention-days: 90
 
   report:

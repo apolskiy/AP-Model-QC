@@ -3,9 +3,9 @@
 """Unit preconditions for the monthly evaluation and the weekly probe that triggers one.
 
 Created: 2026-11-09
-Last updated: 2026-11-13
+Last updated: 2026-12-23
 
-This file contains ``TestMQCScheduledEvaluation``, nine cases over
+This file contains ``TestMQCScheduledEvaluation``, eleven cases over
 ``tools/recent_evaluation.py`` and the workflows it serves. A scheduled
 evaluation skips itself when its engine's ``live -> live`` stage already ran
 inside the window, whatever started that run and whether the stage carries its
@@ -15,14 +15,16 @@ read refuses rather than guessing. Each engine's scheduled caller fires
 monthly on a day of its own and asks before it spends, and the probe fires
 weekly, dispatches only inputs the caller declares, and alone reads its keys
 from the ``version_probe`` environment. Each scheduled regression run passes the judge
-section 4.18.2 assigns its engine.
+section 4.18.2 assigns its engine. A regression run saves the recordings its
+live bands wrote only when the person dispatching it ticks ``keep_recordings``,
+and then every live band saves them, whatever its result.
 
 **These run in the ``unit`` precondition gate.** A failure is an instrument
 defect, **not a model finding**: the run exits 3 and no graded case executes,
 and the module carries no priority marker, per the harness
 ``framework-rules.md`` section 3.3.
 
-Specified by ``docs/design/consumer_ci.md`` section 4.18.3.
+Specified by ``docs/design/consumer_ci.md`` sections 4.18.3 and 7.9.7.
 """
 
 # ------------------------------------------------------------- cases in here
@@ -38,6 +40,8 @@ Specified by ``docs/design/consumer_ci.md`` section 4.18.3.
 #   115835  the_probe_fires_weekly_and_dispatches_declared_inputs
 #   115836  the_probe_alone_reads_keys_from_an_environment_of_its_own
 #   115848  a_scheduled_run_with_the_wrong_judge_is_reported
+#   115944  a_regression_run_saving_recordings_unasked_is_reported
+#   115945  a_live_band_losing_recordings_it_should_keep_is_reported
 # ------------------------------------------------------------ end of cases
 
 import re
@@ -50,7 +54,11 @@ from cmn.case_steps import step
 from cmn.config import load_engines, packaged_roster_path
 from cmn.grouping import story
 
-from tests.cases.workflow_support import WORKFLOWS, jobs, load, run_lines
+from tests.cases.debug_support import RECORDINGS
+from tests.cases.workflow_support import (
+    WORKFLOWS, dispatch_inputs_of, jobs, load, run_lines,
+)
+from tests.cases.workflow_support import triggers as triggers_of
 from tools.recent_evaluation import WINDOW_DAYS, main, redundant_by
 
 pytestmark = pytest.mark.unit
@@ -72,6 +80,15 @@ _OLD_JUDGE_STAGE_JOB = "gemini / 2 - the judge (replay, live) on gemini, P0, rel
 # its own engine on a schedule. Section 4.18.2.
 _SCHEDULED_JUDGE = {"claude": "gemini", "gemini": "claude", "grok": "gemini",
                     "openai": "claude"}
+
+# THE OPTION SAVING A REGRESSION RUN'S RECORDINGS, and what saves them.
+# Section 7.9.7.
+_KEEP = "keep_recordings"
+_KEEPER = "tools/keep_recordings.py"
+_REGRESSION = "evaluate-engine.yml"
+_CALLERS = ("scheduled", "by-claude-on-dispatch")
+_LIVE_BANDS = ("live-live-p0", "live-live-p1", "live-live-lower")
+_KEPT_DAYS = 90
 
 # A PROBE-DISPATCHED RUN THAT MEASURED, one that waited for a reviewer and
 # never ran its live stage, one from before the window, and the run asking.
@@ -330,3 +347,101 @@ class TestMQCScheduledEvaluation:
 
         step(2, "find each scheduled regression run passing its engine's judge")
         assert passed == {engine: [judge] for engine, judge in _SCHEDULED_JUDGE.items()}, passed
+
+    @story("Recordings are saved only when a person asks")
+    def MQC_CAS_UNI_115944_a_regression_run_saving_recordings_unasked_is_reported(
+        self,
+    ) -> None:
+        """Each live -> live caller offers keep_recordings, off by default, and passes it on.
+
+        A scheduled run has no inputs and the probe does not send this one, so
+        neither saves recordings.
+
+        Design: ``consumer_ci.md`` section 7.9.7.
+
+        Returns:
+            None
+        """
+        names = sorted(f"evaluate-{engine}-{caller}.yml"
+                       for engine in load_engines(packaged_roster_path())
+                       for caller in _CALLERS)
+
+        step(1, "find every workflow calling the regression run: two per rostered engine")
+        calling = sorted(path.name for path in WORKFLOWS.glob("*.yml")
+                         if any(_REGRESSION in str(job.get("uses") or "")
+                                for job in jobs(load(path.name)).values()))
+        assert calling == names, calling
+
+        step(2, "read each caller's dispatch input: a boolean, false by default")
+        offered = {name: dispatch_inputs_of(load(name)).get(_KEEP) or {} for name in names}
+        wrong = {name: given for name, given in offered.items()
+                 if given.get("type") != "boolean" or given.get("default") is not False}
+        assert not wrong, wrong
+
+        step(3, "read what each caller passes to the regression run")
+        passed = {name: [(job.get("with") or {}).get(_KEEP)
+                         for job in jobs(load(name)).values()
+                         if _REGRESSION in str(job.get("uses") or "")] for name in names}
+        assert passed == {name: [f"${{{{ inputs.{_KEEP} == true }}}}"] for name in names}, passed
+
+        step(4, "read the regression run's own default")
+        called = triggers_of(load(_REGRESSION))["workflow_call"]["inputs"].get(_KEEP) or {}
+        assert (called.get("type"), called.get("default")) == ("boolean", False), called
+
+        step(5, "find the probe dispatching without it")
+        probe = (WORKFLOWS / "probe-model-version.yml").read_text(encoding="utf-8")
+        assert _KEEP not in probe
+
+    @story("Recordings are saved only when a person asks")
+    def MQC_CAS_UNI_115945_a_live_band_losing_recordings_it_should_keep_is_reported(
+        self,
+    ) -> None:
+        """Asked to, every live band saves its recordings after it ran, passed or failed.
+
+        Design: ``consumer_ci.md`` section 7.9.7.
+
+        Returns:
+            None
+        """
+        regression = jobs(load(_REGRESSION))
+        problems: list[str] = []
+        names: list[str] = []
+
+        step(1, "read each live band's steps: the band, then the copy, then the upload")
+        for band in _LIVE_BANDS:
+            steps = [entry or {} for entry in regression[band].get("steps") or []]
+            ran = [index for index, entry in enumerate(steps)
+                   if str(entry.get("uses") or "").endswith("/actions/band")]
+            copies = [index for index, entry in enumerate(steps)
+                      if _KEEPER in str(entry.get("run") or "")
+                      and f"--source {RECORDINGS}" in str(entry.get("run") or "")]
+            if len(ran) != 1 or len(copies) != 1:
+                problems.append(f"{band}: {len(ran)} band step(s), {len(copies)} copy step(s)")
+                continue
+            into = str(steps[copies[0]]["run"]).split("--into", 1)[-1].split()[0]
+            uploads = [index for index, entry in enumerate(steps)
+                       if str(entry.get("uses") or "").startswith("actions/upload-artifact")
+                       and str((entry.get("with") or {}).get("path")).strip("/") == into]
+            if len(uploads) != 1 or not ran[0] < copies[0] < uploads[0]:
+                problems.append(f"{band}: band {ran}, copy {copies}, upload {uploads}")
+                continue
+            for index in (copies[0], uploads[0]):
+                condition = str(steps[index].get("if") or "")
+                if condition != f"always() && inputs.{_KEEP}":
+                    problems.append(f"{band}: step {index} runs on {condition!r}")
+            given = steps[uploads[0]]["with"]
+            names.append(str(given.get("name")))
+            if int(given.get("retention-days") or 0) < _KEPT_DAYS:
+                problems.append(f"{band}: kept {given.get('retention-days')} days")
+        assert not problems, problems
+
+        step(2, "read the artifact names: one per band")
+        assert len(set(names)) == len(_LIVE_BANDS), names
+
+        step(3, "find no artifact name the collector reads")
+        assert all(name.startswith("scratch-") for name in names), names
+
+        step(4, "find no other job saving recordings")
+        others = [name for name, job in regression.items() if name not in _LIVE_BANDS
+                  and any(_KEEPER in line for line in run_lines(job, _ROOT))]
+        assert not others, others
